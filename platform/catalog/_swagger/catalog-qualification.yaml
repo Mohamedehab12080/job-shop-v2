@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Catalog Module - Qualifications"
+
+tags:
+  - name: Qualification
+
+paths:
+  /api/v1/catalog/qualifications:
+    get:
+      tags:
+        - Qualification
+      summary: List canonical qualifications
+      operationId: getQualifications
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/QPQuery'
+        - $ref: './catalog-common.yaml#/components/parameters/QPPage'
+        - $ref: './catalog-common.yaml#/components/parameters/QPSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './catalog-common.yaml#/components/schemas/QualificationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    post:
+      tags:
+        - Qualification
+      summary: Create a canonical qualification
+      operationId: createQualification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './catalog-common.yaml#/components/schemas/QualificationDTO'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/QualificationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/catalog/qualifications/{id}:
+    get:
+      tags:
+        - Qualification
+      summary: Get a canonical qualification by ID
+      operationId: getQualificationById
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/PPId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/QualificationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
