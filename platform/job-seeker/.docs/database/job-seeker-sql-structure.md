@@ -53,7 +53,7 @@ erDiagram
         varchar file_name
         varchar content_type
         bigint file_size
-        blob file_data
+        varchar file_fid "-> fl_file.fid (30)"
         boolean is_active
         boolean is_deleted
     }

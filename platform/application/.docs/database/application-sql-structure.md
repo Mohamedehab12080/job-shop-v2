@@ -52,6 +52,6 @@ erDiagram
         varchar file_name "255"
         varchar content_type "120"
         bigint file_size
-        blob file_data
+        varchar file_fid "-> fl_file.fid (30)"
     }
 ```
