@@ -31,3 +31,15 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Job Shop Local & Generated Artifacts ###
+.env
+_logs/
+jobshop/_liquibase/data/
+*_merged_spec.yaml
+ai-service/.venv/
+ai-service/artifacts/
+**/__pycache__/
+*.pyc
+
+
