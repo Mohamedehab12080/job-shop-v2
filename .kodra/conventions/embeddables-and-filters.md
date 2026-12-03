@@ -36,7 +36,8 @@ Adopted from `D:\Projects\common lib\.algoora\kodra\conventions\embeddables.md` 
 
 - Never reuse reserved placeholder names (`titleEn`, `titleAr`, `titleSearch`, `createdOnFrom`, `createdOnTo`, `createdById`, `lastModifiedOnFrom`, `lastModifiedOnTo`, `lastModifiedById`, `isActive`, `isDeleted`) for custom conditions in a subclass query builder.
 - Use alias overloads (`addCreationFilters(ALIAS, conditions, filters)`) when filtering joined entities.
-- Every query-builder path uses the Hibernate JPA Metamodel (`hibernate-jpamodelgen`: `path(Post_.TITLE, Title_.TITLE_EN)`), never string literals.
+- Every query-builder path uses the Hibernate JPA Metamodel (`hibernate-jpamodelgen`: `path(Post_.TITLE, Title_.TITLE_EN)`, `path(JobSeekerCv_.JOB_SEEKER, JobSeeker_.ID)`), **never** string literals `"item.xyz"`.
+- Filter lookups (`selectById` active checks, unique field lookups, foreign-key list queries, `exists`/`count` checks) are implemented in `*RepositoryImpl` via `<X>SearchFilter` + `<X>QueryBuilder` (`selectAllByFilters` / `countAllByFilters`), rather than derived Spring Data `findBy*` / `existsBy*` / `countBy*` methods on `*JPARepository`.
 
 ## Recipe
 

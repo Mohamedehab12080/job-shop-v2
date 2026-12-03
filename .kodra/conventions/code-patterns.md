@@ -58,8 +58,9 @@ public class PostControllerImpl implements PostsController {
 ## 5. Repository & Query Builder (`lib/sql-db-adapter`)
 
 - `<X>RepositoryImpl` wraps `<X>JPARepository` and `<X>QueryBuilder extends AbstractQueryBuilderV2<X, XSearchFilter>`.
+- **Zero redundant derived JPA methods:** `<X>JPARepository extends JpaRepository<X, ID>` should NOT declare Spring Data finder/exists/count methods (`findBy...`, `existsBy...`, `countBy...`) when they can be expressed via `<X>SearchFilter` + `<X>QueryBuilder` (`selectAllByFilters` / `countAllByFilters` with `PaginationInfo.builder().pageSize(1).build()` or `PaginationInfo.noPagination()`). Reserve `*JPARepository` methods strictly for bulk JPQL `@Modifying` updates or multi-table projections.
 - Standard repository methods: `insert`, `update`, `delete`, `selectById` (`Optional<X>`), `selectAllByFilters`, `countAllByFilters`.
-- `<X>QueryBuilder` delegates common filters to `super.addTitleFilters`, `super.addCreationFilters`, `super.addModificationFilters`, `super.addActivationFilters`, `super.addSoftDeletionFilters` and uses JPA Metamodel `path(...)` expressions (see [`embeddables-and-filters.md`](embeddables-and-filters.md)).
+- `<X>QueryBuilder` delegates common filters to `super.addTitleFilters`, `super.addCreationFilters`, `super.addModificationFilters`, `super.addActivationFilters`, `super.addSoftDeletionFilters` and **exclusively** uses Hibernate JPA Static Metamodel `path(...)` expressions (`path(Entity_.FIELD)` / `path(Entity_.RELATION, RelatedEntity_.ID)`) — never hardcoded `"item.<field>"` string literals (see [`embeddables-and-filters.md`](embeddables-and-filters.md)).
 
 ## 6. Entity (`lib/sql-db-adapter` + `lib/user-adapter`)
 
