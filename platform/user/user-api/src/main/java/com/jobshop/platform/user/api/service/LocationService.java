@@ -1,6 +1,6 @@
 package com.jobshop.platform.user.api.service;
 
-import com.jobshop.platform.user.model.dto.LocationVTO;
+import com.jobshop.platform.user.model.generated.LocationVTO;
 
 import java.util.List;
 

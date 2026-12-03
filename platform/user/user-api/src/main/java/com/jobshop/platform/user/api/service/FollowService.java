@@ -1,7 +1,7 @@
 package com.jobshop.platform.user.api.service;
 
-import com.jobshop.platform.user.model.dto.FollowToggleVTO;
-import com.jobshop.platform.user.model.dto.UserProfileVTO;
+import com.jobshop.platform.user.model.generated.FollowToggleVTO;
+import com.jobshop.platform.user.model.generated.UserProfileVTO;
 
 import java.util.List;
 

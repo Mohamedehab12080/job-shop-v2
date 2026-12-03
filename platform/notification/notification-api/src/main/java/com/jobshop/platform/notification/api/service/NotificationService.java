@@ -1,8 +1,8 @@
 package com.jobshop.platform.notification.api.service;
 
-import com.jobshop.platform.notification.model.dto.NotificationPageVTO;
-import com.jobshop.platform.notification.model.dto.NotificationVTO;
 import com.jobshop.platform.notification.model.enums.NotificationType;
+import com.jobshop.platform.notification.model.generated.NotificationPageVTO;
+import com.jobshop.platform.notification.model.generated.NotificationVTO;
 
 public interface NotificationService {
     NotificationPageVTO getOwnNotifications(Boolean unreadOnly, int page, int size);

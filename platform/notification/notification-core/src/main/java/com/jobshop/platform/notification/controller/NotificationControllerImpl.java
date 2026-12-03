@@ -2,46 +2,41 @@ package com.jobshop.platform.notification.controller;
 
 import com.jobshop.platform.notification.api.service.NotificationService;
 import com.jobshop.platform.notification.controller.config.SecurityAPIScopes;
-import com.jobshop.platform.notification.model.dto.NotificationPageVTO;
-import com.jobshop.platform.notification.model.dto.NotificationVTO;
+import com.jobshop.platform.notification.controller.generated.NotificationController;
+import com.jobshop.platform.notification.model.generated.MarkAllReadResponseVTO;
+import com.jobshop.platform.notification.model.generated.NotificationPageVTO;
+import com.jobshop.platform.notification.model.generated.NotificationVTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
 @RestController
-@RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
-public class NotificationControllerImpl {
+public class NotificationControllerImpl implements NotificationController {
     private final NotificationService notificationService;
 
-    @GetMapping
+    @Override
     @Secured({SecurityAPIScopes.SC_READ_OWN_NOTIFICATIONS})
-    public ResponseEntity<NotificationPageVTO> getNotifications(
-            @RequestParam(name = "unreadOnly", defaultValue = "false") boolean unreadOnly,
-            @RequestParam(name = "page", defaultValue = "0") int page,
-            @RequestParam(name = "size", defaultValue = "20") int size
-    ) {
-        return ResponseEntity.ok(notificationService.getOwnNotifications(unreadOnly, page, size));
+    public ResponseEntity<NotificationPageVTO> _getNotifications(Boolean unreadOnly, Integer page, Integer size) {
+        int safePage = page != null ? page : 0;
+        int safeSize = size != null ? size : 20;
+        return ResponseEntity.ok(notificationService.getOwnNotifications(unreadOnly, safePage, safeSize));
     }
 
-    @PatchMapping("/{notificationId}/read")
+    @Override
     @Secured({SecurityAPIScopes.SC_READ_OWN_NOTIFICATIONS})
-    public ResponseEntity<NotificationVTO> markAsRead(@PathVariable("notificationId") Long notificationId) {
+    public ResponseEntity<NotificationVTO> _markAsRead(Long notificationId) {
         return ResponseEntity.ok(notificationService.markAsRead(notificationId));
     }
 
-    @PatchMapping("/read-all")
+    @Override
     @Secured({SecurityAPIScopes.SC_READ_OWN_NOTIFICATIONS})
-    public ResponseEntity<Map<String, Object>> markAllAsRead() {
+    public ResponseEntity<MarkAllReadResponseVTO> _markAllAsRead() {
         int updated = notificationService.markAllAsRead();
-        return ResponseEntity.ok(Map.of("status", true, "updatedCount", updated));
+        return ResponseEntity.ok(MarkAllReadResponseVTO.builder()
+                .status(true)
+                .updatedCount(updated)
+                .build());
     }
 }

@@ -1,9 +1,9 @@
 package com.jobshop.platform.user.core.mapper;
 
-import com.jobshop.platform.user.model.dto.LocationVTO;
-import com.jobshop.platform.user.model.dto.UserProfileVTO;
 import com.jobshop.platform.user.model.entity.Location;
 import com.jobshop.platform.user.model.entity.User;
+import com.jobshop.platform.user.model.generated.LocationVTO;
+import com.jobshop.platform.user.model.generated.UserProfileVTO;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

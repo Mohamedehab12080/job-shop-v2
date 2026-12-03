@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop User Module - Common"
+
+paths: {}
+
+components:
+  parameters:
+    PPUserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    QPToken:
+      name: token
+      in: query
+      required: true
+      schema:
+        type: string
+        minLength: 1
+
+    QPQuery:
+      name: query
+      in: query
+      required: false
+      schema:
+        type: string
+        default: ""
+
+    QPPage:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+    QPSize:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    SignupJobSeekerRequest:
+      type: object
+      required:
+        - userName
+        - email
+        - password
+      properties:
+        userName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 6
+          maxLength: 128
+        firstName:
+          type: string
+        lastName:
+          type: string
+        address:
+          type: string
+        gender:
+          type: string
+        picture:
+          type: string
+        contacts:
+          type: array
+          items:
+            type: string
+
+    SignupCompanyRequest:
+      type: object
+      required:
+        - userName
+        - email
+        - password
+      properties:
+        userName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 6
+          maxLength: 128
+        firstName:
+          type: string
+        lastName:
+          type: string
+        companyName:
+          type: string
+        address:
+          type: string
+        gender:
+          type: string
+        picture:
+          type: string
+        contacts:
+          type: array
+          items:
+            type: string
+
+    SigninRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+
+    PasswordResetRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+
+    PasswordResetConfirmRequest:
+      type: object
+      required:
+        - token
+        - newPassword
+      properties:
+        token:
+          type: string
+          minLength: 1
+        newPassword:
+          type: string
+          minLength: 6
+          maxLength: 128
+
+    UpdateContactsRequest:
+      type: object
+      required:
+        - contacts
+      properties:
+        contacts:
+          type: array
+          items:
+            type: string
+
+    AuthResponseVTO:
+      type: object
+      properties:
+        token:
+          type: string
+        userId:
+          type: integer
+          format: int64
+        email:
+          type: string
+        userName:
+          type: string
+        role:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        status:
+          type: boolean
+        message:
+          type: string
+
+    StatusResponseVTO:
+      type: object
+      properties:
+        status:
+          type: boolean
+        message:
+          type: string
+
+    UserProfileVTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        lastName:
+          type: string
+        userName:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        address:
+          type: string
+        picture:
+          type: string
+        coverImage:
+          type: string
+        gender:
+          type: string
+        isEnabled:
+          type: boolean
+        contacts:
+          type: array
+          items:
+            type: string
+        reqUser:
+          type: boolean
+        followed:
+          type: boolean
+        followersCount:
+          type: integer
+          format: int64
+        followingsCount:
+          type: integer
+          format: int64
+        createdOn:
+          type: string
+          format: date-time
+
+    FollowToggleVTO:
+      type: object
+      properties:
+        targetUserId:
+          type: integer
+          format: int64
+        followed:
+          type: boolean
+        followersCount:
+          type: integer
+          format: int64
+        targetUser:
+          $ref: '#/components/schemas/UserProfileVTO'
+
+    LocationVTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        locationValue:
+          type: string

@@ -1,0 +1,12 @@
+{
+  "current": {
+    "title": "Job Shop Backend Modular Monolith",
+    "groupId": "com.jobshop",
+    "bomPath": "/platform/platform-bom",
+    "artifacts": {
+      "liquibase": {
+        "artifactId": "jobshop-liquibase"
+      }
+    }
+  }
+}

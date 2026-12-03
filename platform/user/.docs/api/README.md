@@ -13,7 +13,8 @@ Source: [`authController.java`](../../../../src/main/java/com/example/JOBSHOP/JO
 | `POST /auth/signin` | `POST /api/v1/auth/signin` | Public | Authenticates via BCrypt, returns JWT with `roles` + `scopes` |
 | `POST /auth/request/{email}` | `POST /api/v1/auth/password-reset/requests` | Public | Publishes `PASSWORD_RESET_REQUESTED` via `lib/mq`; frontend previously called non-existent `/auth/sendMail` |
 | `POST /auth/reset` | `POST /api/v1/auth/password-reset/confirm` | Reset JWT | Validates `purpose=PASSWORD_RESET` token and updates BCrypt hash |
-| `GET /auth/findAll`, `/auth/findAllValues` | `GET /api/v1/locations` | Public | Returns available location strings/objects |
+| `POST /auth/verify` | `POST /api/v1/auth/verify-email` | Public | Verifies email token (`StatusResponseVTO`) |
+| `GET /auth/findAll`, `/auth/findAllValues` | `GET /api/v1/locations`, `/api/v1/locations/values` | Public | Returns available location strings/objects (`LocationController`) |
 
 ## 2. User Profile & Follow (`userController`, `realUserController`)
 
@@ -29,6 +30,12 @@ Sources: [`userController.java`](../../../../src/main/java/com/example/JOBSHOP/J
 | `POST /api/user/createFollow`, `GET /api/user/getAll`, `/getFollowers*`, `/getFollowings*` | Consolidated into `/api/v1/users/{userId}/followers`, `/followings` | Authenticated | Retire duplicate legacy endpoints in `realUserController` |
 | `POST /api/user/insert`, `GET /api/user/all*` | **Retired** | — | Exposed raw `User` JPA entities including password hashes |
 
-## 3. Legacy Thymeleaf MVC Controllers (Scheduled for Retirement)
+## 3. OpenAPI Code Generation (`_swagger/`)
+
+- Specs & scripts: [`user-common.yaml`](../../_swagger/user-common.yaml), [`user-auth.yaml`](../../_swagger/user-auth.yaml), [`user-user.yaml`](../../_swagger/user-user.yaml), [`user-location.yaml`](../../_swagger/user-location.yaml), [`generate.bat`](../../_swagger/generate.bat), [`generate.sh`](../../_swagger/generate.sh).
+- Generated models (`user-model`): `com.jobshop.platform.user.model.generated.*` (`SignupJobSeekerRequest`, `SignupCompanyRequest`, `SigninRequest`, `PasswordResetRequest`, `PasswordResetConfirmRequest`, `UpdateContactsRequest`, `AuthResponseVTO`, `UserProfileVTO`, `FollowToggleVTO`, `LocationVTO`, `StatusResponseVTO`).
+- Generated controller interfaces (`user-core`): `com.jobshop.platform.user.controller.generated.{AuthController,UserController,LocationController}` implemented by `{AuthControllerImpl,UserControllerImpl,LocationControllerImpl}`.
+
+## 4. Legacy Thymeleaf MVC Controllers (Scheduled for Retirement)
 
 - `homeController` (`/`), `registrationController` (`/register/*`), `homeRestController` (`/homeRest/Entered`), `allTests/testController` (`/hello`) — replaced by React SPA (`job_shop/`) and OpenAPI REST flows.

@@ -17,6 +17,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.jobshop.lib</groupId>
+            <artifactId>swagger</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.jobshop.lib.common</groupId>
             <artifactId>common-model</artifactId>
             <scope>provided</scope>
