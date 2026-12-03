@@ -51,6 +51,7 @@ public abstract class ApplicationMapper {
     @Mapping(target = "skills", source = "skills")
     @Mapping(target = "qualifications", source = "qualifications")
     @Mapping(target = "attachedCvFileName", source = "attachedCvFileName")
+    @Mapping(target = "attachedCvFid", source = "attachedCvFid")
     public abstract ApplicationVTO toApplicationVTO(
             Application app,
             String postTitle,
@@ -59,7 +60,8 @@ public abstract class ApplicationMapper {
             List<String> remainedQualifications,
             List<ApplicationSkillVTO> skills,
             List<ApplicationQualificationVTO> qualifications,
-            String attachedCvFileName
+            String attachedCvFileName,
+            String attachedCvFid
     );
 
     protected String formatUserFullName(SyncedUser user) {

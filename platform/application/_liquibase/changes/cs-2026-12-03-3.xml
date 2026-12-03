@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- Replace DB BLOB CV snapshot storage (file_data) with platform/file FID reference (file_fid) -->
+    <changeSet id="1" author="mohamed.ehab">
+        <dropColumn tableName="app_application_cv" columnName="file_data"/>
+        <addColumn tableName="app_application_cv">
+            <column name="file_fid" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <createIndex tableName="app_application_cv" indexName="idx_app_cv_file_fid">
+            <column name="file_fid"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

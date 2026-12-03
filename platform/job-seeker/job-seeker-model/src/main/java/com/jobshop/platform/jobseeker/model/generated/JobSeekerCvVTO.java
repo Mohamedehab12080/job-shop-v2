@@ -29,6 +29,8 @@ public class JobSeekerCvVTO implements Serializable {
 
     private String fileName;
 
+    private String fileFid;
+
     private String contentType;
 
     private Long fileSize;
@@ -98,6 +100,27 @@ public class JobSeekerCvVTO implements Serializable {
 
     public void setFileName(String fileName) {
         this.fileName = fileName;
+    }
+
+    public JobSeekerCvVTO fileFid(String fileFid) {
+        this.fileFid = fileFid;
+        return this;
+    }
+
+    /**
+     * Get fileFid
+     *
+     * @return fileFid
+     */
+
+    @Schema(name = "fileFid", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("fileFid")
+    public String getFileFid() {
+        return fileFid;
+    }
+
+    public void setFileFid(String fileFid) {
+        this.fileFid = fileFid;
     }
 
     public JobSeekerCvVTO contentType(String contentType) {
@@ -196,6 +219,7 @@ public class JobSeekerCvVTO implements Serializable {
         return Objects.equals(this.id, jobSeekerCvVTO.id)
                 && Objects.equals(this.jobSeekerId, jobSeekerCvVTO.jobSeekerId)
                 && Objects.equals(this.fileName, jobSeekerCvVTO.fileName)
+                && Objects.equals(this.fileFid, jobSeekerCvVTO.fileFid)
                 && Objects.equals(this.contentType, jobSeekerCvVTO.contentType)
                 && Objects.equals(this.fileSize, jobSeekerCvVTO.fileSize)
                 && Objects.equals(this.isActive, jobSeekerCvVTO.isActive)
@@ -204,7 +228,7 @@ public class JobSeekerCvVTO implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, jobSeekerId, fileName, contentType, fileSize, isActive, creation);
+        return Objects.hash(id, jobSeekerId, fileName, fileFid, contentType, fileSize, isActive, creation);
     }
 
     @Override
@@ -214,6 +238,7 @@ public class JobSeekerCvVTO implements Serializable {
         sb.append("    id: ").append(toIndentedString(id)).append("\n");
         sb.append("    jobSeekerId: ").append(toIndentedString(jobSeekerId)).append("\n");
         sb.append("    fileName: ").append(toIndentedString(fileName)).append("\n");
+        sb.append("    fileFid: ").append(toIndentedString(fileFid)).append("\n");
         sb.append("    contentType: ").append(toIndentedString(contentType)).append("\n");
         sb.append("    fileSize: ").append(toIndentedString(fileSize)).append("\n");
         sb.append("    isActive: ").append(toIndentedString(isActive)).append("\n");

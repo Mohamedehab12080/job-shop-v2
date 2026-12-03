@@ -1,9 +1,13 @@
 package com.jobshop.platform.jobseeker.core.service;
 
+import com.jobshop.lib.common.model.enums.AppLanguages;
 import com.jobshop.lib.common.model.exception.BusinessException;
 import com.jobshop.lib.user.adapter.api.service.SyncedUserAdapterService;
 import com.jobshop.platform.catalog.api.service.QualificationService;
 import com.jobshop.platform.catalog.api.service.SkillService;
+import com.jobshop.platform.file.model.generated.UploadFileVTO;
+import com.jobshop.platform.file.model.helpers.FileInfo;
+import com.jobshop.platform.file.proxy.service.FileMgtProxyService;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerCvRepository;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerQualificationRepository;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerSkillRepository;
@@ -20,15 +24,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -41,6 +48,8 @@ class JobSeekerServiceUnitTest {
     @Mock private SkillService catalogSkillService;
     @Mock private QualificationService catalogQualificationService;
     @Mock private JobSeekerCvRepository cvRepository;
+    @Mock private ObjectProvider<FileMgtProxyService> fileProxyProvider;
+    @Mock private FileMgtProxyService fileProxy;
     @Mock private JobSeekerMapper mapper;
 
     @Test
@@ -61,8 +70,9 @@ class JobSeekerServiceUnitTest {
     }
 
     @Test
-    void uploadCvRejectsInvalidBase64AndPersistsDecodedBytes() {
-        JobSeekerCvServiceImpl cvService = new JobSeekerCvServiceImpl(profileService, cvRepository, mapper);
+    void uploadCvRejectsInvalidBase64AndStoresFidViaFileProxy() {
+        when(fileProxyProvider.getIfAvailable()).thenReturn(fileProxy);
+        JobSeekerCvServiceImpl cvService = new JobSeekerCvServiceImpl(profileService, cvRepository, fileProxyProvider, mapper);
         JobSeeker caller = JobSeeker.builder().id(10L).userId(100L).build();
         when(profileService.getOrCreateCurrentJobSeeker()).thenReturn(caller);
 
@@ -80,14 +90,22 @@ class JobSeekerServiceUnitTest {
                 .contentType("application/pdf")
                 .contentBase64(Base64.getEncoder().encodeToString(pdfBytes))
                 .build();
-        when(cvRepository.insert(any(JobSeekerCv.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(mapper.toCvVTO(any(JobSeekerCv.class))).thenReturn(JobSeekerCvVTO.builder().fileName("resume.pdf").build());
+        when(fileProxy.uploadFile(eq(2403), any(FileInfo.class), eq(AppLanguages.EN)))
+                .thenReturn(new UploadFileVTO().fid("240326120300001"));
+        when(cvRepository.insert(any(JobSeekerCv.class))).thenAnswer(inv -> {
+            JobSeekerCv cv = inv.getArgument(0);
+            cv.setId(77L);
+            return cv;
+        });
+        when(mapper.toCvVTO(any(JobSeekerCv.class)))
+                .thenReturn(JobSeekerCvVTO.builder().fileName("resume.pdf").fileFid("240326120300001").build());
 
         cvService.uploadMyCv(validReq);
 
         ArgumentCaptor<JobSeekerCv> captor = ArgumentCaptor.forClass(JobSeekerCv.class);
         verify(cvRepository).insert(captor.capture());
-        assertArrayEquals(pdfBytes, captor.getValue().getFileData());
+        assertEquals("240326120300001", captor.getValue().getFileFid());
         assertEquals((long) pdfBytes.length, captor.getValue().getFileSize());
+        verify(fileProxy).updateFileUsage(2403, "JOB_SEEKER_CV_77", List.of("240326120300001"));
     }
 }

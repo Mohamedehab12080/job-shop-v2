@@ -133,6 +133,11 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>com.jobshop.platform.file</groupId>
+            <artifactId>file-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.jobshop.platform.company</groupId>
             <artifactId>company-core</artifactId>
             <scope>test</scope>
@@ -237,6 +242,7 @@
                     <include>platform/matching/_liquibase/changes/*.xml</include>
                     <include>platform/application/_liquibase/changes/*.xml</include>
                     <include>platform/notification/_liquibase/changes/*.xml</include>
+                    <include>platform/file/_liquibase/changes/*.xml</include>
                 </includes>
             </testResource>
         </testResources>
