@@ -1,6 +1,6 @@
 # Database conventions
 
-Aligned with `D:\Projects\common lib\.algoora\kodra\concerns\liquibase.md` and `D:\Projects\comments\.algoora\kodra\conventions\database.md`.
+Database naming, schema ownership, constraint naming, and column conventions for the Job Shop modular backend.
 
 ## 1. Schema
 

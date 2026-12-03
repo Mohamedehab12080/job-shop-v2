@@ -1,16 +1,15 @@
-# Plan 01 — Refactor Job Shop to PIMS + In-Repo `lib/` Architecture
+# Plan 01 — Job Shop Modular Architecture Roadmap
 
-**Goal:** Transform the legacy monolithic Spring Boot codebase under `src/main/java/com/example/JOBSHOP/JOBSHOP/` into a clean PIMS-grade modular monolith built on an **in-repo `lib/` suite** (modeled on `D:\Projects\common lib`), `platform/<module>/{model,api,repository,core}`, `jobshop/jobshop-app`, standalone `ai-service/`, Liquibase migrations, OpenAPI 3.0 contracts, MapStruct, ActiveMQ Artemis events, and updated `job_shop/` React Redux calls — grounded in [Job_Shop_Graduation_Project_Thesis_EELU.pdf](../../Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf).
+**Goal:** Transform the legacy monolithic Spring Boot codebase (`src/main/java/com/example/JOBSHOP/JOBSHOP/`) into a modular monolith built on an **in-repo `lib/` suite**, `platform/<module>/{model,api,repository,core}`, `jobshop/jobshop-app`, standalone `ai-service/`, Liquibase migrations, OpenAPI 3.0 contracts, MapStruct, ActiveMQ Artemis events, and updated `job_shop/` React Redux calls — grounded in [Job_Shop_Graduation_Project_Thesis_EELU.pdf](../../Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf).
 
-**Status:** `[In Progress — Phase 4 Complete (job-seeker & post Modules Implemented; Phases 0–3 Enhanced)]`
+**Status:** `[Completed — Backend Phases 0–6 Verified & Accepted; Legacy Monolith Retired]`
 
 ---
 
 ## 0. Architectural Decision: In-Repo `lib/` & JDK / Boot Baseline
 
 1. **In-Repo `lib/` (No External Nexus):**
-   - Core modules from `D:\Projects\common lib` live inside `lib/` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, plus `_test/user-adapter-mock` and `_test/security-adapter-mock`).
-   - Excluded Algoora DevOps-specific tools (`vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter`); `id-counter` remains optional.
+   - Core shared modules live inside `lib/` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, plus `_test/user-adapter-mock` and `_test/security-adapter-mock`).
    - Prefixes `10`–`20` reserved for `lib/`; prefixes `21`–`29` assigned to Job Shop's 9 `platform/` modules (`user` `21`, `catalog` `22`, `company` `23`, `job-seeker` `24`, `post` `25`, `application` `26`, `matching` `27`, `notification` `28`, `file` `29`).
 2. **Selected Toolchain Baseline — Option A (`Java 17 + Spring Boot 3.4.5 + Jackson 2`):**
    - Approved by developer on 2026-12-03 to match local JDK 17 (`17.0.12`) while preserving all `lib/` features (`ThreadLocal` + SLF4J `MDC`, JWT `<hidden>` log masking, `SecurityErrorResponses` `401 JWT_TOKEN-0005` / `403 JWT_TOKEN-0006` + filter-chain CORS, `RESTGlobalExceptionHandler`, `AbstractQueryBuilderV2`, `usr_user` mapping).
@@ -72,7 +71,7 @@ jobshop-root/
 
 ### Phase 0 — Reactor, In-Repo `lib/`, BOMs & Infra `[Done]`
 1. Created root reactor `pom.xml` (legacy backed up to `pom.legacy.xml`), `lombok.config`, `lib/lib-bom`, and `platform/platform-bom`.
-2. Ported and adapted the 14 `lib/` modules from `D:\Projects\common lib` under `lib/` for Java 17 + Spring Boot 3.4.5 + Jackson 2 (`37/37` unit tests passing).
+2. Added the 14 shared `lib/` modules directly under `lib/` for Java 17 + Spring Boot 3.4.5 + Jackson 2 (`37/37` initial unit tests passing).
 3. Created `docker/docker-compose.yml` (MySQL 8.4 + ActiveMQ Artemis), `.env.example`, `jobshop/config/{local,dev,test}/`, and `jobshop/_liquibase/db.changelog-master.xml` starting with `lib/service-context/_liquibase/changes/`.
 - **Gate:** `mvn test` passes across all 39 reactor modules (`37/37` unit tests) and Liquibase baseline verified.
 
@@ -106,9 +105,9 @@ jobshop-root/
 3. Updated `platform/matching/.docs/**`, `platform/application/.docs/**` (ERDs, sequence diagrams, `[Resolved]` review statuses), and added [`docs/linkedin/phase-5-hybrid-matching-and-application-workflow.md`](../../docs/linkedin/phase-5-hybrid-matching-and-application-workflow.md).
 - **Gate:** Verified OpenAPI codegen (`service-matching`, `service-application`), unit tests, and H2/Liquibase (`ddl-auto=validate`) + MockMvc integration suites across `ai-matching-adapter`, `matching-core`, `application-core`, `notification-core`, and full platform regression suites.
 
-### PIMS Parity — Repository QueryBuilders & `platform/file` (`29`) `[Done]`
-1. Added `SearchFilter`, `selectAllByFilters`/`countAllByFilters` APIs, and `AbstractQueryBuilderV2` QueryBuilders across every repository in all existing modules (`ehab-pims-query-builders`).
-2. Implemented `platform/file/{file-model,file-api,file-repository,file-proxy,file-core}`, `_swagger/*.yaml`, `_liquibase/changes/cs-2026-12-03-{1,2}.xml` (`fl_domain_config`, `fl_file`, `fl_file_version`, `fl_daily_counter`, domain `2901`, events `290101`–`290104`, scopes `290001`–`290006`) and replaced `file_data` `BLOB` storage in `job-seeker` (`js_job_seeker_cv`) and `application` (`app_application_cv`) with indexed `file_fid` references managed via `FileMgtProxyService` (`ehab-pims-file-module`).
+### Cross-Module Upgrades — Repository QueryBuilders & `platform/file` (`29`) `[Done]`
+1. Added `SearchFilter`, `selectAllByFilters`/`countAllByFilters` APIs, hibernate-jpamodelgen metamodel `QueryBuilder`s, and clean `*JPARepository` interfaces across every repository in all 9 platform modules.
+2. Implemented `platform/file/{file-model,file-api,file-repository,file-proxy,file-core}`, `_swagger/*.yaml`, `_liquibase/changes/cs-2026-12-03-{1,2}.xml` (`fl_domain_config`, `fl_file`, `fl_file_version`, `fl_daily_counter`, domain `2901`, events `290101`–`290104`, scopes `290001`–`290006`) and replaced `file_data` `BLOB` storage in `job-seeker` (`js_job_seeker_cv`) and `application` (`app_application_cv`) with indexed `file_fid` references managed via `FileMgtProxyService`.
 
 ### Phase 6 — `jobshop-app` Cutover & Legacy Cleanup `[Done]`
 1. Created [`jobshop/jobshop-app`](../../jobshop/jobshop-app/pom.xml) (`JobshopApplication` + `ServiceProxyConfig`) wiring `@ImportCommon`, `@ImportLogger`, `@ImportJSONAdapter`, `@ImportRequestContext`, `@ImportRESTAdapter`, `@ImportProxyAdapter`, `@ImportSecurityAdapter`, `@ImportSQLDBAdapter`, `@ImportServiceContextRepository`, `@ImportArtemisMQAdapter`, `@ImportAIAdapter`, `@ImportFileProxy`, `@ImportAiMatchingAdapter`, `@EnableScheduling`, and all 9 `@Import<Module>Repository` + `@Import<Module>Core` platform annotations.

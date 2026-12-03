@@ -1,10 +1,10 @@
 # Library structure conventions (`lib/`)
 
-Defines how the shared infrastructure libraries (modeled on `D:\Projects\common lib` / `algoora.lib`) live directly inside the Job Shop repository under `lib/` instead of an external Maven/Nexus repository.
+Defines how the shared infrastructure libraries (`com.jobshop.lib.*`) live directly inside the Job Shop repository under `lib/`, built in the same Maven reactor without external repository coupling.
 
-## 1. Included vs. Excluded Modules from `common lib`
+## 1. Shared `lib/` Modules in Job Shop
 
-Job Shop embeds the core runtime, persistence, security, messaging, AI, and testing libraries in `lib/` and omits Algoora-internal DevOps/hardware adapters:
+Job Shop embeds its core runtime, persistence, security, messaging, AI, and testing libraries cleanly under `lib/`:
 
 | Library Folder (`lib/<name>`) | Prefix | Included in Job Shop | Role in Job Shop |
 |---|---|---|---|
@@ -23,9 +23,8 @@ Job Shop embeds the core runtime, persistence, security, messaging, AI, and test
 | `ai-adapter` | `18` | Yes | `AIAdapterConfig`, `AIDomains(1801)`, `AIErrors`, `@ImportAIAdapter` — base contract used by `matching/adapter/ai-matching-adapter` |
 | `id-counter` | `13` | Optional | `ctr_*` structured ID generator (include if encoded IDs are added; otherwise standard `IDENTITY` PKs apply) |
 | `swagger`, `unit-test` | — | Yes | Shared OpenAPI config & unified JUnit/Mockito/Spring-Test starter |
-| `vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter` | `15`–`17` | Excluded | Algoora internal Git/ADO/GitHub/PDF/QR tooling — not required for Job Shop runtime |
 
-## 2. Folder & Package Rules (`common lib` Standard)
+## 2. Folder & Package Rules
 
 ```
 lib/<library>/
@@ -39,7 +38,7 @@ lib/<library>/
 ```
 
 Rules:
-- **`adapter` is never a package segment** (appears only in folder and `artifactId` names: `com.jobshop.lib.sql.db.model`, not `...adapter.model`, or matching PIMS convention).
+- **Consistent adapter naming:** `adapter` appears in folder and `artifactId` names (`sql-db-adapter`, `proxy-adapter`, `ai-adapter`) matching Job Shop's modular convention.
 - **One-way dependencies:** `core -> api -> model`. Neither `model` nor `api` ever depends on `core` or product SDKs.
 - **Leaf-package scanning:** `@Import<Library>Core` / `@Import<Library>Adapter` scans explicit leaf packages (`core.service`, `core.mapper`) or imports `@Configuration` classes explicitly—never scanning a shared root package.
 - **Test Mocks:** `user-adapter-mock` and `security-adapter-mock` read from `MockUsers` so isolated service/module tests can authenticate with `Authorization: Bearer <username>` and assign scopes at startup without a live user DB.

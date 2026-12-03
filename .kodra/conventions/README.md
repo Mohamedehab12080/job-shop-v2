@@ -1,6 +1,6 @@
 # Job Shop backend conventions
 
-Engineering conventions adapted from PIMS (`D:\Projects\comments\.algoora\kodra`) and the shared library (`D:\Projects\common lib\.algoora\kodra`), aligned with the Job Shop Graduation Project Thesis (`Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf`). New modules, in-repo `lib/` packages, and refactored code follow these rules; gaps in the current legacy code are recorded in [`platform/<module>/.docs/review/`](../../platform/.docs/README.md) and [`.kodra/concerns/`](../concerns/README.md).
+Engineering conventions for the Job Shop modular backend and shared in-repo `lib/` infrastructure, aligned with the Job Shop Graduation Project Thesis (`Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf`). Module-level architecture decisions and resolved review concerns live in [`platform/<module>/.docs/`](../../platform/.docs/README.md) and [`.kodra/concerns/`](../concerns/README.md).
 
 ## Conventions
 
@@ -22,5 +22,5 @@ Engineering conventions adapted from PIMS (`D:\Projects\comments\.algoora\kodra`
 
 ## Plans & Concerns
 
-- Active target refactoring plan: [`plans/01-pims-architecture-refactor.md`](../plans/01-pims-architecture-refactor.md)
+- Completed backend modular architecture plan: [`plans/01-modular-architecture-refactor.md`](../plans/01-modular-architecture-refactor.md)
 - Cross-cutting architectural, JDK/Boot compatibility, and security concerns: [`concerns/README.md`](../concerns/README.md)

@@ -1,6 +1,6 @@
 # Embeddable entities & query-builder filter conventions
 
-Adopted from `D:\Projects\common lib\.algoora\kodra\conventions\embeddables.md` and `embeddable-filters.md`. Every entity and `AbstractQueryBuilderV2` subclass in Job Shop reuses `lib/sql-db-adapter` and `lib/user-adapter` embeddables instead of duplicating columns or `QBCondition` boilerplate.
+Standardized JPA embeddables and dynamic filter contracts across Job Shop. Every entity and `AbstractQueryBuilderV2` subclass in Job Shop reuses `lib/sql-db-adapter` and `lib/user-adapter` embeddables instead of duplicating columns or `QBCondition` boilerplate.
 
 ## 1. Shared Embeddables
 

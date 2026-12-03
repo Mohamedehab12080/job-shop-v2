@@ -1,6 +1,6 @@
 # File Management Module (`platform/file` — Prefix `29`, `fl_`)
 
-Centralized domain-partitioned file storage, versioning, orphan cleanup, and proxy integration module mirroring the PIMS `platform/file` architecture (`file-model`, `file-api`, `file-repository`, `file-proxy`, `file-core`).
+Centralized domain-partitioned file storage, versioning, orphan cleanup, and proxy integration module (`file-model`, `file-api`, `file-repository`, `file-proxy`, `file-core`).
 
 ## Architecture Overview
 

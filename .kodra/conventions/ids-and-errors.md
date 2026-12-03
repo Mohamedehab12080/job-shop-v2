@@ -1,6 +1,6 @@
 # IDs and error codes
 
-Aligned with `D:\Projects\common lib\.algoora\kodra\conventions\id-prefixes.md` and `D:\Projects\comments\.algoora\kodra\conventions\ids-and-errors.md`. Numeric IDs for domains, events, scopes, and lookups are partitioned cleanly so `lib/` IDs and `platform/` IDs never collide in `sc_domain`, `sc_event`, or `usr_scope`.
+Numeric ID partitioning and standardized domain error code conventions for Job Shop. IDs for domains, events, scopes, and lookups are partitioned cleanly so `lib/` IDs and `platform/` IDs never collide in `sc_domain`, `sc_event`, or `usr_scope`.
 
 ## 1. Reserved `lib/` Prefixes (`10`–`20`)
 

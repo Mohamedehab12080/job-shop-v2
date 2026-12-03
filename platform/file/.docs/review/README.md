@@ -1,6 +1,6 @@
 # File Management Review Findings & Security Hardening
 
-All PIMS `platform/file` architectural review findings proactively resolved during Job Shop port:
+File module security, versioning, storage hygiene, and test hardening checklist:
 
 | # | Finding | Resolution in Job Shop `platform/file` |
 |---|---|---|
