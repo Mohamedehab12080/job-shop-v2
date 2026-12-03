@@ -59,6 +59,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -273,6 +274,31 @@ public class PostServiceImpl implements PostService {
         }
         return postRepository.selectById(postId)
                 .orElseThrow(() -> new BusinessException(PostErrors.POST_NOT_FOUND, postId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostVTO> getPostsByIds(Collection<Long> postIds) {
+        return assemblePostVTOs(postRepository.selectByIds(postIds));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostSkill> getPostSkills(Long postId) {
+        return postSkillRepository.selectByPostId(postId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostQualification> getPostQualifications(Long postId) {
+        return postQualificationRepository.selectByPostId(postId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void assertCallerOwnsPost(Long postId) {
+        Post post = getPostValidated(postId);
+        assertCallerOwnsPost(post);
     }
 
     private void assertEmployerFieldAuthorized(Long employerId, Long companyFieldId) {
