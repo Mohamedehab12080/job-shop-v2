@@ -63,7 +63,7 @@ public class RESTGlobalExceptionHandler {
         }
 
         log.error(errorLog.toString());
-        return ResponseEntity.status(BAD_REQUEST).body(error);
+        return ResponseEntity.status(_ex.getError().httpStatusCode()).body(error);
     }
 
     @ExceptionHandler(InternalServerException.class)

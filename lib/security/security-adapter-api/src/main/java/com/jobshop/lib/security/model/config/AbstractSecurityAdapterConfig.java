@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -15,7 +16,7 @@ public abstract class AbstractSecurityAdapterConfig {
      * PathPatternRequestMatcher for each): "**" is only allowed as the last segment, e.g. "/swagger-ui/**";
      * a "**" followed by more segments is rejected and stops the service at startup.
      */
-    private List<String> publicPaths;
+    private List<String> publicPaths = new ArrayList<>();
     private String jwtSalt;
-    private Long expirationTimeInHours;
+    private Long expirationTimeInHours = 24L;
 }

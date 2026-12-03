@@ -2,8 +2,9 @@ package com.jobshop.lib.security.core.service.filter;
 
 import com.jobshop.lib.proxy.model.config.AbstractProxyConfig;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -32,7 +33,7 @@ import static com.jobshop.lib.session.model.enums.CommonRequestContextKeys.*;
 
 @Slf4j
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AuthenticationRESTFilterService implements AuthenticationFilterService {
     private static final String BASIC_PREFIX = "Basic ";
 
@@ -40,7 +41,7 @@ public class AuthenticationRESTFilterService implements AuthenticationFilterServ
     private final JWTService jwtService;
     private final UserDetailsService userDetailsService;
     private final SecurityMapper mapper;
-    private final AbstractProxyConfig proxyAdapterConfig;
+    private final ObjectProvider<AbstractProxyConfig> proxyAdapterConfigProvider;
 
     @Override
     public void filterJWTRequest(Object... args) {
@@ -107,8 +108,12 @@ public class AuthenticationRESTFilterService implements AuthenticationFilterServ
 
         validateInternalBasicToken(serviceAuth);
 
+        AbstractProxyConfig proxyConfig = proxyAdapterConfigProvider.getIfAvailable();
+        if (proxyConfig == null || proxyConfig.getInternalService() == null)
+            throw new BusinessException(BASIC_AUTH_INVALID);
+
         // Run the request as the relayed user (if any) in addition to the internal service scope
-        Object principal = proxyAdapterConfig.getInternalService().getUsername();
+        Object principal = proxyConfig.getInternalService().getUsername();
         List<GrantedAuthority> authorities = new ArrayList<>();
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (authorization != null && authorization.startsWith("Bearer ")) {
@@ -124,7 +129,10 @@ public class AuthenticationRESTFilterService implements AuthenticationFilterServ
     }
 
     private void validateInternalBasicToken(String basicAuthHeader) {
-        String expectedToken = proxyAdapterConfig.getInternalService().getInternalRESTBasicToken();
+        AbstractProxyConfig proxyConfig = proxyAdapterConfigProvider.getIfAvailable();
+        if (proxyConfig == null || proxyConfig.getInternalService() == null)
+            throw new BusinessException(BASIC_AUTH_INVALID);
+        String expectedToken = proxyConfig.getInternalService().getInternalRESTBasicToken();
         if (!basicAuthHeader.substring(BASIC_PREFIX.length()).trim().equals(expectedToken))
             throw new BusinessException(BASIC_AUTH_CREDENTIALS_INVALID);
     }
