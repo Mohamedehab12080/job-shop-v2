@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { applyMiddleware, combineReducers, legacy_createStore } from "redux";
@@ -67,13 +67,15 @@ describe("AuthLandingPage", () => {
 
     renderWithProviders(<AuthLandingPage />);
 
-    fireEvent.change(screen.getByLabelText(/email address/i), {
-      target: { value: "admin@jobshop.local" },
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/email address/i), {
+        target: { value: "admin@jobshop.local" },
+      });
+      fireEvent.change(screen.getByLabelText("Password"), {
+        target: { value: "Password123!" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
     });
-    fireEvent.change(screen.getByLabelText("Password"), {
-      target: { value: "Password123!" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
 
     await waitFor(() => {
       expect(authApi.signin).toHaveBeenCalledWith({
