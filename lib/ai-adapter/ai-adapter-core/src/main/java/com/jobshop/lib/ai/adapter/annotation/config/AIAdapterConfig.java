@@ -8,6 +8,6 @@ import org.springframework.context.annotation.PropertySource;
 
 @Configuration
 @ConfigurationProperties(prefix = "com.jobshop.lib.ai-adapter")
-@PropertySource("classpath:config/library/ai-adapter.properties")
+@PropertySource(value = "classpath:config/library/ai-adapter.properties", ignoreResourceNotFound = true)
 public class AIAdapterConfig extends AbstractAIAdapterConfig {
 }

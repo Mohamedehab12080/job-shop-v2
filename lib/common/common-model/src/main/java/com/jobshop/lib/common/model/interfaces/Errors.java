@@ -27,4 +27,9 @@ public interface Errors extends Serializable {
     default String getFullCode() {
         return domain() + "-" + code();
     }
+
+    /** HTTP status code returned by RESTGlobalExceptionHandler for BusinessException (defaults to 400). */
+    default int httpStatusCode() {
+        return 400;
+    }
 }

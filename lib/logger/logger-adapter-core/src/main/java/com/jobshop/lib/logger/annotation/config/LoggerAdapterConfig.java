@@ -7,7 +7,7 @@ import com.jobshop.lib.logger.model.config.AbstractLoggerAdapterConfig;
 
 @Configuration
 @ConfigurationProperties(prefix = "com.jobshop.lib.logger")
-@PropertySource("classpath:config/library/logger-adapter.properties")
+@PropertySource(value = "classpath:config/library/logger-adapter.properties", ignoreResourceNotFound = true)
 public class LoggerAdapterConfig extends AbstractLoggerAdapterConfig {
 
 }

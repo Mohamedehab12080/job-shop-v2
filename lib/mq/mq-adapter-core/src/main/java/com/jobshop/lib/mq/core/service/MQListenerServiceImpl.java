@@ -1,7 +1,7 @@
 package com.jobshop.lib.mq.core.service;
 
 import jakarta.annotation.PostConstruct;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.jobshop.lib.common.model.event.data.EventData;
 import com.jobshop.lib.common.model.interfaces.Events;
@@ -12,17 +12,18 @@ import com.jobshop.lib.session.api.service.RequestContext;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.jobshop.lib.session.model.enums.CommonRequestContextKeys.CURRENT_EVENT_NAME;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class MQListenerServiceImpl implements MQListenerService {
     private final MQRequestContextService mqRequestContextService;
     private final RequestContext requestContext;
     private final List<MQEventListenerHandler<? extends Enum<?>, ? extends EventData>> eventHandlers;
 
-    private Map<Events, List<MQEventListenerHandler<? extends Enum<?>, ? extends EventData>>> eventHandlerMap;
+    private final Map<Events, List<MQEventListenerHandler<? extends Enum<?>, ? extends EventData>>> eventHandlerMap = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void init() {
