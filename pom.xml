@@ -216,7 +216,7 @@
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
-                            <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                            <argLine>-Xms64m -Xmx384m -XX:ReservedCodeCacheSize=64m -XX:TieredStopAtLevel=1 -Djdk.net.URLClassPath.disableClassPathURLCheck=true -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
                         </configuration>
                     </plugin>
                 </plugins>
@@ -297,6 +297,16 @@
                 <!-- Shared Library: Test Mocks -->
                 <module>lib/user-adapter/_test/user-adapter-mock</module>
                 <module>lib/security/_test/security-adapter-mock</module>
+
+                <!-- Platform Business Modules (Model -> API -> Repository -> Core) -->
+                <module>platform/user/user-model</module>
+                <module>platform/user/user-api</module>
+                <module>platform/user/user-repository</module>
+                <module>platform/user/user-core</module>
+                <module>platform/notification/notification-model</module>
+                <module>platform/notification/notification-api</module>
+                <module>platform/notification/notification-repository</module>
+                <module>platform/notification/notification-core</module>
 
                 <!-- Liquibase Master -->
                 <module>jobshop/_liquibase</module>
