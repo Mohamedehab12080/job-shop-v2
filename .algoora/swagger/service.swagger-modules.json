@@ -1,0 +1,60 @@
+{
+  "pathPrefix": "/platform",
+  "modules": {
+    "service-user": {
+      "pathPrefix": "/user",
+      "packagePrefix": "com.jobshop.platform.user",
+      "tasks": {
+        "model": {
+          "modulePath": "/user-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "NotificationType.java"
+            ],
+            "ifNotTargetModule": [
+              "AuthResponseVTO.java",
+              "FollowToggleVTO.java",
+              "LocationVTO.java",
+              "PasswordResetConfirmRequest.java",
+              "PasswordResetRequest.java",
+              "SigninRequest.java",
+              "SignupCompanyRequest.java",
+              "SignupJobSeekerRequest.java",
+              "StatusResponseVTO.java",
+              "UpdateContactsRequest.java",
+              "UserProfileVTO.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/user-core"
+        }
+      }
+    },
+    "service-notification": {
+      "pathPrefix": "/notification",
+      "packagePrefix": "com.jobshop.platform.notification",
+      "tasks": {
+        "model": {
+          "modulePath": "/notification-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "NotificationType.java"
+            ],
+            "ifNotTargetModule": [
+              "MarkAllReadResponseVTO.java",
+              "NotificationPageVTO.java",
+              "NotificationType.java",
+              "NotificationVTO.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/notification-core"
+        }
+      }
+    }
+  }
+}
