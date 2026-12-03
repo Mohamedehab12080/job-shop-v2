@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <include file="jobshop/_liquibase/db.changelog-master.xml"/>
+
+    <changeSet id="test-mock-users" author="mohamed.ehab">
+        <insert tableName="usr_user">
+            <column name="id" valueNumeric="1"/>
+            <column name="first_name" value="Super"/>
+            <column name="last_name" value="Admin"/>
+            <column name="user_name" value="super.admin"/>
+            <column name="email" value="super.admin@jobshop.dev"/>
+            <column name="password_hash" value="$2a$12$placeholder"/>
+            <column name="role" value="ROLE_ADMIN"/>
+            <column name="role_id" valueNumeric="1"/>
+            <column name="is_enabled" valueBoolean="true"/>
+            <column name="is_login_with_google" valueBoolean="false"/>
+            <column name="default_language" value="EN"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="is_deleted" valueBoolean="false"/>
+        </insert>
+        <insert tableName="usr_user">
+            <column name="id" valueNumeric="7"/>
+            <column name="first_name" value="Request"/>
+            <column name="last_name" value="Employee"/>
+            <column name="user_name" value="request.employee"/>
+            <column name="email" value="employee@jobshop.dev"/>
+            <column name="password_hash" value="$2a$12$placeholder"/>
+            <column name="role" value="ROLE_JOB_SEEKER"/>
+            <column name="role_id" valueNumeric="3"/>
+            <column name="is_enabled" valueBoolean="true"/>
+            <column name="is_login_with_google" valueBoolean="false"/>
+            <column name="default_language" value="EN"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="is_deleted" valueBoolean="false"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
