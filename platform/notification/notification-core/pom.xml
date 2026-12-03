@@ -26,6 +26,11 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>com.jobshop.platform.application</groupId>
+            <artifactId>application-model</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.jobshop.lib</groupId>
             <artifactId>swagger</artifactId>
             <scope>provided</scope>
@@ -184,6 +189,8 @@
                     <include>platform/company/_liquibase/changes/*.xml</include>
                     <include>platform/job-seeker/_liquibase/changes/*.xml</include>
                     <include>platform/post/_liquibase/changes/*.xml</include>
+                    <include>platform/matching/_liquibase/changes/*.xml</include>
+                    <include>platform/application/_liquibase/changes/*.xml</include>
                     <include>platform/notification/_liquibase/changes/*.xml</include>
                 </includes>
             </testResource>

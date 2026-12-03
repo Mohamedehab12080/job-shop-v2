@@ -8,6 +8,8 @@ import com.jobshop.platform.post.repository.query.PostQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +32,14 @@ public class PostRepositoryImpl implements PostRepository {
     @Override
     public Optional<Post> selectById(Long id) {
         return jpaRepository.findByIdAndSoftDeletionIsDeletedFalse(id);
+    }
+
+    @Override
+    public List<Post> selectByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return jpaRepository.findByIdInAndSoftDeletionIsDeletedFalse(ids);
     }
 
     @Override

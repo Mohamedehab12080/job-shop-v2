@@ -579,6 +579,15 @@
                 <module>platform/post/post-api</module>
                 <module>platform/post/post-repository</module>
                 <module>platform/post/post-core</module>
+                <module>platform/matching/matching-model</module>
+                <module>platform/matching/matching-api</module>
+                <module>platform/matching/matching-repository</module>
+                <module>platform/matching/adapter/ai-matching-adapter</module>
+                <module>platform/matching/matching-core</module>
+                <module>platform/application/application-model</module>
+                <module>platform/application/application-api</module>
+                <module>platform/application/application-repository</module>
+                <module>platform/application/application-core</module>
                 <module>platform/notification/notification-model</module>
                 <module>platform/notification/notification-api</module>
                 <module>platform/notification/notification-repository</module>

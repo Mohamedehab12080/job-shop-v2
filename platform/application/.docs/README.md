@@ -13,5 +13,5 @@ Candidate job application submission, deterministic ≥50% eligibility gating wi
 - [Sequence Diagrams](sequence-diagram/README.md): Application submission & ≥50% skill-gap verification (Thesis Figure 3.8).
 - [Dependencies](application-dependencies.md): In-repo `lib/` and module dependencies.
 - [Configurations](application-configs.md): Eligibility threshold configuration (`0.50`).
-- [Review](review/README.md): 4 open concerns (`2 High`, `2 Medium`, `0 Low`).
-- [History](application-history.json): Scan log.
+- [Review](review/README.md): All 4 concerns resolved (`2 High`, `2 Medium`, `0 Low`).
+- [History](application-history.json): Implementation log.

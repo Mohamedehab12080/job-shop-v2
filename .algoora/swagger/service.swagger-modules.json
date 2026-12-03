@@ -198,6 +198,72 @@
           "modulePath": "/post-core"
         }
       }
+    },
+    "service-matching": {
+      "pathPrefix": "/matching",
+      "packagePrefix": "com.jobshop.platform.matching",
+      "tasks": {
+        "model": {
+          "modulePath": "/matching-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java"
+            ],
+            "ifNotTargetModule": [
+              "AiRetrainResponseVTO.java",
+              "CareerRecommendationVTO.java",
+              "MatchEvaluationVTO.java",
+              "MatchedPostVTO.java",
+              "MatchingFeedPageVTO.java",
+              "MatchingRecommendationVTO.java",
+              "RecommendationRequest.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/matching-core"
+        }
+      }
+    },
+    "service-application": {
+      "pathPrefix": "/application",
+      "packagePrefix": "com.jobshop.platform.application",
+      "tasks": {
+        "model": {
+          "modulePath": "/application-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java"
+            ],
+            "ifNotTargetModule": [
+              "ApplicationEligibilityVTO.java",
+              "ApplicationPageVTO.java",
+              "ApplicationQualificationVTO.java",
+              "ApplicationSkillVTO.java",
+              "ApplicationStatusVTO.java",
+              "ApplicationVTO.java",
+              "ApplyRequest.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/application-core"
+        }
+      }
     }
   }
 }

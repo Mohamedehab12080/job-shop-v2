@@ -52,6 +52,19 @@
             <dependency><groupId>com.jobshop.platform.post</groupId><artifactId>post-repository</artifactId><version>${platform.module.version}</version></dependency>
             <dependency><groupId>com.jobshop.platform.post</groupId><artifactId>post-core</artifactId><version>${platform.module.version}</version></dependency>
 
+            <!-- Application Module (26) -->
+            <dependency><groupId>com.jobshop.platform.application</groupId><artifactId>application-model</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.application</groupId><artifactId>application-api</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.application</groupId><artifactId>application-repository</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.application</groupId><artifactId>application-core</artifactId><version>${platform.module.version}</version></dependency>
+
+            <!-- Matching Module (27) -->
+            <dependency><groupId>com.jobshop.platform.matching</groupId><artifactId>matching-model</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.matching</groupId><artifactId>matching-api</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.matching</groupId><artifactId>matching-repository</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.matching</groupId><artifactId>matching-core</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.matching</groupId><artifactId>ai-matching-adapter</artifactId><version>${platform.module.version}</version></dependency>
+
             <!-- Notification Module (28) -->
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-model</artifactId><version>${platform.module.version}</version></dependency>
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-api</artifactId><version>${platform.module.version}</version></dependency>

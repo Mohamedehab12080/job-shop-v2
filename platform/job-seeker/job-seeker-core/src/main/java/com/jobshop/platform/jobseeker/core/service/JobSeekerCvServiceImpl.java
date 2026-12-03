@@ -17,7 +17,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @LogClass
@@ -64,6 +66,26 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
         cv.getSoftDeletion().setIsDeleted(true);
         cvRepository.update(cv);
         return JobSeekerStatusVTO.builder().status(true).message("CV deleted successfully").build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public JobSeekerCv getCvValidatedForSeeker(Long jobSeekerId, Long cvId) {
+        JobSeekerCv cv = cvRepository.selectById(cvId)
+                .filter(existing -> existing.getSoftDeletion() == null
+                        || !Boolean.TRUE.equals(existing.getSoftDeletion().getIsDeleted()))
+                .orElseThrow(() -> new BusinessException(JobSeekerErrors.CV_NOT_FOUND, cvId));
+        if (!cv.getJobSeeker().getId().equals(jobSeekerId)) {
+            throw new BusinessException(JobSeekerErrors.SEEKER_OWNERSHIP_DENIED);
+        }
+        return cv;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<JobSeekerCv> getLatestCv(Long jobSeekerId) {
+        return cvRepository.selectActiveByJobSeekerId(jobSeekerId).stream()
+                .max(Comparator.comparing(JobSeekerCv::getId));
     }
 
     private byte[] decodeBase64Payload(String base64) {

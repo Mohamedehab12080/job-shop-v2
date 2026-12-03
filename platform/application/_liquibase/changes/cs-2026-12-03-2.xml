@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2601"/>
+            <column name="title_en" value="Job Application"/>
+            <column name="title_ar" value="طلبات التوظيف"/>
+            <column name="event_data_class_name" value="com.jobshop.platform.application.model.event.data.ApplicationSubmittedEventData"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="260101"/>
+            <column name="domain_id" valueNumeric="2601"/>
+            <column name="title_en" value="APPLICATION_SUBMITTED"/>
+            <column name="title_ar" value="تم تقديم طلب وظيفة"/>
+        </insert>
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="260102"/>
+            <column name="domain_id" valueNumeric="2601"/>
+            <column name="title_en" value="APPLICATION_DECIDED"/>
+            <column name="title_ar" value="تم البت في طلب الوظيفة"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="260001"/>
+            <column name="title_en" value="Submit and Manage Own Applications"/>
+            <column name="title_ar" value="تقديم وإدارة طلبات التوظيف"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="260002"/>
+            <column name="title_en" value="Review and Decide Post Applications"/>
+            <column name="title_ar" value="مراجعة والبت في طلبات الوظائف"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <!-- ROLE_JOB_SEEKER (3) submits/manages own applications; ROLE_ADMIN (1) & ROLE_EMPLOYER (2) review & decide -->
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="260001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="260002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="260002"/></insert>
+    </changeSet>
+
+</databaseChangeLog>

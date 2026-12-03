@@ -199,6 +199,8 @@
                     <include>platform/company/_liquibase/changes/*.xml</include>
                     <include>platform/job-seeker/_liquibase/changes/*.xml</include>
                     <include>platform/post/_liquibase/changes/*.xml</include>
+                    <include>platform/matching/_liquibase/changes/*.xml</include>
+                    <include>platform/application/_liquibase/changes/*.xml</include>
                     <include>platform/notification/_liquibase/changes/*.xml</include>
                 </includes>
             </testResource>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <createTable tableName="app_application">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_app_application"/>
+            </column>
+            <column name="job_seeker_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="experience" type="VARCHAR(255)"/>
+            <column name="match_ratio" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="match_percentage" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="remained_skills_summary" type="VARCHAR(1000)"/>
+            <column name="remained_qualifications_summary" type="VARCHAR(1000)"/>
+            <column name="decided_by_user_id" type="BIGINT"/>
+            <column name="decided_on" type="DATETIME(6)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <addUniqueConstraint tableName="app_application" columnNames="job_seeker_id, post_id"
+                             constraintName="uk_app_seeker_post"/>
+        <addForeignKeyConstraint baseTableName="app_application" baseColumnNames="job_seeker_id"
+                                 constraintName="fk_app_application_seeker"
+                                 referencedTableName="js_job_seeker" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="app_application" baseColumnNames="post_id"
+                                 constraintName="fk_app_application_post"
+                                 referencedTableName="pst_post" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="app_application" baseColumnNames="created_by_id"
+                                 constraintName="fk_app_application_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="app_application" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_app_application_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <createIndex tableName="app_application" indexName="idx_app_post_match">
+            <column name="post_id"/>
+            <column name="match_percentage"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <createTable tableName="app_application_skill">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_app_application_skill"/>
+            </column>
+            <column name="application_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="matched" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="app_application_skill" baseColumnNames="application_id"
+                                 constraintName="fk_app_skill_application"
+                                 referencedTableName="app_application" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <createTable tableName="app_application_qualification">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_app_application_qualification"/>
+            </column>
+            <column name="application_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="matched" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="app_application_qualification" baseColumnNames="application_id"
+                                 constraintName="fk_app_qual_application"
+                                 referencedTableName="app_application" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="5" author="mohamed.ehab">
+        <createTable tableName="app_application_cv">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_app_application_cv"/>
+            </column>
+            <column name="application_id" type="BIGINT">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_app_cv_application"/>
+            </column>
+            <column name="source_cv_id" type="BIGINT"/>
+            <column name="file_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content_type" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_size" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_data" type="BLOB">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="app_application_cv" baseColumnNames="application_id"
+                                 constraintName="fk_app_cv_application"
+                                 referencedTableName="app_application" referencedColumnNames="id"/>
+    </changeSet>
+
+</databaseChangeLog>
