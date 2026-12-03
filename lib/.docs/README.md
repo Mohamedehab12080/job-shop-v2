@@ -1,6 +1,6 @@
 # In-Repo Shared Infrastructure Libraries (`lib/`)
 
-Job Shop embeds the shared infrastructure modules from `D:\Projects\common lib` directly inside `lib/` (built in the same Maven reactor via `lib/lib-bom` — no external Nexus repository required). Conventions are documented in [`.kodra/conventions/library-structure.md`](../../.kodra/conventions/library-structure.md) and [`.kodra/conventions/embeddables-and-filters.md`](../../.kodra/conventions/embeddables-and-filters.md).
+Job Shop embeds its shared infrastructure modules directly inside `lib/` (built in the same Maven reactor via `lib/lib-bom` — no external Nexus repository required). Conventions are documented in [`.kodra/conventions/library-structure.md`](../../.kodra/conventions/library-structure.md) and [`.kodra/conventions/embeddables-and-filters.md`](../../.kodra/conventions/embeddables-and-filters.md).
 
 ## Included Libraries & Prefix Registry (`10`–`20`)
 
@@ -21,5 +21,5 @@ Job Shop embeds the shared infrastructure modules from `D:\Projects\common lib` 
 | `13` | `id-counter` *(optional)* | `id-counter-{model,api,repository,core}`, `_liquibase` | — | `ctr_*` structured ID generator |
 | — | `swagger`, `unit-test` | `swagger`, `unit-test` | — | Shared OpenAPI config & JUnit/Mockito/Spring-Test starter |
 
-> **Excluded from `common lib`:** `vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter` (Algoora internal DevOps/Kodra/PDF/QR tools).
+> **Standalone Reactor:** Every library module compiles and tests inside the root `jobshop-backend` reactor alongside `platform/` and `jobshop-app`.
 > **Toolchain & Porting Notes:** See Concerns `G-08` (Java 25/Boot 4.2 vs local JDK 17/Boot 3.x) and `G-09` (`usr_user` rename, no hardcoded `@Table(catalog=...)`, unpaged lookup verification) in [`.kodra/concerns/global-architecture-and-security-concerns.md`](../../.kodra/concerns/global-architecture-and-security-concerns.md).

@@ -1,6 +1,6 @@
 # Liquibase conventions
 
-Adopted from `D:\Projects\common lib\.algoora\kodra\conventions\liquibase.md` and `concerns/liquibase.md`. Replaces `spring.jpa.hibernate.ddl-auto=update`.
+Versioned database migration and changeset ordering conventions for Job Shop (enforcing `spring.jpa.hibernate.ddl-auto=validate` instead of `update`).
 
 ## 1. Layout
 

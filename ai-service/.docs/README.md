@@ -2,7 +2,7 @@
 
 Standalone Python 3.11 + FastAPI NLP & Hybrid Machine Learning microservice providing normalized TF-IDF `(1,2)`-gram cosine similarity retrieval, supervised Random Forest job-title classification (`predict_proba` + top-3 support), token-level skill coverage (`matchedSkills` / `missingSkills`), and hybrid re-ranking for the Job Shop platform (Thesis §3.5, §4.2.4, §5.3).
 
-> **Location:** Standalone [`ai-service/`](..) directory (extracted from legacy `src/main/java/.../Employer/service/` in Phase 1 of [`.kodra/plans/01-pims-architecture-refactor.md`](../../.kodra/plans/01-pims-architecture-refactor.md)).
+> **Location:** Standalone [`ai-service/`](..) directory (extracted from legacy `src/main/java/.../Employer/service/` in Phase 1 of [`.kodra/plans/01-modular-architecture-refactor.md`](../../.kodra/plans/01-modular-architecture-refactor.md)).
 
 ## 1. Module Structure & Architecture
 

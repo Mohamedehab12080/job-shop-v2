@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-`jobshop-app` is the single executable Spring Boot application assembling all 13 in-repo shared library suites (`lib/*`) and all 9 PIMS-aligned platform modules (`user`, `catalog`, `company`, `job-seeker`, `post`, `matching`, `application`, `notification`, `file`) via explicit `@Import*` annotations — replacing the legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/` monolith (`pom.legacy.xml`, Thymeleaf templates, and `allTests/`) retired in Phase 6.
+`jobshop-app` is the single executable Spring Boot application assembling all 13 in-repo shared library suites (`lib/*`) and all 9 platform modules (`user`, `catalog`, `company`, `job-seeker`, `post`, `matching`, `application`, `notification`, `file`) via explicit `@Import*` annotations — replacing the legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/` monolith (`pom.legacy.xml`, Thymeleaf templates, and `allTests/`) retired in Phase 6.
 
 ---
 

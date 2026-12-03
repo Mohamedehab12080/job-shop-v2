@@ -6,7 +6,7 @@
 >
 > In **Phase 2** of refactoring **Job Shop**, we built **`platform/user` (`21`, `usr_`)** and **`platform/notification` (`28`, `ntf_`)** using enterprise patterns:
 >
-> 1. **Contract-First OpenAPI `_swagger` Codegen:** Instead of hand-writing Spring mappings that drift from docs, every DTO, VTO, and REST Controller interface is generated cleanly from YAML specs (`algoora swagger generate`) with strict controller-to-service delegation (`*ControllerImpl implements <Generated>Controller`).
+> 1. **Contract-First OpenAPI `_swagger` Codegen:** Instead of hand-writing Spring mappings that drift from docs, every DTO, VTO, and REST Controller interface is generated cleanly from YAML specs (`_swagger/generate.bat`) with strict controller-to-service delegation (`*ControllerImpl implements <Generated>Controller`).
 > 2. **Fine-Grained Database RBAC (`usr_role`, `usr_scope`, `usr_role_scope`):** Replaced brittle string checks and ordinal role enums with `ROLE_ADMIN > ROLE_EMPLOYER > ROLE_JOB_SEEKER` hierarchy and numeric scoped permissions (`210001`..`280001`) enforced via `@Secured`.
 > 3. **Async Transactional Messaging via ActiveMQ Artemis:** Auth flows emit `USER_REGISTERED` (`210101`) and `PASSWORD_RESET_REQUESTED` (`210201`) after database commit using `MQClientService.sendTransactionalMessage`. No more blocking HTTP signup threads waiting on Gmail SMTP!
 > 4. **Idempotent Event Consumption & Delivery Audit:** `AMQUserEventListener` delegates to stateless `UserEventMQHandler`, enforcing a unique `source_event_key` constraint on `ntf_notification` so redeliveries never duplicate inbox alerts, while recording every SMTP outcome (`SENT`/`SKIPPED`/`FAILED`) in `ntf_email_log`.
@@ -22,7 +22,7 @@
 
 ```mermaid
 flowchart LR
-    YAML["platform/<mod>/_swagger/*.yaml\n(Single Source of Truth)"] --> GEN["OpenAPI Generator Plugin\n(algoora swagger generate)"]
+    YAML["platform/<mod>/_swagger/*.yaml\n(Single Source of Truth)"] --> GEN["OpenAPI Generator Plugin\n(_swagger/generate.bat)"]
     GEN --> DTO["<mod>-model/model/generated/*\nDTOs & VTOs (Zero Manual Edits)"]
     GEN --> IFACE["<mod>-core/controller/generated/*\n@RequestMapping Interfaces"]
     IFACE -.-> IMPL["*ControllerImpl\n@Secured(SC_*) -> Service Layer"]

@@ -67,7 +67,7 @@ Rules:
 
 | Scope | Package Root |
 |---|---|
-| In-repo `lib/` modules | `com.jobshop.lib.<module>.*` (or adapted `algoora.lib.*` during migration; `adapter` never a package segment in new libs) |
+| In-repo `lib/` modules | `com.jobshop.lib.<module>.*` (`adapter` omitted as a package segment in modular adapters) |
 | Platform business modules | `com.jobshop.platform.<module>.{model,api,repository,core,annotation}` |
 | Deployable `jobshop-app` | `com.jobshop.app.*` |
 
