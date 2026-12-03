@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- 1. File Domain (2901) & File Events (290101-290104) -->
+    <changeSet id="1" author="mohamed.ehab">
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2901"/>
+            <column name="title_en" value="File Management"/>
+            <column name="title_ar" value="إدارة الملفات"/>
+            <column name="event_data_class_name" value="com.jobshop.platform.file.model.event.data.FileEventData"/>
+        </insert>
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="290101"/>
+            <column name="domain_id" valueNumeric="2901"/>
+            <column name="title_en" value="UPLOAD_FILE"/>
+            <column name="title_ar" value="رفع ملف"/>
+        </insert>
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="290102"/>
+            <column name="domain_id" valueNumeric="2901"/>
+            <column name="title_en" value="DOWNLOAD_FILE"/>
+            <column name="title_ar" value="تحميل ملف"/>
+        </insert>
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="290103"/>
+            <column name="domain_id" valueNumeric="2901"/>
+            <column name="title_en" value="DELETE_FILE"/>
+            <column name="title_ar" value="حذف ملف"/>
+        </insert>
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="290104"/>
+            <column name="domain_id" valueNumeric="2901"/>
+            <column name="title_en" value="ORPHAN_DELETE_FILE"/>
+            <column name="title_ar" value="حذف الملفات غير المرتبطة"/>
+        </insert>
+    </changeSet>
+
+    <!-- 2. Initial Daily Counter & Domain File Configurations -->
+    <changeSet id="2" author="mohamed.ehab">
+        <insert tableName="fl_daily_counter">
+            <column name="id" valueNumeric="1"/>
+            <column name="count" valueNumeric="0"/>
+        </insert>
+
+        <!-- User avatar/profile photos (2101) -->
+        <insert tableName="fl_domain_config">
+            <column name="domain_id" valueNumeric="2101"/>
+            <column name="base_folder" value="users"/>
+            <column name="label" value="USR"/>
+            <column name="max_size" valueNumeric="5242880"/>
+            <column name="allowed_extensions" value="jpg,jpeg,png,webp"/>
+        </insert>
+        <!-- Company logos & verification documents (2301) -->
+        <insert tableName="fl_domain_config">
+            <column name="domain_id" valueNumeric="2301"/>
+            <column name="base_folder" value="companies"/>
+            <column name="label" value="CMP"/>
+            <column name="max_size" valueNumeric="10485760"/>
+            <column name="allowed_extensions" value="jpg,jpeg,png,webp,pdf"/>
+        </insert>
+        <!-- Job Seeker CVs (2403) -->
+        <insert tableName="fl_domain_config">
+            <column name="domain_id" valueNumeric="2403"/>
+            <column name="base_folder" value="cvs"/>
+            <column name="label" value="JSCV"/>
+            <column name="max_size" valueNumeric="15728640"/>
+            <column name="allowed_extensions" value="pdf,doc,docx"/>
+        </insert>
+        <!-- Job Post banners & attachments (2501) -->
+        <insert tableName="fl_domain_config">
+            <column name="domain_id" valueNumeric="2501"/>
+            <column name="base_folder" value="posts"/>
+            <column name="label" value="PST"/>
+            <column name="max_size" valueNumeric="10485760"/>
+            <column name="allowed_extensions" value="jpg,jpeg,png,webp"/>
+        </insert>
+        <!-- Submitted Application CV snapshots (2601) -->
+        <insert tableName="fl_domain_config">
+            <column name="domain_id" valueNumeric="2601"/>
+            <column name="base_folder" value="applications"/>
+            <column name="label" value="APP"/>
+            <column name="max_size" valueNumeric="15728640"/>
+            <column name="allowed_extensions" value="pdf,doc,docx"/>
+        </insert>
+        <!-- General File Domain (2901) -->
+        <insert tableName="fl_domain_config">
+            <column name="domain_id" valueNumeric="2901"/>
+            <column name="base_folder" value="general"/>
+            <column name="label" value="FILE"/>
+            <column name="max_size" valueNumeric="15728640"/>
+            <column name="allowed_extensions" value="pdf,doc,docx,jpg,jpeg,png,webp"/>
+        </insert>
+    </changeSet>
+
+    <!-- 3. Security Scopes (290001-290006) & Role Grants -->
+    <changeSet id="3" author="mohamed.ehab">
+        <insert tableName="usr_scope"><column name="id" valueNumeric="290001"/><column name="title_en" value="Upload File"/><column name="title_ar" value="رفع ملف"/></insert>
+        <insert tableName="usr_scope"><column name="id" valueNumeric="290002"/><column name="title_en" value="Read File Metadata"/><column name="title_ar" value="عرض بيانات الملف"/></insert>
+        <insert tableName="usr_scope"><column name="id" valueNumeric="290003"/><column name="title_en" value="Download File"/><column name="title_ar" value="تحميل الملف"/></insert>
+        <insert tableName="usr_scope"><column name="id" valueNumeric="290004"/><column name="title_en" value="Delete File"/><column name="title_ar" value="حذف الملف"/></insert>
+        <insert tableName="usr_scope"><column name="id" valueNumeric="290005"/><column name="title_en" value="Read All File Versions"/><column name="title_ar" value="عرض جميع إصدارات الملف"/></insert>
+        <insert tableName="usr_scope"><column name="id" valueNumeric="290006"/><column name="title_en" value="Upload New File Version"/><column name="title_ar" value="رفع إصدار جديد للملف"/></insert>
+
+        <!-- Granted to ROLE_ADMIN (1), ROLE_EMPLOYER (2), ROLE_JOB_SEEKER (3) -->
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="290001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="290001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="290001"/></insert>
+
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="290002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="290002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="290002"/></insert>
+
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="290003"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="290003"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="290003"/></insert>
+
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="290004"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="290004"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="290004"/></insert>
+
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="290005"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="290005"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="290005"/></insert>
+
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="290006"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="290006"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="290006"/></insert>
+    </changeSet>
+
+</databaseChangeLog>

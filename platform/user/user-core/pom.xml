@@ -172,6 +172,7 @@
                     <include>platform/matching/_liquibase/changes/*.xml</include>
                     <include>platform/application/_liquibase/changes/*.xml</include>
                     <include>platform/notification/_liquibase/changes/*.xml</include>
+                    <include>platform/file/_liquibase/changes/*.xml</include>
                 </includes>
             </testResource>
         </testResources>

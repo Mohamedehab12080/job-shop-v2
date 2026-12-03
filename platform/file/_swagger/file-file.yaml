@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: "Job Shop File Management API - File"
+  version: "1.0"
+  description: |
+    API for uploading, downloading, inspecting, and deleting domain files stored through the platform storage service.
+
+tags:
+  - name: File
+
+paths:
+  /api/v1/files/domains/{domainId}/upload:
+    post:
+      tags:
+        - File
+      summary: Upload a file to a specific domain
+      description: Uploads a new file to the specified domain. Returns the generated FID.
+      operationId: uploadFile
+      parameters:
+        - $ref: '../../../lib/service-context/_swagger/service-context.yaml#/components/parameters/PPDomainId'
+        - $ref: '../../../lib/common/_swagger/common.yaml#/components/parameters/QPLanguage'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: The binary file data to upload
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './file-common.yaml#/components/schemas/UploadFileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/files/{fid}/download:
+    get:
+      tags:
+        - File
+      summary: Download a file
+      description: |
+        Downloads the latest version of the specified file for a 15-digit fid, or a specific version for an 18-digit fid.
+        When a language is given, the file is only returned if it was uploaded with that language.
+      operationId: downloadFile
+      parameters:
+        - $ref: '#/components/parameters/PPFid'
+        - $ref: '../../../lib/common/_swagger/common.yaml#/components/parameters/QPLanguage'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/files/{fid}:
+    get:
+      tags:
+        - File
+      summary: Get file metadata
+      description: Retrieves metadata for a file's latest version (15-digit) or a specific version (18-digit)
+      operationId: getFileMetadata
+      parameters:
+        - $ref: '#/components/parameters/PPFid'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './file-common.yaml#/components/schemas/FileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+    delete:
+      tags:
+        - File
+      summary: Delete a file
+      description: Deletes a file (15-digit deletes all versions; 18-digit deletes that version).
+      operationId: deleteFile
+      parameters:
+        - $ref: '#/components/parameters/PPFid'
+      responses:
+        '204':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/NoContent'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+components:
+  parameters:
+    PPFid:
+      name: fid
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^\d{15}(\d{3})?$'
+      description: 15 or 18 digit unique file identifier
+      example: "240326120300001001"

@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: "Job Shop File Management API - FileVersion"
+  version: "1.0"
+  description: |
+    API for managing file versions.
+
+tags:
+  - name: FileVersion
+
+paths:
+  /api/v1/files/{fid}/versions/upload:
+    post:
+      tags:
+        - FileVersion
+      summary: Upload a new version of a file
+      description: Uploads a new version for an existing file identified by its 15-digit fid
+      operationId: uploadNewVersion
+      parameters:
+        - $ref: '#/components/parameters/PP15Fid'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: The new version file to upload
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './file-common.yaml#/components/schemas/UploadFileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/files/{fid}/versions:
+    get:
+      tags:
+        - FileVersion
+      summary: Get all versions of a file
+      description: Retrieves all versions for a specific file identified by its 15-digit fid
+      operationId: getAllVersions
+      parameters:
+        - $ref: '#/components/parameters/PP15Fid'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './file-common.yaml#/components/schemas/FileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+components:
+  parameters:
+    PP15Fid:
+      name: fid
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^\d{15}$'
+      description: 15-digit unique file identifier
+      example: "240326120300001"
