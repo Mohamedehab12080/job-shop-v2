@@ -58,9 +58,9 @@ The **Job Shop** backend migration from a coupled monolithic Spring Boot applica
 - **Cross-Cutting Security & Review Concerns (`G-01`–`G-09`):** All 9 global concerns in [`.kodra/concerns/README.md`](../.kodra/concerns/README.md) and all 37 module review items across `platform/*/.docs/review/` are **Resolved**.
 - **Automated Verification (`78/78` Maven modules + Python ML service):**
   - `lib/*` unit tests: **39/39 passed**
-  - `platform/*` + `ai-matching-adapter` unit & Liquibase `ddl-auto=validate` integration tests: **34/34 passed**
-  - `jobshop-app` full cross-module E2E test & executable Boot fat JAR repackage: **1/1 passed**
-  - `ai-service/` (`pytest -v`): **7/7 passed** (`97.67%` accuracy, `98.84%` top-3 accuracy, `97.99%` macro F1 in Phase 1 test report)
+  - `platform/*` + `ai-matching-adapter` unit & Liquibase `ddl-auto=validate` integration tests: **35/35 passed**
+  - `jobshop-app` full cross-module E2E test & executable Boot fat JAR repackage: **1/1 passed** (`75/75` total Maven tests across `17` test modules)
+  - `ai-service/` (`pytest -v`): **7/7 passed** (`0` failures)
 
 ---
 
