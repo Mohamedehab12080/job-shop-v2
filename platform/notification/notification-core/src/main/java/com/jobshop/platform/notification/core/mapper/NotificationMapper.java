@@ -1,7 +1,7 @@
 package com.jobshop.platform.notification.core.mapper;
 
-import com.jobshop.platform.notification.model.dto.NotificationVTO;
 import com.jobshop.platform.notification.model.entity.Notification;
+import com.jobshop.platform.notification.model.generated.NotificationVTO;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;

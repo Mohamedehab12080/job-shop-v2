@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Notification Module - Inbox API"
+
+tags:
+  - name: Notification
+
+paths:
+  /api/v1/notifications:
+    get:
+      tags:
+        - Notification
+      summary: Get notifications for the authenticated user
+      operationId: getNotifications
+      parameters:
+        - $ref: './notification-common.yaml#/components/parameters/QPUnreadOnly'
+        - $ref: './notification-common.yaml#/components/parameters/QPPage'
+        - $ref: './notification-common.yaml#/components/parameters/QPSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './notification-common.yaml#/components/schemas/NotificationPageVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/notifications/{notificationId}/read:
+    patch:
+      tags:
+        - Notification
+      summary: Mark a specific notification as read
+      operationId: markAsRead
+      parameters:
+        - $ref: './notification-common.yaml#/components/parameters/PPNotificationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './notification-common.yaml#/components/schemas/NotificationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/notifications/read-all:
+    patch:
+      tags:
+        - Notification
+      summary: Mark all notifications of the current user as read
+      operationId: markAllAsRead
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './notification-common.yaml#/components/schemas/MarkAllReadResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
