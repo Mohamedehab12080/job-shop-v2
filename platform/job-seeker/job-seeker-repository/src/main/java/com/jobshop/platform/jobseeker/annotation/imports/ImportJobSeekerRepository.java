@@ -19,7 +19,10 @@ public @interface ImportJobSeekerRepository {
 
     @EnableJpaRepositories(basePackages = {"com.jobshop.platform.jobseeker.repository.jpa"})
     @EntityScan(basePackages = {"com.jobshop.platform.jobseeker.model.entity"})
-    @ComponentScan(basePackages = {"com.jobshop.platform.jobseeker.repository.impl"})
+    @ComponentScan(basePackages = {
+            "com.jobshop.platform.jobseeker.repository.impl",
+            "com.jobshop.platform.jobseeker.repository.query"
+    })
     class Root {
     }
 }

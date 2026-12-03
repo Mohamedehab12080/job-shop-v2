@@ -1,6 +1,7 @@
 package com.jobshop.platform.post.api.repository;
 
 import com.jobshop.platform.post.model.entity.PostField;
+import com.jobshop.platform.post.model.filter.PostFieldSearchFilter;
 
 import java.util.Collection;
 import java.util.List;
@@ -14,4 +15,8 @@ public interface PostFieldRepository {
     Optional<PostField> selectByPostId(Long postId);
 
     List<PostField> selectByPostIds(Collection<Long> postIds);
+
+    List<PostField> selectAllByFilters(PostFieldSearchFilter filter);
+
+    Long countAllByFilters(PostFieldSearchFilter filter);
 }

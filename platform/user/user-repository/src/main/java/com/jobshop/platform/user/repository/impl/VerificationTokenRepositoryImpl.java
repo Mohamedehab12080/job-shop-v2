@@ -3,10 +3,13 @@ package com.jobshop.platform.user.repository.impl;
 import com.jobshop.lib.logger.annotation.LogClass;
 import com.jobshop.platform.user.api.repository.VerificationTokenRepository;
 import com.jobshop.platform.user.model.entity.VerificationToken;
+import com.jobshop.platform.user.model.filter.VerificationTokenSearchFilter;
 import com.jobshop.platform.user.repository.jpa.VerificationTokenJPARepository;
+import com.jobshop.platform.user.repository.query.VerificationTokenQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -14,6 +17,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class VerificationTokenRepositoryImpl implements VerificationTokenRepository {
     private final VerificationTokenJPARepository jpaRepository;
+    private final VerificationTokenQueryBuilder queryBuilder;
 
     @Override
     public VerificationToken insert(VerificationToken token) {
@@ -28,5 +32,15 @@ public class VerificationTokenRepositoryImpl implements VerificationTokenReposit
     @Override
     public Optional<VerificationToken> selectByToken(String token) {
         return jpaRepository.findByToken(token);
+    }
+
+    @Override
+    public List<VerificationToken> selectAllByFilters(VerificationTokenSearchFilter filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new VerificationTokenSearchFilter());
+    }
+
+    @Override
+    public Long countAllByFilters(VerificationTokenSearchFilter filter) {
+        return queryBuilder.countAllByFilters(filter != null ? filter : new VerificationTokenSearchFilter());
     }
 }

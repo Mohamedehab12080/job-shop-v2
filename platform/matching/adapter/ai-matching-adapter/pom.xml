@@ -72,6 +72,11 @@
             <artifactId>common-core</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.jobshop.lib.sql-db</groupId>
+            <artifactId>sql-db-adapter-model</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <dependencyManagement>

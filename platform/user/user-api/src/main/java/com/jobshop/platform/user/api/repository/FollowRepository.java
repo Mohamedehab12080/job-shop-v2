@@ -2,6 +2,7 @@ package com.jobshop.platform.user.api.repository;
 
 import com.jobshop.platform.user.model.entity.Follow;
 import com.jobshop.platform.user.model.entity.User;
+import com.jobshop.platform.user.model.filter.FollowSearchFilter;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +23,8 @@ public interface FollowRepository {
     List<User> selectFollowers(Long userId);
 
     List<User> selectFollowings(Long userId);
+
+    List<Follow> selectAllByFilters(FollowSearchFilter filter);
+
+    Long countAllByFilters(FollowSearchFilter filter);
 }

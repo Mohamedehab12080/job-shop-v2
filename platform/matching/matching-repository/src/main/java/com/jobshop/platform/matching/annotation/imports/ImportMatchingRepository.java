@@ -19,7 +19,10 @@ public @interface ImportMatchingRepository {
 
     @EnableJpaRepositories(basePackages = {"com.jobshop.platform.matching.repository.jpa"})
     @EntityScan(basePackages = {"com.jobshop.platform.matching.model.entity"})
-    @ComponentScan(basePackages = {"com.jobshop.platform.matching.repository.impl"})
+    @ComponentScan(basePackages = {
+            "com.jobshop.platform.matching.repository.impl",
+            "com.jobshop.platform.matching.repository.query"
+    })
     class Root {
     }
 }

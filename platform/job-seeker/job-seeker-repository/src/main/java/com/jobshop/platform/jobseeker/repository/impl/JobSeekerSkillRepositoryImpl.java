@@ -2,7 +2,9 @@ package com.jobshop.platform.jobseeker.repository.impl;
 
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerSkillRepository;
 import com.jobshop.platform.jobseeker.model.entity.JobSeekerSkill;
+import com.jobshop.platform.jobseeker.model.filter.JobSeekerSkillSearchFilter;
 import com.jobshop.platform.jobseeker.repository.jpa.JobSeekerSkillJPARepository;
+import com.jobshop.platform.jobseeker.repository.query.JobSeekerSkillQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -13,6 +15,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class JobSeekerSkillRepositoryImpl implements JobSeekerSkillRepository {
     private final JobSeekerSkillJPARepository jpaRepository;
+    private final JobSeekerSkillQueryBuilder queryBuilder;
 
     @Override
     public JobSeekerSkill insert(JobSeekerSkill skill) {
@@ -37,5 +40,15 @@ public class JobSeekerSkillRepositoryImpl implements JobSeekerSkillRepository {
     @Override
     public List<JobSeekerSkill> selectActiveByJobSeekerId(Long jobSeekerId) {
         return jpaRepository.findByJobSeekerIdAndSoftDeletionIsDeletedFalse(jobSeekerId);
+    }
+
+    @Override
+    public List<JobSeekerSkill> selectAllByFilters(JobSeekerSkillSearchFilter filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new JobSeekerSkillSearchFilter());
+    }
+
+    @Override
+    public Long countAllByFilters(JobSeekerSkillSearchFilter filter) {
+        return queryBuilder.countAllByFilters(filter != null ? filter : new JobSeekerSkillSearchFilter());
     }
 }

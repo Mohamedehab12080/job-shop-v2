@@ -2,7 +2,9 @@ package com.jobshop.platform.post.repository.impl;
 
 import com.jobshop.platform.post.api.repository.PostQualificationRepository;
 import com.jobshop.platform.post.model.entity.PostQualification;
+import com.jobshop.platform.post.model.filter.PostQualificationSearchFilter;
 import com.jobshop.platform.post.repository.jpa.PostQualificationJPARepository;
+import com.jobshop.platform.post.repository.query.PostQualificationQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -14,6 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PostQualificationRepositoryImpl implements PostQualificationRepository {
     private final PostQualificationJPARepository jpaRepository;
+    private final PostQualificationQueryBuilder queryBuilder;
 
     @Override
     public List<PostQualification> replaceForPost(Long postId, List<PostQualification> qualifications) {
@@ -36,5 +39,15 @@ public class PostQualificationRepositoryImpl implements PostQualificationReposit
             return Collections.emptyList();
         }
         return jpaRepository.findByPostIdIn(postIds);
+    }
+
+    @Override
+    public List<PostQualification> selectAllByFilters(PostQualificationSearchFilter filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new PostQualificationSearchFilter());
+    }
+
+    @Override
+    public Long countAllByFilters(PostQualificationSearchFilter filter) {
+        return queryBuilder.countAllByFilters(filter != null ? filter : new PostQualificationSearchFilter());
     }
 }
