@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.jobshop</groupId>
+        <artifactId>jobshop-backend</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <groupId>com.jobshop.lib</groupId>
+    <artifactId>lib-bom</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <lib.module.version>0.0.1-SNAPSHOT</lib.module.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency><groupId>com.jobshop.lib</groupId><artifactId>swagger</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib</groupId><artifactId>unit-test</artifactId><version>${lib.module.version}</version><scope>test</scope></dependency>
+
+            <dependency><groupId>com.jobshop.lib.common</groupId><artifactId>common-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.common</groupId><artifactId>common-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.common</groupId><artifactId>common-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.logger</groupId><artifactId>logger-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.logger</groupId><artifactId>logger-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.json</groupId><artifactId>json-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.json</groupId><artifactId>json-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.session</groupId><artifactId>session-manager-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.session</groupId><artifactId>session-manager-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.rest</groupId><artifactId>rest-adapter-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.rest</groupId><artifactId>rest-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.rest</groupId><artifactId>rest-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.proxy</groupId><artifactId>proxy-adapter-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.proxy</groupId><artifactId>proxy-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.proxy</groupId><artifactId>proxy-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.security</groupId><artifactId>security-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.security</groupId><artifactId>security-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.security.test</groupId><artifactId>security-adapter-mock</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.sql-db</groupId><artifactId>sql-db-adapter-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.sql-db</groupId><artifactId>sql-db-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.sql-db</groupId><artifactId>sql-db-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.user</groupId><artifactId>user-adapter-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.user</groupId><artifactId>user-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.user.test</groupId><artifactId>user-adapter-mock</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.service-context</groupId><artifactId>service-context-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.service-context</groupId><artifactId>service-context-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.service-context</groupId><artifactId>service-context-repository</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.service-context</groupId><artifactId>service-context-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.mq</groupId><artifactId>mq-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.mq</groupId><artifactId>mq-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+
+            <dependency><groupId>com.jobshop.lib.ai-adapter</groupId><artifactId>ai-adapter-model</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.ai-adapter</groupId><artifactId>ai-adapter-api</artifactId><version>${lib.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.lib.ai-adapter</groupId><artifactId>ai-adapter-core</artifactId><version>${lib.module.version}</version></dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

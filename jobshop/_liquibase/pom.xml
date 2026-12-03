@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.jobshop</groupId>
+        <artifactId>jobshop-backend</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <groupId>com.jobshop.app</groupId>
+    <artifactId>jobshop-liquibase</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <liquibase.change-log.path>jobshop/_liquibase/db.changelog-master.xml</liquibase.change-log.path>
+        <liquibase.property-file-path>jobshop/_liquibase/config/liquibase-${current.environment}.properties</liquibase.property-file-path>
+        <liquibase.search-path>${basedir}/../..</liquibase.search-path>
+    </properties>
+</project>

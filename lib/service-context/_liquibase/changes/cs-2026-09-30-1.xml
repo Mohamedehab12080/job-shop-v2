@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Schema: tables, indexes, foreign keys and views.
+         Compacted on 2026-09-30 from 1 changeset file(s) of this folder.
+         Used by the complaint, activity, customer-product, event, file, notification, pharmacy, system-settings, user, workflow-engine db.changelog-master.xml. -->
+
+    <changeSet id="1" author="ahmed.motair">
+        <createTable tableName="sc_domain">
+            <column name="id" type="INT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title_en" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_data_class_name" type="VARCHAR(500)"/>
+            <column name="last_modified_on" type="TIMESTAMP"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="ahmed.motair">
+        <createTable tableName="sc_event">
+            <column name="id" type="INT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="domain_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title_en" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on" type="TIMESTAMP"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="3" author="ahmed.motair">
+        <addForeignKeyConstraint baseTableName="sc_event" baseColumnNames="domain_id" referencedTableName="sc_domain" referencedColumnNames="id" constraintName="fk_sc_event_sc_domain"/>
+    </changeSet>
+
+</databaseChangeLog>

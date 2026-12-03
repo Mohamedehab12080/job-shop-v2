@@ -1,0 +1,441 @@
+openapi: 3.1.0
+info:
+  title: Job Shop AI Recommendation Microservice
+  description: Hybrid TF-IDF + Cosine Similarity + Random Forest job & career recommendation
+    engine.
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      tags:
+      - Operations
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /train-model:
+    post:
+      tags:
+      - Training
+      summary: Train Model
+      operationId: train_model_train_model_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainModelRequest'
+              default: {}
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainModelResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /match-skills:
+    post:
+      tags:
+      - Recommendations
+      summary: Match Skills
+      description: Legacy-compatible endpoint returning ranked live posts + career
+        roles.
+      operationId: match_skills_match_skills_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSkillsRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/MatchItem'
+                type: array
+                title: Response Match Skills Match Skills Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/recommendations:
+    post:
+      tags:
+      - Recommendations
+      summary: Recommend V1
+      description: Structured V1 recommendation response splitting live posts, career
+        titles, and RF top-K predictions.
+      operationId: recommend_v1_v1_recommendations_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSkillsRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /corpus/posts:
+    post:
+      tags:
+      - Corpus Sync
+      summary: Upsert Corpus Post
+      operationId: upsert_corpus_post_corpus_posts_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorpusPostUpsertRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /corpus/posts/{post_id}:
+    delete:
+      tags:
+      - Corpus Sync
+      summary: Delete Corpus Post
+      operationId: delete_corpus_post_corpus_posts__post_id__delete
+      parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Post Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    CareerPrediction:
+      properties:
+        jobTitle:
+          type: string
+          title: Jobtitle
+        confidence:
+          type: number
+          title: Confidence
+      type: object
+      required:
+      - jobTitle
+      - confidence
+      title: CareerPrediction
+    CorpusPostUpsertRequest:
+      properties:
+        postId:
+          anyOf:
+          - type: string
+          - type: integer
+          title: Postid
+        jobTitle:
+          type: string
+          minLength: 1
+          title: Jobtitle
+        skills:
+          anyOf:
+          - type: string
+          - items:
+              type: string
+            type: array
+          title: Skills
+      type: object
+      required:
+      - postId
+      - jobTitle
+      - skills
+      title: CorpusPostUpsertRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        modelLoaded:
+          type: boolean
+          title: Modelloaded
+        corpusSize:
+          type: integer
+          title: Corpussize
+        trainRowsCount:
+          type: integer
+          title: Trainrowscount
+        livePostsCount:
+          type: integer
+          title: Livepostscount
+        lastTrainedAt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lasttrainedat
+        accuracy:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Accuracy
+      type: object
+      required:
+      - status
+      - modelLoaded
+      - corpusSize
+      - trainRowsCount
+      - livePostsCount
+      title: HealthResponse
+    MatchItem:
+      properties:
+        postId:
+          type: string
+          title: Postid
+        jobTitle:
+          type: string
+          title: Jobtitle
+        skills:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Skills
+        rowType:
+          type: string
+          title: Rowtype
+        similarityScore:
+          type: number
+          title: Similarityscore
+        skillCoverage:
+          type: number
+          title: Skillcoverage
+        rfConfidence:
+          type: number
+          title: Rfconfidence
+        hybridScore:
+          type: number
+          title: Hybridscore
+        matchSource:
+          type: string
+          enum:
+          - COSINE_SIMILARITY
+          - RF_CLASSIFIER
+          - HYBRID
+          title: Matchsource
+        matchedSkills:
+          items:
+            type: string
+          type: array
+          title: Matchedskills
+        missingSkills:
+          items:
+            type: string
+          type: array
+          title: Missingskills
+      type: object
+      required:
+      - postId
+      - jobTitle
+      - rowType
+      - similarityScore
+      - skillCoverage
+      - rfConfidence
+      - hybridScore
+      - matchSource
+      title: MatchItem
+    MatchSkillsRequest:
+      properties:
+        skills:
+          anyOf:
+          - type: string
+          - items:
+              type: string
+            type: array
+          title: Skills
+          description: Comma-separated skill string or list of skill names
+        topK:
+          anyOf:
+          - type: integer
+            maximum: 100.0
+            minimum: 1.0
+          - type: 'null'
+          title: Topk
+        threshold:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: 0.0
+          - type: 'null'
+          title: Threshold
+        rowType:
+          anyOf:
+          - type: string
+            enum:
+            - ALL
+            - Train
+            - in site
+          - type: 'null'
+          title: Rowtype
+          default: ALL
+      type: object
+      required:
+      - skills
+      title: MatchSkillsRequest
+    RecommendationResponse:
+      properties:
+        recommendedPosts:
+          items:
+            $ref: '#/components/schemas/MatchItem'
+          type: array
+          title: Recommendedposts
+        recommendedCareers:
+          items:
+            $ref: '#/components/schemas/MatchItem'
+          type: array
+          title: Recommendedcareers
+        rfPredictedTitles:
+          items:
+            $ref: '#/components/schemas/CareerPrediction'
+          type: array
+          title: Rfpredictedtitles
+        normalizedSkills:
+          items:
+            type: string
+          type: array
+          title: Normalizedskills
+        thresholdUsed:
+          type: number
+          title: Thresholdused
+      type: object
+      required:
+      - recommendedPosts
+      - recommendedCareers
+      - rfPredictedTitles
+      - normalizedSkills
+      - thresholdUsed
+      title: RecommendationResponse
+    TrainModelRequest:
+      properties:
+        corpusPath:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Corpuspath
+      type: object
+      title: TrainModelRequest
+    TrainModelResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        accuracy:
+          type: number
+          title: Accuracy
+        top3Accuracy:
+          type: number
+          title: Top3Accuracy
+        macroPrecision:
+          type: number
+          title: Macroprecision
+        macroRecall:
+          type: number
+          title: Macrorecall
+        macroF1:
+          type: number
+          title: Macrof1
+        weightedPrecision:
+          type: number
+          title: Weightedprecision
+        weightedRecall:
+          type: number
+          title: Weightedrecall
+        weightedF1:
+          type: number
+          title: Weightedf1
+        numSamples:
+          type: integer
+          title: Numsamples
+        numClasses:
+          type: integer
+          title: Numclasses
+        trainedAt:
+          type: string
+          title: Trainedat
+      type: object
+      required:
+      - status
+      - accuracy
+      - top3Accuracy
+      - macroPrecision
+      - macroRecall
+      - macroF1
+      - weightedPrecision
+      - weightedRecall
+      - weightedF1
+      - numSamples
+      - numClasses
+      - trainedAt
+      title: TrainModelResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
