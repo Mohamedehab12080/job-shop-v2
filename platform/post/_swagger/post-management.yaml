@@ -1,0 +1,146 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Post Module - Posts"
+
+tags:
+  - name: Post
+
+paths:
+  /api/v1/posts:
+    post:
+      tags:
+        - Post
+      summary: Publish a new job post
+      operationId: createPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './post-common.yaml#/components/schemas/PostDTO'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './post-common.yaml#/components/schemas/PostVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/posts/search:
+    post:
+      tags:
+        - Post
+      summary: Multi-criteria paginated job post search
+      operationId: searchPosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './post-common.yaml#/components/schemas/PostSearchRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './post-common.yaml#/components/schemas/PostSearchPageVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/posts/{postId}:
+    get:
+      tags:
+        - Post
+      summary: Get job post details by ID
+      operationId: getPostById
+      parameters:
+        - $ref: './post-common.yaml#/components/parameters/PPPostId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './post-common.yaml#/components/schemas/PostVTO'
+        '404':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    put:
+      tags:
+        - Post
+      summary: Update an owned job post
+      operationId: updatePost
+      parameters:
+        - $ref: './post-common.yaml#/components/parameters/PPPostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './post-common.yaml#/components/schemas/PostDTO'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './post-common.yaml#/components/schemas/PostVTO'
+        '403':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    delete:
+      tags:
+        - Post
+      summary: Soft-delete an owned job post and emit POST_DELETED
+      operationId: deletePost
+      parameters:
+        - $ref: './post-common.yaml#/components/parameters/PPPostId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './post-common.yaml#/components/schemas/PostStatusVTO'
+        '403':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/companies/{companyId}/posts:
+    get:
+      tags:
+        - Post
+      summary: List active job posts belonging to a company
+      operationId: getCompanyPosts
+      parameters:
+        - $ref: './post-common.yaml#/components/parameters/PPCompanyId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './post-common.yaml#/components/schemas/PostVTO'
+
+  /api/v1/employers/{employerId}/posts:
+    get:
+      tags:
+        - Post
+      summary: List active job posts created by an employer
+      operationId: getEmployerPosts
+      parameters:
+        - $ref: './post-common.yaml#/components/parameters/PPEmployerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './post-common.yaml#/components/schemas/PostVTO'
