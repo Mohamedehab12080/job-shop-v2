@@ -2,7 +2,7 @@
 
 **Goal:** Transform the legacy monolithic Spring Boot codebase under `src/main/java/com/example/JOBSHOP/JOBSHOP/` into a clean PIMS-grade modular monolith built on an **in-repo `lib/` suite** (modeled on `D:\Projects\common lib`), `platform/<module>/{model,api,repository,core}`, `jobshop/jobshop-app`, standalone `ai-service/`, Liquibase migrations, OpenAPI 3.0 contracts, MapStruct, ActiveMQ Artemis events, and updated `job_shop/` React Redux calls — grounded in [Job_Shop_Graduation_Project_Thesis_EELU.pdf](../../Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf).
 
-**Status:** `[In Progress — Phase 0 Complete (Option A: Java 17 + Spring Boot 3.4.5)]`
+**Status:** `[In Progress — Phase 3 Complete (catalog & company Modules Implemented & Verified)]`
 
 ---
 
@@ -88,10 +88,11 @@ jobshop-root/
 3. Implemented `platform/notification/{notification-model,notification-api,notification-repository,notification-core}` and `platform/notification/_liquibase/changes/{cs-2026-12-03-1,cs-2026-12-03-2}.xml` (`ntf_notification`, `ntf_email_log`, scope `280001`), stateless `UserEventMQHandler` + `AMQUserEventListener` consuming `USER_REGISTERED` (`210101`) & `PASSWORD_RESET_REQUESTED` (`210201`), idempotent in-app notifications, externalized `JavaMailSender` dispatch, and OpenAPI-generated `/api/v1/notifications/**` (`NotificationController`) with ownership enforcement (`403 NOTIFICATION-0002`).
 - **Gate:** Verified OpenAPI codegen (`service-user`, `service-notification`), unit tests, and full H2/Liquibase (`ddl-auto=validate`) + MockMvc integration tests across `user-core` and `notification-core`.
 
-### Phase 3 — `catalog` (`22`) & `company` (`23`) Modules
-1. Build `catalog` (`Skill`, `Qualification`, `Field`, `JobTemplate`) using `lib/sql-db-adapter` embeddables + `AbstractQueryBuilderV2` + `lib/user-adapter` audit.
-2. Build `company` (`CompanyAdmin`, `CompanyProfile`, `CompanyField`, `Employer`, `EmployerProfile`, `EmployerField`), enforcing company ownership and fixing the empty stream `.filter()` bug in `findComapnyFields`.
-- **Gate:** Unit & slice tests confirm cross-company isolation (`COMPANY-0003`).
+### Phase 3 — `catalog` (`22`) & `company` (`23`) Modules `[Done]`
+1. Implemented `platform/catalog/{catalog-model,catalog-api,catalog-repository,catalog-core}`, `_swagger/*.yaml`, and `_liquibase/changes/{cs-2026-12-03-1,cs-2026-12-03-2}.xml` (`cat_skill`, `cat_qualification`, `cat_field`, `cat_job_template`, `cat_job_template_skill`, `cat_job_template_qualification`, scopes `220001`–`220002`) with `lib/` embeddables, `AbstractQueryBuilderV2`, `@LogClass`, `@Secured`, OpenAPI-generated controllers, and `CompanyCatalogExclusionProvider` SPI.
+2. Added `UserAccountService` (`user-api`/`user-core`) for cross-module user lifecycle provisioning/soft-deletion without circular module dependencies.
+3. Implemented `platform/company/{company-model,company-api,company-repository,company-core}`, `_swagger/*.yaml`, and `_liquibase/changes/{cs-2026-12-03-1,cs-2026-12-03-2}.xml` (`cmp_company_admin`, `cmp_company_profile`, `cmp_company_field`, `cmp_company_field_skill`, `cmp_company_field_qualification`, `cmp_company_field_job`, `cmp_employer`, `cmp_employer_profile`, `cmp_employer_field`, scopes `230001`–`230003`), fixing the legacy empty-stream `skillNames` drop (`CompanyReview #01`), enforcing cross-company isolation (`403 COMPANY-0003`), and verifying H2/Liquibase (`ddl-auto=validate`) + MockMvc integration tests across `catalog-core` (`4/4`), `company-core` (`4/4`), `user-core` (`5/5`), and `notification-core` (`2/2`).
+- **Gate:** Verified OpenAPI codegen (`service-catalog`, `service-company`), unit tests, and full H2/Liquibase + MockMvc integration tests confirming catalog exclusion (`availableForCompany=true`), `skillNames` population, cross-company isolation (`403 COMPANY-0003`), and disabled-login blocking after employer deletion.
 
 ### Phase 4 — `job-seeker` (`24`) & `post` (`25`) Modules
 1. Build `job-seeker` unifying `CVFile` & `jobSeekerCVFile` into `JobSeekerCv` with `@Secured` + JWT caller ownership (`/api/v1/job-seekers/me/**`).
