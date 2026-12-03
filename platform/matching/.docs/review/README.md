@@ -1,8 +1,8 @@
 # Matching module — Review Concerns
 
-| # | Status | Severity | Title |
-|---|---|---|---|
-| `01` | `[Pending]` | High | `jobSeekerService.callFlaskAPI` instantiates `new RestTemplate()` per request with hardcoded `http://localhost:5000/match-skills` and no timeouts or fallback |
-| `02` | `[Pending]` | Medium | Deterministic matching logic and `LinkedHashMap` deduplication live inside 1,596-line `jobSeekerService` instead of a pure, unit-tested `MatchingService` |
-| `03` | `[Pending]` | Medium | `callFlaskAPI` catches all exceptions with `e.printStackTrace()`, returning an empty `backEndResponse` with `200 OK` when Flask is down |
-| `04` | `[Pending]` | Low | `findPostsWithProfileSkills/{id}` accepts arbitrary path `id` instead of reading authenticated `userId` from JWT |
+| # | Status | Severity | Title | Resolution |
+|---|---|---|---|---|
+| `01` | `[Resolved in matching-core & ai-matching-adapter]` | High | `jobSeekerService.callFlaskAPI` instantiates `new RestTemplate()` per request with hardcoded `http://localhost:5000/match-skills` and no timeouts or fallback | Externalized via [`MatchingAiProperties`](../../adapter/ai-matching-adapter/src/main/java/com/jobshop/platform/matching/adapter/ai/config/MatchingAiProperties.java) extending `AbstractAIAdapterConfig` + bounded [`AiMatchingClientImpl`](../../adapter/ai-matching-adapter/src/main/java/com/jobshop/platform/matching/adapter/ai/client/AiMatchingClientImpl.java) with explicit `connectTimeout`/`readTimeout` and deterministic fallback |
+| `02` | `[Resolved in matching-core]` | Medium | Deterministic matching logic and `LinkedHashMap` deduplication live inside 1,596-line `jobSeekerService` instead of a pure, unit-tested `MatchingService` | Extracted pure Thesis Eq. 3.1 evaluator and feed ranker into [`MatchingServiceImpl`](../../matching-core/src/main/java/com/jobshop/platform/matching/core/service/MatchingServiceImpl.java), verified by [`MatchingServiceUnitTest`](../../matching-core/src/test/java/com/jobshop/platform/matching/core/service/MatchingServiceUnitTest.java) |
+| `03` | `[Resolved in matching-core & ai-matching-adapter]` | Medium | `callFlaskAPI` catches all exceptions with `e.printStackTrace()`, returning an empty `backEndResponse` with `200 OK` when Flask is down | `/recommendations` falls back to active deterministic DB matches (`fallbackUsed=true`, `source=DETERMINISTIC_FALLBACK`); `/ai/retrain` fails explicitly with `503 AI_RECOMMENDATION-0001` |
+| `04` | `[Resolved in matching-core]` | Low | `findPostsWithProfileSkills/{id}` accepts arbitrary path `id` instead of reading authenticated `userId` from JWT | Replaced with JWT-scoped `GET /api/v1/matching/feed` (`SC_READ_MATCHED_FEED` `270001`) resolving the authenticated seeker directly |

@@ -8,9 +8,10 @@ Dual-layer job recommendation and skill-gap diagnostics engine: (1) Deterministi
 ## Contents
 
 - [APIs](api/README.md): Ranked public feed & AI recommendation endpoints.
+- [Database](database/matching-sql-structure.md): Implemented Liquibase tables (`mch_match_audit`, `mch_ai_sync_outbox`) & column-level ERD.
 - [Domains & Errors](domain/README.md): `MATCHING` (`2701`), `AI_RECOMMENDATION` (`2702`).
-- [Sequence Diagrams](sequence-diagram/README.md): End-to-end "Recommend Me" Spring-to-AI flow (Thesis Figure 3.4 & 3.9).
+- [Sequence Diagrams](sequence-diagram/README.md): Deterministic feed, Hybrid AI + fallback, and outbox corpus sync flows.
 - [Dependencies](matching-dependencies.md): In-repo `lib/`, module & HTTP client dependencies.
 - [Configurations](matching-configs.md): AI service base URL, timeouts, and similarity/ratio settings.
-- [Review](review/README.md): 4 open concerns (`1 High`, `2 Medium`, `1 Low`).
-- [History](matching-history.json): Scan log.
+- [Review](review/README.md): All 4 concerns resolved (`1 High`, `2 Medium`, `1 Low`).
+- [History](matching-history.json): Implementation log.
