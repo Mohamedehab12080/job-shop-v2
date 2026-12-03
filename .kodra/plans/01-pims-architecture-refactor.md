@@ -1,0 +1,113 @@
+# Plan 01 — Refactor Job Shop to PIMS + In-Repo `lib/` Architecture
+
+**Goal:** Transform the legacy monolithic Spring Boot codebase under `src/main/java/com/example/JOBSHOP/JOBSHOP/` into a clean PIMS-grade modular monolith built on an **in-repo `lib/` suite** (modeled on `D:\Projects\common lib`), `platform/<module>/{model,api,repository,core}`, `jobshop/jobshop-app`, standalone `ai-service/`, Liquibase migrations, OpenAPI 3.0 contracts, MapStruct, ActiveMQ Artemis events, and updated `job_shop/` React Redux calls — grounded in [Job_Shop_Graduation_Project_Thesis_EELU.pdf](../../Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf).
+
+**Status:** `[In Progress — Phase 0 Complete (Option A: Java 17 + Spring Boot 3.4.5)]`
+
+---
+
+## 0. Architectural Decision: In-Repo `lib/` & JDK / Boot Baseline
+
+1. **In-Repo `lib/` (No External Nexus):**
+   - Core modules from `D:\Projects\common lib` live inside `lib/` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, plus `_test/user-adapter-mock` and `_test/security-adapter-mock`).
+   - Excluded Algoora DevOps-specific tools (`vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter`); `id-counter` remains optional.
+   - Prefixes `10`–`20` reserved for `lib/`; prefixes `21`–`28` assigned to Job Shop's 8 `platform/` modules.
+2. **Selected Toolchain Baseline — Option A (`Java 17 + Spring Boot 3.4.5 + Jackson 2`):**
+   - Approved by developer on 2026-12-03 to match local JDK 17 (`17.0.12`) while preserving all `lib/` features (`ThreadLocal` + SLF4J `MDC`, JWT `<hidden>` log masking, `SecurityErrorResponses` `401 JWT_TOKEN-0005` / `403 JWT_TOKEN-0006` + filter-chain CORS, `RESTGlobalExceptionHandler`, `AbstractQueryBuilderV2`, `usr_user` mapping).
+
+---
+
+## 1. Legacy-to-Target Package & `lib/` Mapping
+
+| Legacy Package (`com.example.JOBSHOP.JOBSHOP.*`) | Target Module / `lib/` Equivalent | `lib/` Dependencies Used |
+|---|---|---|
+| `Base/*`, `response/*`, `Validators/*`, `config/{auditorAwareImpl,JacksonConfig,LocalDateTimeSerializer}` | Replaced by **`lib/common`**, **`lib/sql-db-adapter`**, **`lib/user-adapter`**, **`lib/rest`**, **`lib/logger`**, **`lib/session`** | `BusinessException`, `Domains`/`Events`/`Errors`, `ErrorVTO`, `Title`/`Description`/`Activation`/`SoftDeletion`, `CreationAudit`/`ModificationAudit`, `AuditEventListener`, `AbstractQueryBuilderV2`, `RESTGlobalExceptionHandler`, `@LogClass`, `RequestContext` |
+| `Registration/*` (excl. mail), `User/*`, `location/*` | **`platform/user`** (Prefix `21`, `usr_`) | `common`, `security`, `rest`, `session`, `logger`, `sql-db-adapter`, `user-adapter`, `service-context` |
+| `skills/*`, `degrees/*`, `fields/*`, `courses/*` | **`platform/catalog`** (Prefix `22`, `cat_`) | `common`, `sql-db-adapter`, `user-adapter`, `logger`, `rest` |
+| `companyAdministrator/*`, `Employer/*` (Java classes only) | **`platform/company`** (Prefix `23`, `cmp_`) | `common`, `sql-db-adapter`, `user-adapter`, `logger`, `rest`, `user-api`, `catalog-api` |
+| `jobSeeker/*` (profile, skills, qualifications, CV) | **`platform/job-seeker`** (Prefix `24`, `js_`) | `common`, `sql-db-adapter`, `user-adapter`, `logger`, `rest`, `user-api`, `catalog-api` |
+| `Post/*` (posts, postField, search specs) | **`platform/post`** (Prefix `25`, `pst_`) | `common`, `sql-db-adapter`, `user-adapter`, `logger`, `rest`, `mq`, `service-context`, `company-api`, `catalog-api` |
+| `Application/*` + `/apply`, accept/reject/best-apps | **`platform/application`** (Prefix `26`, `app_`) | `common`, `sql-db-adapter`, `user-adapter`, `logger`, `rest`, `mq`, `service-context`, `post-api`, `job-seeker-api`, `matching-api` |
+| `jobSeekerService` matching/Flask + `postCotroller` recommendation/feed | **`platform/matching`** (Prefix `27`, `mch_`) + `adapter/ai-matching-adapter` | `common`, `ai-adapter`, `rest`, `logger`, `mq`, `post-api`, `job-seeker-api` |
+| `Registration/event/*`, `Registration/config/mailSenderConfig.java`, inline emails | **`platform/notification`** (Prefix `28`, `ntf_`) | `common`, `sql-db-adapter`, `user-adapter`, `logger`, `mq` (`@ImportArtemisMQAdapter`), `service-context` |
+| `JobshopApplication.java`, `config/{corsConfig,webConfig,startUp}`, `userRegistrationSecurityConfig` | **`jobshop/jobshop-app`** + `jobshop/_liquibase` + `jobshop/config/<profile>` | Imports all `@Import*` annotations from `lib/` and `platform/`, hosts `db.changelog-master.xml` |
+| `Employer/service/{modelTrainAndResponse.py,modelFinal.py,RandomClassifier.py,*.csv,*.joblib}` | **`ai-service/`** | Standalone Python 3.12 Flask/FastAPI service |
+| `templates/*.html`, `allTests/testController.java`, `ImageReader.java`, legacy MVC controllers | **Retired** | Replaced by `job_shop/` SPA, Springdoc UI, and `lib/unit-test` |
+
+---
+
+## 2. Target Maven & Repository Structure
+
+```
+jobshop-root/
+├── pom.xml (reactor: lib-bom + lib/* + platform-bom + platform/* + jobshop-app)
+├── lombok.config
+├── lib/
+│   ├── lib-bom/
+│   ├── {common,logger,json,session,rest,security,sql-db-adapter,user-adapter,service-context,mq,proxy-adapter,ai-adapter,swagger,unit-test}/
+│   ├── user-adapter/_test/user-adapter-mock
+│   └── security/_test/security-adapter-mock
+├── platform/
+│   ├── platform-bom/
+│   ├── user/{user-model,user-api,user-repository,user-core,_swagger,_liquibase,.docs}
+│   ├── catalog/{catalog-model,catalog-api,catalog-repository,catalog-core,_swagger,_liquibase,.docs}
+│   ├── company/{company-model,company-api,company-repository,company-core,_swagger,_liquibase,.docs}
+│   ├── job-seeker/{job-seeker-model,job-seeker-api,job-seeker-repository,job-seeker-core,_swagger,_liquibase,.docs}
+│   ├── post/{post-model,post-api,post-repository,post-core,_swagger,_liquibase,.docs}
+│   ├── application/{application-model,application-api,application-repository,application-core,_swagger,_liquibase,.docs}
+│   ├── matching/{matching-model,matching-api,matching-repository,matching-core,adapter/ai-matching-adapter,_swagger,_liquibase,.docs}
+│   └── notification/{notification-model,notification-api,notification-repository,notification-core,_swagger,_liquibase,.docs}
+├── jobshop/
+│   ├── jobshop-app/
+│   ├── _liquibase/db.changelog-master.xml
+│   └── config/{local,dev,test}/
+├── ai-service/
+├── docker/docker-compose.yml
+└── job_shop/
+```
+
+---
+
+## 3. Phased Execution Plan
+
+### Phase 0 — Reactor, In-Repo `lib/`, BOMs & Infra `[Done]`
+1. Created root reactor `pom.xml` (legacy backed up to `pom.legacy.xml`), `lombok.config`, `lib/lib-bom`, and `platform/platform-bom`.
+2. Ported and adapted the 14 `lib/` modules from `D:\Projects\common lib` under `lib/` for Java 17 + Spring Boot 3.4.5 + Jackson 2 (`37/37` unit tests passing).
+3. Created `docker/docker-compose.yml` (MySQL 8.4 + ActiveMQ Artemis), `.env.example`, `jobshop/config/{local,dev,test}/`, and `jobshop/_liquibase/db.changelog-master.xml` starting with `lib/service-context/_liquibase/changes/`.
+- **Gate:** `mvn test` passes across all 39 reactor modules (`37/37` unit tests) and Liquibase baseline verified.
+
+### Phase 1 — Extract `ai-service/` (Python ML Microservice) `[Done]`
+1. Extracted Python scripts and datasets out of `src/main/java/.../Employer/service/` into standalone `ai-service/` (`app.py`, `config.py`, `ml/{preprocessing,schemas,trainer,matcher}.py`, `datasets/`, `tests/`, `requirements.txt`, `Dockerfile`, `openapi.yaml`) and removed legacy `.py`/`.csv`/`.joblib` files from Java sources.
+2. Implemented thread-safe in-memory `EngineState` cache (`TF-IDF (1,2)`-gram matrix, `RandomForestClassifier`, `LabelEncoder`, token sets) with atomic swap on `POST /train-model` and live upsert/delete on `/corpus/posts`, fixing legacy `cleanup()` tech-symbol stripping (`C#`, `.NET`, `C++`, `Node.js`) and unused-classifier comma-split scoring via weighted Hybrid Ranking + Top-3 Role Prediction.
+3. Added `/health`, `/v1/recommendations`, `/corpus/posts` (`POST` & `DELETE /{postId}`), `openapi.yaml`, `Dockerfile`, and `docker/docker-compose.yml` service entry.
+- **Gate:** `pytest -v` passes **`7/7`** tests across preprocessing, training (`97.67%` accuracy, `98.84%` top-3 accuracy, `97.99%` macro F1), hybrid ranking, live corpus mutation, and REST endpoints.
+
+### Phase 2 — `user` (`21`) & `notification` (`28`) Modules
+1. Build `user-{model,api,repository,core}`, `_liquibase` (`usr_user`, `usr_scope`, `usr_role`, `usr_role_scope`, `usr_follow`, `usr_location`, tokens), and `_swagger` (`/api/v1/auth/**`, `/api/v1/users/**`, `/api/v1/locations`).
+2. Wire `lib/security` (`JWTServiceImpl` + `AuthenticationRESTFilter` + `RoleHierarchy`: `ROLE_ADMIN > ROLE_EMPLOYER > ROLE_JOB_SEEKER`) and `lib/user-adapter` (`SyncedUser` mapping `usr_user`), eliminating hardcoded `JwtConstant` and broken `"null"` authorities.
+3. Build `notification-{model,api,repository,core}` using `lib/mq` (`@ImportArtemisMQAdapter`), externalized SMTP credentials, `ntf_notification` table (FR-09), and stateless listeners for `USER_REGISTERED` (`210101`) & `PASSWORD_RESET_REQUESTED` (`210201`).
+- **Gate:** Integration tests (including `user-adapter-mock` / `security-adapter-mock` checks) verify signup, signin, 1h password reset, follow/unfollow, and `401 JWT_TOKEN-0005` / `403 JWT_TOKEN-0006` JSON `ErrorVTO` responses.
+
+### Phase 3 — `catalog` (`22`) & `company` (`23`) Modules
+1. Build `catalog` (`Skill`, `Qualification`, `Field`, `JobTemplate`) using `lib/sql-db-adapter` embeddables + `AbstractQueryBuilderV2` + `lib/user-adapter` audit.
+2. Build `company` (`CompanyAdmin`, `CompanyProfile`, `CompanyField`, `Employer`, `EmployerProfile`, `EmployerField`), enforcing company ownership and fixing the empty stream `.filter()` bug in `findComapnyFields`.
+- **Gate:** Unit & slice tests confirm cross-company isolation (`COMPANY-0003`).
+
+### Phase 4 — `job-seeker` (`24`) & `post` (`25`) Modules
+1. Build `job-seeker` unifying `CVFile` & `jobSeekerCVFile` into `JobSeekerCv` with `@Secured` + JWT caller ownership (`/api/v1/job-seekers/me/**`).
+2. Build `post` with 3NF `pst_post_skill` / `pst_post_qualification` tables, `PostQueryBuilder extends AbstractQueryBuilderV2`, and `lib/mq` emission of `POST_PUBLISHED` (`250101`) / `POST_DELETED` (`250102`) after commit.
+3. Fix inverted `!Role.jobSeeker` check and missing ownership enforcement.
+- **Gate:** Tests confirm paginated search, ownership rules, and post event publication.
+
+### Phase 5 — `application` (`26`) & `matching` (`27`) Modules
+1. Build `application` with `ApplicationStatus` enum (`VARCHAR(20)`), stateless `ApplicationServiceImpl`, `uq_app_seeker_post`, ≥50% match gate (`APPLICATION-0002` `422` + gap details), and `APPLICATION_SUBMITTED` (`260101`) / `APPLICATION_DECIDED` (`260102`) Artemis events.
+2. Build `matching` implementing Thesis Eq. 3.1 deterministic ratio engine $R(u,p)$ + `matching/adapter/ai-matching-adapter` (extending `lib/ai-adapter` `AIAdapterConfig`) with timeouts, fallback, and `POST_PUBLISHED` live-corpus sync.
+- **Gate:** Unit tests verify Thesis Eq. 3.1 scoring, 49% vs 50% boundary, concurrency safety, and graceful fallback when `ai-service` is offline.
+
+### Phase 6 — `jobshop-app` Cutover & Legacy Cleanup
+1. Wire `@ImportCommon`, `@ImportLogger`, `@ImportRequestContext`, `@ImportRESTAdapter`, `@ImportSecurityAdapter`, `@ImportSQLDBAdapter`, `@ImportArtemisMQAdapter`, `@ImportAIAdapter`, and all 8 `@Import<Module>Core` annotations in `jobshop-app`.
+2. Run Liquibase master + `spring.jpa.hibernate.ddl-auto=validate`; retire legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/`, `templates/*.html`, and `allTests/`.
+
+### Phase 7 — React Frontend (`job_shop/`) API Migration & E2E Verification
+1. Update `job_shop/src/store/**` to call `/api/v1/**` per [`job_shop/.docs/api-migration-map.md`](../../job_shop/.docs/api-migration-map.md).
+2. Run end-to-end verification across Job Seeker, Employer, and Company Admin flows (Thesis TC-01 – TC-10).
