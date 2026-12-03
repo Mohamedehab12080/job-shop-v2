@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2701"/>
+            <column name="title_en" value="Deterministic Matching"/>
+            <column name="title_ar" value="المطابقة الحتمية للمهارات"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2702"/>
+            <column name="title_en" value="AI Recommendation"/>
+            <column name="title_ar" value="التوصية بالذكاء الاصطناعي"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="270001"/>
+            <column name="title_en" value="Read Matched Job Feed"/>
+            <column name="title_ar" value="عرض قائمة الوظائف المطابقة"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="270002"/>
+            <column name="title_en" value="Request AI Job Recommendations"/>
+            <column name="title_ar" value="طلب توصيات الذكاء الاصطناعي"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="270003"/>
+            <column name="title_en" value="Retrain AI Recommendation Model"/>
+            <column name="title_ar" value="إعادة تدريب نموذج التوصيات"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <!-- ROLE_JOB_SEEKER (3) reads feed & requests recommendations; ROLE_ADMIN (1) triggers retrain -->
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="270001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="270002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="270001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="270002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="270003"/></insert>
+    </changeSet>
+
+</databaseChangeLog>

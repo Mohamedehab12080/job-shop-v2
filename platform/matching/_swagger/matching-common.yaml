@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Matching Module - Common"
+
+paths: {}
+
+components:
+  schemas:
+    MatchEvaluationVTO:
+      type: object
+      properties:
+        postId:
+          type: integer
+          format: int64
+        jobSeekerId:
+          type: integer
+          format: int64
+        matchRatio:
+          type: number
+          format: double
+        matchPercentage:
+          type: integer
+        eligible:
+          type: boolean
+        matchedSkills:
+          type: array
+          items:
+            type: string
+        remainedSkills:
+          type: array
+          items:
+            type: string
+        matchedQualifications:
+          type: array
+          items:
+            type: string
+        remainedQualifications:
+          type: array
+          items:
+            type: string
+
+    MatchedPostVTO:
+      type: object
+      properties:
+        postId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        companyName:
+          type: string
+        employerUserName:
+          type: string
+        location:
+          type: string
+        employmentType:
+          type: string
+        fieldName:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        qualifications:
+          type: array
+          items:
+            type: string
+        matchRatio:
+          type: number
+          format: double
+        matchPercentage:
+          type: integer
+        eligible:
+          type: boolean
+        matchedSkills:
+          type: array
+          items:
+            type: string
+        remainedSkills:
+          type: array
+          items:
+            type: string
+        matchedQualifications:
+          type: array
+          items:
+            type: string
+        remainedQualifications:
+          type: array
+          items:
+            type: string
+        source:
+          type: string
+          description: "DETERMINISTIC | HYBRID_AI | DETERMINISTIC_FALLBACK"
+
+    MatchingFeedPageVTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchedPostVTO'
+        totalElements:
+          type: integer
+          format: int64
+        page:
+          type: integer
+        size:
+          type: integer
+
+    RecommendationRequest:
+      type: object
+      required:
+        - skills
+      properties:
+        skills:
+          type: array
+          items:
+            type: string
+        topK:
+          type: integer
+          default: 25
+        threshold:
+          type: number
+          format: double
+          default: 0.2
+
+    CareerRecommendationVTO:
+      type: object
+      properties:
+        jobTitle:
+          type: string
+        hybridScore:
+          type: number
+          format: double
+        similarityScore:
+          type: number
+          format: double
+        skillCoverage:
+          type: number
+          format: double
+        rfConfidence:
+          type: number
+          format: double
+        matchedSkills:
+          type: array
+          items:
+            type: string
+        missingSkills:
+          type: array
+          items:
+            type: string
+
+    MatchingRecommendationVTO:
+      type: object
+      properties:
+        fallbackUsed:
+          type: boolean
+        recommendedPosts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchedPostVTO'
+        recommendedCareers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareerRecommendationVTO'
+        rfPredictedTitles:
+          type: array
+          items:
+            type: string
+
+    AiRetrainResponseVTO:
+      type: object
+      properties:
+        status:
+          type: string
+        accuracy:
+          type: number
+          format: double
+        corpusSize:
+          type: integer

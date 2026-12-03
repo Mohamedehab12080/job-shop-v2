@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <createTable tableName="mch_match_audit">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_mch_match_audit"/>
+            </column>
+            <column name="job_seeker_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="match_ratio" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="match_percentage" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="matched_skills" type="VARCHAR(1000)"/>
+            <column name="remained_skills" type="VARCHAR(1000)"/>
+            <column name="matched_qualifications" type="VARCHAR(1000)"/>
+            <column name="remained_qualifications" type="VARCHAR(1000)"/>
+            <column name="eligible" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="mch_match_audit" baseColumnNames="job_seeker_id"
+                                 constraintName="fk_mch_audit_seeker"
+                                 referencedTableName="js_job_seeker" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="mch_match_audit" baseColumnNames="post_id"
+                                 constraintName="fk_mch_audit_post"
+                                 referencedTableName="pst_post" referencedColumnNames="id"/>
+        <createIndex tableName="mch_match_audit" indexName="idx_mch_audit_seeker_post">
+            <column name="job_seeker_id"/>
+            <column name="post_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <createTable tableName="mch_ai_sync_outbox">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_mch_ai_sync_outbox"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload_json" type="VARCHAR(2000)"/>
+            <column name="sync_status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempts" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_error" type="VARCHAR(1000)"/>
+            <column name="synced_on" type="DATETIME(6)"/>
+            <column name="created_on" type="DATETIME(6)" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="mch_ai_sync_outbox" indexName="idx_mch_outbox_status">
+            <column name="sync_status"/>
+            <column name="post_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

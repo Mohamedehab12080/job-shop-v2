@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Matching Module - Endpoints"
+
+tags:
+  - name: Matching
+
+paths:
+  /api/v1/matching/feed:
+    get:
+      tags:
+        - Matching
+      summary: Ranked job feed for authenticated Job Seeker using Thesis Eq. 3.1
+      operationId: getMatchedFeed
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './matching-common.yaml#/components/schemas/MatchingFeedPageVTO'
+        '401':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/matching/recommendations:
+    post:
+      tags:
+        - Matching
+      summary: Hybrid AI job & career recommendation with deterministic fallback
+      operationId: recommendBySkills
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './matching-common.yaml#/components/schemas/RecommendationRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './matching-common.yaml#/components/schemas/MatchingRecommendationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/matching/ai/retrain:
+    post:
+      tags:
+        - Matching
+      summary: Trigger retraining of the external AI recommendation service
+      operationId: retrainAiModel
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './matching-common.yaml#/components/schemas/AiRetrainResponseVTO'
+        '503':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
