@@ -17,6 +17,7 @@ import { useToast } from "../../context/ToastContext";
 import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
 import StatusBadge from "../../components/common/StatusBadge";
+import PostComposerDialog from "../../components/posts/PostComposerDialog";
 
 export default function EmployerWorkspacePage() {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ export default function EmployerWorkspacePage() {
   const [loading, setLoading] = useState(true);
   const [employer, setEmployer] = useState(null);
   const [posts, setPosts] = useState([]);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [form, setForm] = useState({ userName: "", address: "", title: "", department: "" });
 
   useEffect(() => {
@@ -92,6 +94,11 @@ export default function EmployerWorkspacePage() {
       <PageHeader
         title="Employer Workspace"
         subtitle={employer?.companyName ? `Recruiting for ${employer.companyName}` : "Manage your recruiter profile and assigned hiring fields."}
+        actions={
+          <Button variant="contained" onClick={() => setComposerOpen(true)}>
+            Publish Job Post
+          </Button>
+        }
       />
 
       <Grid container spacing={3}>
@@ -181,6 +188,12 @@ export default function EmployerWorkspacePage() {
           )}
         </Grid>
       </Grid>
+
+      <PostComposerDialog
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        onSaved={(saved) => setPosts((prev) => [saved, ...prev])}
+      />
     </Box>
   );
 }

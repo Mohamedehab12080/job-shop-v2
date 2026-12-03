@@ -19,7 +19,7 @@ Phased modernization roadmap aligning `job_shop/` 1:1 with the 9 backend OpenAPI
 5. Build `/company/dashboard` & `/companies/:companyId` (`ROLE_COMPANY_ADMIN`: Company profile & logo upload `domainId=2301`, Company Fields CRUD + Job Templates, Employer provisioning & field assignment) and `/employer/workspace` (`ROLE_EMPLOYER` profile & assigned fields).
 - **Gate:** Component & RBAC tests pass + `npm run build` succeeds.
 
-### Phase 3 — Job Seeker Inventory & CVs, 3NF Posts, Hybrid AI Matching, Applications & Notifications (`ehab-frontend-phase3-seeker-posts-matching-apps`) `[Planned]`
+### Phase 3 — Job Seeker Inventory & CVs, 3NF Posts, Hybrid AI Matching, Applications & Notifications (`ehab-frontend-phase3-seeker-posts-matching-apps`) `[Done]`
 1. Build `/seeker/profile` & `/job-seekers/:jobSeekerId`: Seeker profile editor, Skills & Qualifications degree manager (`PUT /api/v1/job-seekers/me/skills-qualifications`), and disk-backed CV Manager (`domainId=2403` upload -> `/api/v1/job-seekers/me/cvs`, download/delete).
 2. Build Job Feed & Search (`/`, `/posts/search`, `/posts/:postId`) supporting `GET /api/v1/matching/feed` (Compatibility Ratio badge + matched/missing skills) & `POST /api/v1/posts/search`, plus Company/Employer Post Composer & Editor (template prefill + banner upload `domainId=2501`).
 3. Build Eligibility-Gated Apply Drawer (`GET /api/v1/posts/{postId}/applications/eligibility`), My Applications Tracker (`/applications`, withdraw & CV snapshot download), and Employer Ranked Applicant Review (`/posts/:postId/applicants`, accept/reject & snapshot download).

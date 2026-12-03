@@ -18,10 +18,12 @@ import AdminCatalogPage from "../pages/admin/AdminCatalogPage";
 import CompanyDashboardPage from "../pages/company/CompanyDashboardPage";
 import PublicCompanyPage from "../pages/company/PublicCompanyPage";
 import EmployerWorkspacePage from "../pages/employer/EmployerWorkspacePage";
-
-import HomeSection from "./HomeSection/HomeSection";
-import RecommendationPath from "./HomeSection/RecommendationPath";
-import PostDetails from "./PostDetails/PostDetails";
+import SeekerWorkspacePage from "../pages/seeker/SeekerWorkspacePage";
+import PostFeedPage from "../pages/posts/PostFeedPage";
+import PostDetailPage from "../pages/posts/PostDetailPage";
+import MyApplicationsPage from "../pages/applications/MyApplicationsPage";
+import RecommendationStudioPage from "../pages/matching/RecommendationStudioPage";
+import NotificationsPage from "../pages/notifications/NotificationsPage";
 
 function App() {
   const dispatch = useDispatch();
@@ -67,20 +69,54 @@ function App() {
       {/* Authenticated Shell */}
       <Route
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} loading={Boolean(token && !auth.user && auth.loading)} role={role}>
+          <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            loading={Boolean(token && !auth.user && auth.loading)}
+            role={role}
+          >
             <AppLayout />
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<HomeSection />} />
+        <Route path="/" element={<PostFeedPage />} />
         <Route path="/home" element={<Navigate to="/" replace />} />
-        <Route path="/posts/:id" element={<PostDetails />} />
-        <Route path="/postDetails/:id" element={<PostDetails />} />
+        <Route path="/posts/search" element={<PostFeedPage searchMode />} />
+        <Route path="/posts/:postId" element={<PostDetailPage />} />
+        <Route path="/postDetails/:id" element={<PostDetailPage />} />
 
         <Route path="/profile" element={<UserProfilePage />} />
         <Route path="/users/:userId" element={<UserProfilePage />} />
         <Route path="/companies/:companyId" element={<PublicCompanyPage />} />
         <Route path="/companyProfile/:companyId" element={<PublicCompanyPage />} />
+        <Route path="/job-seekers/:jobSeekerId" element={<SeekerWorkspacePage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
+
+        <Route
+          path="/seeker/profile"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.JOB_SEEKER]}>
+              <SeekerWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/applications"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.JOB_SEEKER]}>
+              <MyApplicationsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/recommendations"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.JOB_SEEKER]}>
+              <RecommendationStudioPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/admin/catalog"
@@ -109,15 +145,7 @@ function App() {
           }
         />
 
-        <Route
-          path="/recommendations"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.JOB_SEEKER]}>
-              <RecommendationPath />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<HomeSection />} />
+        <Route path="*" element={<Navigate to={getDefaultHomePath(role)} replace />} />
       </Route>
     </Routes>
   );
