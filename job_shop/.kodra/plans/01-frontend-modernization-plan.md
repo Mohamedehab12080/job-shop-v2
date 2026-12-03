@@ -11,7 +11,7 @@ Phased modernization roadmap aligning `job_shop/` 1:1 with the 9 backend OpenAPI
 4. Build `src/utils/rbac.js`, `src/utils/fileHelpers.js`, `src/theme/theme.js`, `src/context/{ThemeContext,ToastContext}.jsx`, common UI primitives (`src/components/common/*`), `ProtectedRoute`, and modernized `store/` session & notification slices + initial Jest tests.
 - **Gate:** `npm test -- --watchAll=false` + `npm run build` pass with exit code `0`.
 
-### Phase 2 — Auth Flows, App Shell, User Social, Admin Catalog & Company/Employer Workspace (`ehab-frontend-phase2-auth-company-catalog`) `[Planned]`
+### Phase 2 — Auth Flows, App Shell, User Social, Admin Catalog & Company/Employer Workspace (`ehab-frontend-phase2-auth-company-catalog`) `[Done]`
 1. Implement public Auth pages: `/signin`, `/signup` (Seeker & Company with `/api/v1/locations/values`), `/verify-email`, `/request-reset`, `/reset-password/:token`.
 2. Build responsive `AppLayout` (Sidebar rail, Sticky TopBar with Global Search, Notification Bell unread badge, Theme toggle, Role pill, Profile menu) + Right Discovery Rail (`FollowSuggestions`, user search).
 3. Build `/profile` & `/users/:userId` (Avatar upload `domainId=2101` via `AuthenticatedFileImage`, Contacts editor, Followers/Followings tabs, Follow toggle).
