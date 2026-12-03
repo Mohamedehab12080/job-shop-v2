@@ -25,6 +25,7 @@ import { useToast } from "../../context/ToastContext";
 import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
+import PostComposerDialog from "../../components/posts/PostComposerDialog";
 
 const labelOf = (item) =>
   item?.title?.titleEn || item?.title?.titleAr || item?.fieldTitle || item?.title || `#${item?.id}`;
@@ -79,6 +80,7 @@ export default function CompanyDashboardPage() {
   });
 
   const [confirmDelete, setConfirmDelete] = useState({ open: false, type: "", id: null, label: "" });
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -233,15 +235,20 @@ export default function CompanyDashboardPage() {
         title={company?.companyName || "Company Dashboard"}
         subtitle="Configure company domains, curated templates, and employer hiring permissions."
         actions={
-          company?.id ? (
-            <Button
-              variant="outlined"
-              endIcon={<OpenInNew />}
-              onClick={() => navigate(`/companies/${company.id}`)}
-            >
-              Public View
+          <Stack direction="row" spacing={1}>
+            <Button variant="contained" startIcon={<Add />} onClick={() => setComposerOpen(true)}>
+              Publish Job Post
             </Button>
-          ) : null
+            {company?.id ? (
+              <Button
+                variant="outlined"
+                endIcon={<OpenInNew />}
+                onClick={() => navigate(`/companies/${company.id}`)}
+              >
+                Public View
+              </Button>
+            ) : null}
+          </Stack>
         }
       />
 
@@ -663,6 +670,12 @@ export default function CompanyDashboardPage() {
         message={`Remove ${confirmDelete.label}? This action cannot be undone.`}
         onCancel={() => setConfirmDelete({ open: false, type: "", id: null, label: "" })}
         onConfirm={handleConfirmDelete}
+      />
+
+      <PostComposerDialog
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        onSaved={() => {}}
       />
     </Box>
   );
