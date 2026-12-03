@@ -1,7 +1,7 @@
 # 01. [Resolved] Non-terminated Java Stream `.filter()` drops all job skill names
 
 - **Severity:** High | **Confidence:** High
-- **Target:** [`companyAdminRestController.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/companyAdministrator/controller/companyAdminRestController.java#L137)
+- **Target:** `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/companyAdministrator/controller/companyAdminRestController.java#L137` (retired in Phase 6)
 - **Legacy implementation:**
   ```java
   jobSkillDTO.stream().filter(skillJob -> skillsName.add(skillJob.getSkillName()));

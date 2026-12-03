@@ -7,4 +7,4 @@
 | `03` | `[Resolved in platform/post]` | Medium | `postSpecification` calls `LocalDateTime.parse` with `"yyyy-MM-dd"` pattern (`DateTimeParseException`) — replaced by `LocalDate.parse` + `CreationFilter` in `PostQueryBuilder` | [02-private-controller-methods-and-spec-bug.md](02-private-controller-methods-and-spec-bug.md) |
 | `04` | `[Resolved in platform/post]` | Medium | `postField.skills` / `qualifications` stored as unnormalized string columns — normalized into 3NF `pst_post_skill` and `pst_post_qualification` | — |
 | `05` | `[Resolved in platform/post]` | Medium | `postCotroller` mixed post CRUD with application & AI recommendation endpoints — `PostControllerImpl` scopes strictly to post CRUD & search | — |
-| `06` | `[Pending — Legacy Cleanup Phase 6]` | Low | Legacy `postCotroller` class typo, `jobRequirments` field typo, and unused `socialPost` stub remain in `src/main/java/com/example/...` until Phase 6 cutover | — |
+| `06` | `[Resolved in Phase 6 — Legacy Retired]` | Low | Legacy `postCotroller` class typo, `jobRequirments` field typo, and unused `socialPost` stub removed when retiring `src/main/java/com/example/...` | — |

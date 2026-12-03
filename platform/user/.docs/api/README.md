@@ -1,10 +1,10 @@
-# User module — APIs
+# User module â€” APIs
 
 Catalog of current REST/MVC endpoints and target `/api/v1` OpenAPI contracts.
 
 ## 1. Auth & Password Reset (`authController`)
 
-Source: [`authController.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Registration/controllers/authController.java)
+Source: `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Registration/controllers/authController.java` (retired in Phase 6)
 
 | Current Method & Path | Target OpenAPI Path | Auth / Scope | Notes |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Source: [`authController.java`](../../../../src/main/java/com/example/JOBSHOP/JO
 
 ## 2. User Profile & Follow (`userController`, `realUserController`)
 
-Sources: [`userController.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Registration/controllers/userController.java), [`realUserController.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/realUserController.java)
+Sources: `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Registration/controllers/userController.java` (retired in Phase 6), `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/realUserController.java` (retired in Phase 6)
 
 | Current Method & Path | Target OpenAPI Path | Auth / Scope | Notes |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Sources: [`userController.java`](../../../../src/main/java/com/example/JOBSHOP/J
 | `PUT /api/user/updateContacts` | `PUT /api/v1/users/me/contacts` | `210002` (`UPDATE_CONTACTS`) | Fixes double-execution bug in `userController:133-135` |
 | `PUT /api/user/follow/{userId}` | `PUT /api/v1/users/{userId}/follow` | `210003` (`FOLLOW_USER`) | Toggles follow/unfollow via `usr_follow` |
 | `POST /api/user/createFollow`, `GET /api/user/getAll`, `/getFollowers*`, `/getFollowings*` | Consolidated into `/api/v1/users/{userId}/followers`, `/followings` | Authenticated | Retire duplicate legacy endpoints in `realUserController` |
-| `POST /api/user/insert`, `GET /api/user/all*` | **Retired** | — | Exposed raw `User` JPA entities including password hashes |
+| `POST /api/user/insert`, `GET /api/user/all*` | **Retired** | â€” | Exposed raw `User` JPA entities including password hashes |
 
 ## 3. OpenAPI Code Generation (`_swagger/`)
 
@@ -38,4 +38,4 @@ Sources: [`userController.java`](../../../../src/main/java/com/example/JOBSHOP/J
 
 ## 4. Legacy Thymeleaf MVC Controllers (Scheduled for Retirement)
 
-- `homeController` (`/`), `registrationController` (`/register/*`), `homeRestController` (`/homeRest/Entered`), `allTests/testController` (`/hello`) — replaced by React SPA (`job_shop/`) and OpenAPI REST flows.
+- `homeController` (`/`), `registrationController` (`/register/*`), `homeRestController` (`/homeRest/Entered`), `allTests/testController` (`/hello`) â€” replaced by React SPA (`job_shop/`) and OpenAPI REST flows.

@@ -6,11 +6,11 @@ Every business module under `platform/` documents its current legacy implementat
 
 - **[`lib/.docs/README.md`](../../lib/.docs/README.md)** — In-repo shared library suite adapted from `D:\Projects\common lib` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, and `_test` mocks).
 
-## Business Modules (`platform/`, Prefixes `21`–`28`)
+## Business Modules (`platform/`, Prefixes `21`–`29`)
 
-Every concern is `[Pending]` until fixed during the phased refactor in [`.kodra/plans/01-pims-architecture-refactor.md`](../../.kodra/plans/01-pims-architecture-refactor.md).
+All 37 legacy concerns across the refactored modules have been resolved and the legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/` monolith has been retired in Phase 6 (tracked in [`.kodra/plans/01-pims-architecture-refactor.md`](../../.kodra/plans/01-pims-architecture-refactor.md)).
 
-| Prefix | Module | Legacy Sources (`com.example.JOBSHOP.JOBSHOP.*`) | Docs | Review | High | Medium | Low |
+| Prefix | Module | Legacy Sources (Retired) | Docs | Review | High | Medium | Low |
 |---|---|---|---|---|---|---|---|
 | `21` | `user` | `Registration/*`, `User/*`, `location/*`, `response/*`, `Validators/*` | [README](../user/.docs/README.md) | [review](../user/.docs/review/README.md) | 3 | 3 | 1 |
 | `22` | `catalog` | `skills/*`, `degrees/*`, `fields/*`, `courses/*` | [README](../catalog/.docs/README.md) | [review](../catalog/.docs/review/README.md) | 0 | 2 | 2 |
@@ -20,7 +20,8 @@ Every concern is `[Pending]` until fixed during the phased refactor in [`.kodra/
 | `26` | `application` | `Application/*` + `/apply`, accept/reject/best-apps | [README](../application/.docs/README.md) | [review](../application/.docs/review/README.md) | 2 | 2 | 0 |
 | `27` | `matching` | `jobSeekerService` matching/Flask + `postCotroller` recommendation/feed | [README](../matching/.docs/README.md) | [review](../matching/.docs/review/README.md) | 1 | 2 | 1 |
 | `28` | `notification` | `Registration/event/*`, `Registration/config/mailSenderConfig` | [README](../notification/.docs/README.md) | [review](../notification/.docs/review/README.md) | 2 | 1 | 0 |
-| **Total** | **8 modules** | | | **37** | **13** | **17** | **7** |
+| `29` | `file` | `CVFile` / `applicationCVFile` DB BLOBs (replaced by `file_fid` + local disk versioning) | [README](../file/.docs/README.md) | — | — | — | — |
+| **Total** | **9 modules** | **Executable Assembly:** [`jobshop-app`](../../jobshop/jobshop-app/.docs/overview.md) | | **37** | **13** | **17** | **7** |
 
 ## Companion Services & Frontend
 
