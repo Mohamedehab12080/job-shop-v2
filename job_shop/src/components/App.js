@@ -1,23 +1,34 @@
 import "./App.css";
 import { useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Brightness4, Brightness7 } from "@mui/icons-material";
-import { IconButton, Tooltip } from "@mui/material";
-import Home from "./HomePage/Home";
-import Authentication from "./Authentication/Authentication";
-import RequestReset from "./Authentication/RequestReset";
-import ResetPassword from "./Authentication/ResetPassword";
 import { getUserProfile, Logout } from "../store/Auth/Action";
 import { getStoredToken, setUnauthorizedHandler } from "../api";
-import { useThemeMode } from "../context/ThemeContext";
 import { useToast } from "../context/ToastContext";
+import { ROLES, getDefaultHomePath, normalizeRole } from "../utils/rbac";
+import ProtectedRoute from "./routing/ProtectedRoute";
+import AppLayout from "./layout/AppLayout";
+
+import AuthLandingPage from "../pages/auth/AuthLandingPage";
+import VerifyEmailPage from "../pages/auth/VerifyEmailPage";
+import RequestResetPage from "../pages/auth/RequestResetPage";
+import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
+import UserProfilePage from "../pages/user/UserProfilePage";
+import AdminCatalogPage from "../pages/admin/AdminCatalogPage";
+import CompanyDashboardPage from "../pages/company/CompanyDashboardPage";
+import PublicCompanyPage from "../pages/company/PublicCompanyPage";
+import EmployerWorkspacePage from "../pages/employer/EmployerWorkspacePage";
+
+import HomeSection from "./HomeSection/HomeSection";
+import RecommendationPath from "./HomeSection/RecommendationPath";
+import PostDetails from "./PostDetails/PostDetails";
 
 function App() {
   const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
   const token = auth.token || auth.jwt || getStoredToken();
-  const { mode, toggleTheme } = useThemeMode();
+  const isAuthenticated = Boolean(token);
+  const role = normalizeRole(auth.role || auth.user?.role);
   const { showError } = useToast();
 
   useEffect(() => {
@@ -35,25 +46,80 @@ function App() {
   }, [token, auth.user, dispatch]);
 
   return (
-    <div className={`app ${mode}`}>
-      <header className="app-header">
-        <Tooltip title={`Switch to ${mode === "dark" ? "light" : "dark"} mode`}>
-          <IconButton
-            onClick={toggleTheme}
-            aria-label="Toggle color theme"
-            size="small"
-            sx={{ m: 1 }}
-          >
-            {mode === "dark" ? <Brightness7 /> : <Brightness4 />}
-          </IconButton>
-        </Tooltip>
-        <Routes>
-          <Route path="/reset-password/:token" element={<ResetPassword />} />
-          <Route path="/request-reset" element={<RequestReset />} />
-          <Route path="/*" element={auth.user ? <Home /> : <Authentication />} />
-        </Routes>
-      </header>
-    </div>
+    <Routes>
+      {/* Public Auth Routes */}
+      <Route
+        path="/signin"
+        element={
+          isAuthenticated ? <Navigate to={getDefaultHomePath(role)} replace /> : <AuthLandingPage initialTab={0} />
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          isAuthenticated ? <Navigate to={getDefaultHomePath(role)} replace /> : <AuthLandingPage initialTab={1} />
+        }
+      />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/request-reset" element={<RequestResetPage />} />
+      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
+      {/* Authenticated Shell */}
+      <Route
+        element={
+          <ProtectedRoute isAuthenticated={isAuthenticated} loading={Boolean(token && !auth.user && auth.loading)} role={role}>
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/" element={<HomeSection />} />
+        <Route path="/home" element={<Navigate to="/" replace />} />
+        <Route path="/posts/:id" element={<PostDetails />} />
+        <Route path="/postDetails/:id" element={<PostDetails />} />
+
+        <Route path="/profile" element={<UserProfilePage />} />
+        <Route path="/users/:userId" element={<UserProfilePage />} />
+        <Route path="/companies/:companyId" element={<PublicCompanyPage />} />
+        <Route path="/companyProfile/:companyId" element={<PublicCompanyPage />} />
+
+        <Route
+          path="/admin/catalog"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.ADMIN]}>
+              <AdminCatalogPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/company/dashboard"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.COMPANY_ADMIN]}>
+              <CompanyDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/employer/workspace"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.EMPLOYER]}>
+              <EmployerWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/recommendations"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[ROLES.JOB_SEEKER]}>
+              <RecommendationPath />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<HomeSection />} />
+      </Route>
+    </Routes>
   );
 }
 
