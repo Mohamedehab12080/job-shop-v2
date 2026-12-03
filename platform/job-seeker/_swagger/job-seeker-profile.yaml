@@ -1,0 +1,143 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Job Seeker Module - Profile & CV"
+
+tags:
+  - name: JobSeekerProfile
+
+paths:
+  /api/v1/job-seekers/me:
+    get:
+      tags:
+        - JobSeekerProfile
+      summary: Get authenticated Job Seeker profile
+      operationId: getMyJobSeekerProfile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerProfileVTO'
+        '401':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    put:
+      tags:
+        - JobSeekerProfile
+      summary: Update authenticated Job Seeker profile
+      operationId: updateMyJobSeekerProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './job-seeker-common.yaml#/components/schemas/UpdateJobSeekerProfileRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/job-seekers/me/picture:
+    put:
+      tags:
+        - JobSeekerProfile
+      summary: Update authenticated Job Seeker profile picture URL
+      operationId: updateMyPicture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './job-seeker-common.yaml#/components/schemas/UpdatePictureRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/job-seekers/{jobSeekerId}/profile:
+    get:
+      tags:
+        - JobSeekerProfile
+      summary: Get public/employer view of a Job Seeker profile
+      operationId: getJobSeekerProfileById
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPJobSeekerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerProfileVTO'
+        '404':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/job-seekers/me/cvs:
+    post:
+      tags:
+        - JobSeekerProfile
+      summary: Upload or attach a CV file metadata + payload
+      operationId: uploadMyCv
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './job-seeker-common.yaml#/components/schemas/UploadCvRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerCvVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/job-seekers/{jobSeekerId}/cvs:
+    get:
+      tags:
+        - JobSeekerProfile
+      summary: List active CVs for a Job Seeker
+      operationId: getJobSeekerCvs
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPJobSeekerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerCvVTO'
+
+  /api/v1/job-seekers/me/cvs/{cvId}:
+    delete:
+      tags:
+        - JobSeekerProfile
+      summary: Delete an owned CV
+      operationId: deleteMyCv
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPCvId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerStatusVTO'
+        '403':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
