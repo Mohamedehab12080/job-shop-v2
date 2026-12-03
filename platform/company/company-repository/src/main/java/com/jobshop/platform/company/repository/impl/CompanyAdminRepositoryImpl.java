@@ -1,5 +1,7 @@
 package com.jobshop.platform.company.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.company.api.repository.CompanyAdminRepository;
 import com.jobshop.platform.company.model.entity.CompanyAdmin;
 import com.jobshop.platform.company.model.filter.CompanyAdminSearchFilter;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class CompanyAdminRepositoryImpl implements CompanyAdminRepository {
 
@@ -30,22 +33,44 @@ public class CompanyAdminRepositoryImpl implements CompanyAdminRepository {
 
     @Override
     public Optional<CompanyAdmin> selectById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
         return jpaRepository.findById(id);
     }
 
     @Override
     public Optional<CompanyAdmin> selectByUserId(Long userId) {
-        return jpaRepository.findByUserId(userId);
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(CompanyAdminSearchFilter.builder()
+                        .userId(userId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public boolean existsByCompanyNameIgnoreCase(String companyName) {
-        return jpaRepository.existsByCompanyNameIgnoreCase(companyName);
+        if (companyName == null || companyName.isBlank()) {
+            return false;
+        }
+        return queryBuilder.countAllByFilters(CompanyAdminSearchFilter.builder()
+                .companyNameExact(companyName)
+                .build()) > 0;
     }
 
     @Override
     public boolean existsByCompanyNameIgnoreCaseAndIdNot(String companyName, Long excludeId) {
-        return jpaRepository.existsByCompanyNameIgnoreCaseAndIdNot(companyName, excludeId);
+        if (companyName == null || companyName.isBlank()) {
+            return false;
+        }
+        return queryBuilder.countAllByFilters(CompanyAdminSearchFilter.builder()
+                .companyNameExact(companyName)
+                .excludeId(excludeId)
+                .build()) > 0;
     }
 
     @Override

@@ -26,6 +26,7 @@ import com.jobshop.platform.company.model.entity.CompanyField;
 import com.jobshop.platform.company.model.entity.CompanyProfile;
 import com.jobshop.platform.company.model.entity.Employer;
 import com.jobshop.platform.company.model.enums.CompanyErrors;
+import com.jobshop.platform.file.proxy.service.FileMgtProxyService;
 import com.jobshop.platform.post.api.repository.PostFieldRepository;
 import com.jobshop.platform.post.api.repository.PostQualificationRepository;
 import com.jobshop.platform.post.api.repository.PostRepository;
@@ -54,6 +55,7 @@ import com.jobshop.platform.user.model.enums.UserRoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -88,6 +90,9 @@ public class PostServiceImpl implements PostService {
     private final SyncedUserAdapterService syncedUserAdapterService;
     private final ObjectProvider<MQClientService> mqClientServiceProvider;
     private final PostMapper postMapper;
+
+    @Autowired(required = false)
+    private FileMgtProxyService fileMgtProxyService;
 
     @Override
     @Transactional
@@ -132,6 +137,7 @@ public class PostServiceImpl implements PostService {
                 savedSkills.stream().map(PostSkill::getSkillName).toList(),
                 savedQuals.stream().map(PostQualification::getQualificationName).toList()
         );
+        linkPostImageFidIfPresent(savedPost.getId(), savedPost.getImageUrl());
 
         return assemblePostVTOs(List.of(savedPost)).get(0);
     }
@@ -187,8 +193,17 @@ public class PostServiceImpl implements PostService {
                 savedSkills.stream().map(PostSkill::getSkillName).toList(),
                 savedQuals.stream().map(PostQualification::getQualificationName).toList()
         );
+        linkPostImageFidIfPresent(updatedPost.getId(), updatedPost.getImageUrl());
 
         return assemblePostVTOs(List.of(updatedPost)).get(0);
+    }
+
+    private void linkPostImageFidIfPresent(Long postId, String imageUrl) {
+        if (fileMgtProxyService == null || imageUrl == null || !imageUrl.matches("\\d{15}(\\d{3})?")) {
+            return;
+        }
+        String baseFid = imageUrl.length() == 18 ? imageUrl.substring(0, 15) : imageUrl;
+        fileMgtProxyService.updateFileUsage(2501, "POST_" + postId, List.of(baseFid));
     }
 
     @Override

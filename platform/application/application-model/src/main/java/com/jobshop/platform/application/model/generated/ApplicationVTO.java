@@ -60,6 +60,8 @@ public class ApplicationVTO implements Serializable {
 
     private String attachedCvFileName;
 
+    private String attachedCvFid;
+
     private Long decidedByUserId;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
@@ -395,6 +397,27 @@ public class ApplicationVTO implements Serializable {
         this.attachedCvFileName = attachedCvFileName;
     }
 
+    public ApplicationVTO attachedCvFid(String attachedCvFid) {
+        this.attachedCvFid = attachedCvFid;
+        return this;
+    }
+
+    /**
+     * Get attachedCvFid
+     *
+     * @return attachedCvFid
+     */
+
+    @Schema(name = "attachedCvFid", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("attachedCvFid")
+    public String getAttachedCvFid() {
+        return attachedCvFid;
+    }
+
+    public void setAttachedCvFid(String attachedCvFid) {
+        this.attachedCvFid = attachedCvFid;
+    }
+
     public ApplicationVTO decidedByUserId(Long decidedByUserId) {
         this.decidedByUserId = decidedByUserId;
         return this;
@@ -502,6 +525,7 @@ public class ApplicationVTO implements Serializable {
                 && Objects.equals(this.skills, applicationVTO.skills)
                 && Objects.equals(this.qualifications, applicationVTO.qualifications)
                 && Objects.equals(this.attachedCvFileName, applicationVTO.attachedCvFileName)
+                && Objects.equals(this.attachedCvFid, applicationVTO.attachedCvFid)
                 && Objects.equals(this.decidedByUserId, applicationVTO.decidedByUserId)
                 && Objects.equals(this.decidedOn, applicationVTO.decidedOn)
                 && Objects.equals(this.creation, applicationVTO.creation)
@@ -512,7 +536,7 @@ public class ApplicationVTO implements Serializable {
     public int hashCode() {
         return Objects.hash(id, jobSeekerId, postId, postTitle, companyName, status, experience, matchRatio,
                 matchPercentage, remainedSkills, remainedQualifications, skills, qualifications, attachedCvFileName,
-                decidedByUserId, decidedOn, creation, lastModification);
+                attachedCvFid, decidedByUserId, decidedOn, creation, lastModification);
     }
 
     @Override
@@ -533,6 +557,7 @@ public class ApplicationVTO implements Serializable {
         sb.append("    skills: ").append(toIndentedString(skills)).append("\n");
         sb.append("    qualifications: ").append(toIndentedString(qualifications)).append("\n");
         sb.append("    attachedCvFileName: ").append(toIndentedString(attachedCvFileName)).append("\n");
+        sb.append("    attachedCvFid: ").append(toIndentedString(attachedCvFid)).append("\n");
         sb.append("    decidedByUserId: ").append(toIndentedString(decidedByUserId)).append("\n");
         sb.append("    decidedOn: ").append(toIndentedString(decidedOn)).append("\n");
         sb.append("    creation: ").append(toIndentedString(creation)).append("\n");

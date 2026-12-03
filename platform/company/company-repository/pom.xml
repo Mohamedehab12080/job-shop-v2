@@ -21,6 +21,11 @@
             <artifactId>company-api</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.jobshop.platform.catalog</groupId>
+            <artifactId>catalog-model</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.jobshop.lib.user</groupId>
             <artifactId>user-adapter-model</artifactId>
             <scope>provided</scope>

@@ -7,21 +7,16 @@ import com.jobshop.platform.catalog.repository.jpa.FieldJPARepository;
 import com.jobshop.platform.catalog.repository.query.FieldQueryBuilder;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
-
 @Repository
 public class FieldRepositoryImpl extends AbstractCatalogRepositoryImpl<Field, FieldSearchFilter, FieldJPARepository>
         implements FieldRepository {
 
-    private final FieldJPARepository jpaRepository;
-
     public FieldRepositoryImpl(FieldJPARepository jpaRepository, FieldQueryBuilder queryBuilder) {
         super(jpaRepository, queryBuilder);
-        this.jpaRepository = jpaRepository;
     }
 
     @Override
-    public Optional<Field> selectByTitleEnIgnoreCase(String titleEn) {
-        return jpaRepository.findByTitleTitleEnIgnoreCaseAndSoftDeletionIsDeletedFalse(titleEn);
+    protected FieldSearchFilter newFilter() {
+        return new FieldSearchFilter();
     }
 }

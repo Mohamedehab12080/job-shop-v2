@@ -1,5 +1,7 @@
 package com.jobshop.platform.company.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.company.api.repository.EmployerRepository;
 import com.jobshop.platform.company.model.entity.Employer;
 import com.jobshop.platform.company.model.filter.EmployerSearchFilter;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class EmployerRepositoryImpl implements EmployerRepository {
 
@@ -30,26 +33,44 @@ public class EmployerRepositoryImpl implements EmployerRepository {
 
     @Override
     public Optional<Employer> selectById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
         return jpaRepository.findById(id);
     }
 
     @Override
     public Optional<Employer> selectByUserId(Long userId) {
-        return jpaRepository.findByUserId(userId);
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(EmployerSearchFilter.builder()
+                        .userId(userId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public List<Employer> selectByCompanyAdminId(Long companyAdminId) {
-        return jpaRepository.findByCompanyAdminIdAndSoftDeletionIsDeletedFalse(companyAdminId);
+        if (companyAdminId == null) {
+            return List.of();
+        }
+        return queryBuilder.selectAllByFilters(EmployerSearchFilter.builder()
+                .companyAdminId(companyAdminId)
+                .isDeleted(false)
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override
     public List<Employer> selectAllByFilters(EmployerSearchFilter filter) {
-        return queryBuilder.selectAllByFilters(filter);
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new EmployerSearchFilter());
     }
 
     @Override
     public long countAllByFilters(EmployerSearchFilter filter) {
-        return queryBuilder.countAllByFilters(filter);
+        return queryBuilder.countAllByFilters(filter != null ? filter : new EmployerSearchFilter());
     }
 }

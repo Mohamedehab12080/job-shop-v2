@@ -1,6 +1,7 @@
 package com.jobshop.platform.user.repository.impl;
 
 import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.user.api.repository.LocationRepository;
 import com.jobshop.platform.user.model.entity.Location;
 import com.jobshop.platform.user.model.filter.LocationSearchFilter;
@@ -16,6 +17,7 @@ import java.util.Optional;
 @LogClass
 @RequiredArgsConstructor
 public class LocationRepositoryImpl implements LocationRepository {
+
     private final LocationJPARepository jpaRepository;
     private final LocationQueryBuilder queryBuilder;
 
@@ -26,12 +28,22 @@ public class LocationRepositoryImpl implements LocationRepository {
 
     @Override
     public Optional<Location> selectByValueIgnoreCase(String value) {
-        return jpaRepository.findByLocationValueIgnoreCase(value);
+        if (value == null || value.isBlank()) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(LocationSearchFilter.builder()
+                        .exactLocationValue(value)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public List<Location> selectAll() {
-        return jpaRepository.findAll();
+        return queryBuilder.selectAllByFilters(LocationSearchFilter.builder()
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override

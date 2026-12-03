@@ -1,7 +1,12 @@
 package com.jobshop.platform.jobseeker.core.service;
 
+import com.jobshop.lib.common.model.enums.AppLanguages;
 import com.jobshop.lib.common.model.exception.BusinessException;
 import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.platform.file.model.generated.FileVTO;
+import com.jobshop.platform.file.model.generated.UploadFileVTO;
+import com.jobshop.platform.file.model.helpers.FileInfo;
+import com.jobshop.platform.file.proxy.service.FileMgtProxyService;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerCvRepository;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerCvService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerProfileService;
@@ -13,12 +18,14 @@ import com.jobshop.platform.jobseeker.model.generated.JobSeekerCvVTO;
 import com.jobshop.platform.jobseeker.model.generated.JobSeekerStatusVTO;
 import com.jobshop.platform.jobseeker.model.generated.UploadCvRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -26,22 +33,54 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class JobSeekerCvServiceImpl implements JobSeekerCvService {
 
+    private static final int JOB_SEEKER_CV_DOMAIN_ID = 2403;
+
     private final JobSeekerProfileService profileService;
     private final JobSeekerCvRepository cvRepository;
+    private final ObjectProvider<FileMgtProxyService> fileProxyProvider;
     private final JobSeekerMapper mapper;
 
     @Override
     @Transactional
     public JobSeekerCvVTO uploadMyCv(UploadCvRequest request) {
         JobSeeker current = profileService.getOrCreateCurrentJobSeeker();
-        byte[] decoded = decodeBase64Payload(request.getContentBase64());
+        FileMgtProxyService fileProxy = fileProxyProvider.getIfAvailable();
+        if (fileProxy == null) {
+            throw new IllegalStateException("FileMgtProxyService is required for CV file storage");
+        }
+
+        String sanitizedFileName = request.getFileName().trim();
+        String contentType = request.getContentType().trim();
+        String resolvedFid;
+        long resolvedSize;
+
+        if (request.getFid() != null && !request.getFid().isBlank()) {
+            resolvedFid = normalizeBaseFid(request.getFid().trim());
+            FileVTO meta = fileProxy.getFileByFID(request.getFid().trim());
+            resolvedSize = meta != null && meta.getSize() != null ? meta.getSize() : 0L;
+        } else {
+            byte[] decoded = decodeBase64Payload(request.getContentBase64());
+            resolvedSize = decoded.length;
+            FileInfo fileInfo = FileInfo.builder()
+                    .originalFilename(sanitizedFileName)
+                    .extension(resolveExtension(sanitizedFileName, contentType))
+                    .size(resolvedSize)
+                    .contentType(contentType)
+                    .content(decoded)
+                    .build();
+            UploadFileVTO uploaded = fileProxy.uploadFile(JOB_SEEKER_CV_DOMAIN_ID, fileInfo, AppLanguages.EN);
+            resolvedFid = uploaded.getFid();
+        }
+
         JobSeekerCv saved = cvRepository.insert(JobSeekerCv.builder()
                 .jobSeeker(current)
-                .fileName(request.getFileName().trim())
-                .contentType(request.getContentType().trim())
-                .fileSize((long) decoded.length)
-                .fileData(decoded)
+                .fileName(sanitizedFileName)
+                .contentType(contentType)
+                .fileSize(resolvedSize)
+                .fileFid(resolvedFid)
                 .build());
+
+        fileProxy.updateFileUsage(JOB_SEEKER_CV_DOMAIN_ID, "JOB_SEEKER_CV_" + saved.getId(), List.of(resolvedFid));
         return mapper.toCvVTO(saved);
     }
 
@@ -65,6 +104,11 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
         }
         cv.getSoftDeletion().setIsDeleted(true);
         cvRepository.update(cv);
+
+        FileMgtProxyService fileProxy = fileProxyProvider.getIfAvailable();
+        if (fileProxy != null && cv.getFileFid() != null && !cv.getFileFid().isBlank()) {
+            fileProxy.deleteAllByFids(List.of(normalizeBaseFid(cv.getFileFid())));
+        }
         return JobSeekerStatusVTO.builder().status(true).message("CV deleted successfully").build();
     }
 
@@ -90,7 +134,7 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
 
     private byte[] decodeBase64Payload(String base64) {
         if (base64 == null || base64.isBlank()) {
-            throw new BusinessException(JobSeekerErrors.CV_INVALID_INPUT, "contentBase64 must not be blank");
+            throw new BusinessException(JobSeekerErrors.CV_INVALID_INPUT, "Either fid or contentBase64 must be provided");
         }
         try {
             byte[] decoded = Base64.getDecoder().decode(base64.trim());
@@ -99,7 +143,28 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
             }
             return decoded;
         } catch (IllegalArgumentException ex) {
-            throw new BusinessException(ex, JobSeekerErrors.CV_INVALID_INPUT, "malformed base64 encoding");
+            throw new BusinessException(ex, JobSeekerErrors.CV_INVALID_INPUT, "contentBase64 is not valid Base64");
         }
+    }
+
+    private static String normalizeBaseFid(String fid) {
+        return fid.length() == 18 ? fid.substring(0, 15) : fid;
+    }
+
+    private static String resolveExtension(String fileName, String contentType) {
+        int dot = fileName.lastIndexOf('.');
+        if (dot >= 0 && dot < fileName.length() - 1) {
+            return fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
+        }
+        if ("application/pdf".equalsIgnoreCase(contentType)) {
+            return "pdf";
+        }
+        if ("application/msword".equalsIgnoreCase(contentType)) {
+            return "doc";
+        }
+        if ("application/vnd.openxmlformats-officedocument.wordprocessingml.document".equalsIgnoreCase(contentType)) {
+            return "docx";
+        }
+        return "";
     }
 }

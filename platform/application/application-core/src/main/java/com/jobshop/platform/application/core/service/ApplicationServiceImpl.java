@@ -31,6 +31,9 @@ import com.jobshop.platform.company.api.service.CompanyService;
 import com.jobshop.platform.company.api.service.EmployerService;
 import com.jobshop.platform.company.model.entity.CompanyAdmin;
 import com.jobshop.platform.company.model.entity.Employer;
+import com.jobshop.platform.file.model.generated.UploadFileVTO;
+import com.jobshop.platform.file.model.helpers.FileInfo;
+import com.jobshop.platform.file.proxy.service.FileMgtProxyService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerCvService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerInventoryService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerProfileService;
@@ -84,6 +87,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     private final UserAccountService userAccountService;
     private final SyncedUserAdapterService syncedUserAdapterService;
     private final ObjectProvider<MQClientService> mqClientServiceProvider;
+    private final ObjectProvider<FileMgtProxyService> fileProxyProvider;
     private final ApplicationMapper mapper;
 
     @Override
@@ -179,7 +183,8 @@ public class ApplicationServiceImpl implements ApplicationService {
                 safeList(eval.getRemainedQualifications()),
                 savedSkills.stream().map(mapper::toSkillVTO).toList(),
                 savedQuals.stream().map(mapper::toQualificationVTO).toList(),
-                savedCv != null ? savedCv.getFileName() : null
+                savedCv != null ? savedCv.getFileName() : null,
+                savedCv != null ? savedCv.getFileFid() : null
         );
     }
 
@@ -285,13 +290,32 @@ public class ApplicationServiceImpl implements ApplicationService {
             return null;
         }
         JobSeekerCv sourceCv = cvOpt.get();
+        FileMgtProxyService fileProxy = fileProxyProvider.getIfAvailable();
+        if (fileProxy == null) {
+            throw new IllegalStateException("FileMgtProxyService is required to snapshot application CVs");
+        }
+        FileInfo downloaded = fileProxy.downloadFile(sourceCv.getFileFid(), null);
+        String ext = downloaded.getExtension();
+        if ((ext == null || ext.isBlank()) && sourceCv.getFileName() != null && sourceCv.getFileName().contains(".")) {
+            ext = sourceCv.getFileName().substring(sourceCv.getFileName().lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        }
+        FileInfo snapshotPayload = FileInfo.builder()
+                .originalFilename(sourceCv.getFileName())
+                .extension(ext)
+                .size(downloaded.getContent() != null ? downloaded.getContent().length : sourceCv.getFileSize())
+                .contentType(sourceCv.getContentType())
+                .content(downloaded.getContent())
+                .build();
+        UploadFileVTO uploadedSnapshot = fileProxy.uploadFile(2601, snapshotPayload, null);
+        fileProxy.updateFileUsage(2601, "APPLICATION_CV_" + savedApp.getId(), List.of(uploadedSnapshot.getFid()));
+
         return applicationCvRepository.insert(ApplicationCv.builder()
                 .application(savedApp)
                 .sourceCvId(sourceCv.getId())
                 .fileName(sourceCv.getFileName())
                 .contentType(sourceCv.getContentType())
-                .fileSize(sourceCv.getFileSize())
-                .fileData(sourceCv.getFileData())
+                .fileSize(snapshotPayload.getSize())
+                .fileFid(uploadedSnapshot.getFid())
                 .build());
     }
 
@@ -341,7 +365,8 @@ public class ApplicationServiceImpl implements ApplicationService {
                     remainedQuals,
                     skillVtos,
                     qualVtos,
-                    cv != null ? cv.getFileName() : null
+                    cv != null ? cv.getFileName() : null,
+                    cv != null ? cv.getFileFid() : null
             );
         }).toList();
     }

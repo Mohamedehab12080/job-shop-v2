@@ -264,6 +264,36 @@
           "modulePath": "/application-core"
         }
       }
+    },
+    "service-file": {
+      "pathPrefix": "/file",
+      "packagePrefix": "com.jobshop.platform.file",
+      "tasks": {
+        "model": {
+          "modulePath": "/file-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "AppLanguages.java",
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java",
+              "LookupVTO.java"
+            ],
+            "ifNotTargetModule": [
+              "FileVTO.java",
+              "UploadFileVTO.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/file-core"
+        }
+      }
     }
   }
 }

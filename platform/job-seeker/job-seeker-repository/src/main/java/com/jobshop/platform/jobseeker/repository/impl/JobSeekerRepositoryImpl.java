@@ -1,5 +1,7 @@
 package com.jobshop.platform.jobseeker.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerRepository;
 import com.jobshop.platform.jobseeker.model.entity.JobSeeker;
 import com.jobshop.platform.jobseeker.model.filter.JobSeekerSearchFilter;
@@ -12,8 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class JobSeekerRepositoryImpl implements JobSeekerRepository {
+
     private final JobSeekerJPARepository jpaRepository;
     private final JobSeekerQueryBuilder queryBuilder;
 
@@ -29,12 +33,30 @@ public class JobSeekerRepositoryImpl implements JobSeekerRepository {
 
     @Override
     public Optional<JobSeeker> selectById(Long id) {
-        return jpaRepository.findByIdAndSoftDeletionIsDeletedFalse(id);
+        if (id == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(JobSeekerSearchFilter.builder()
+                        .id(id)
+                        .isDeleted(false)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public Optional<JobSeeker> selectByUserId(Long userId) {
-        return jpaRepository.findByUserIdAndSoftDeletionIsDeletedFalse(userId);
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(JobSeekerSearchFilter.builder()
+                        .userId(userId)
+                        .isDeleted(false)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override

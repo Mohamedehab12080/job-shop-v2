@@ -25,6 +25,7 @@ import java.util.Collection;
 public class CompanyFieldSearchFilter extends SearchFilter<CompanyFieldSearchFilter.OrderByAttributes>
         implements ActivationFiltered, SoftDeletionFiltered, CreationFiltered {
 
+    private Long id;
     private Collection<Long> ids;
     private Long companyAdminId;
     private Long fieldId;

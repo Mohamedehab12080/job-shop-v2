@@ -21,6 +21,11 @@
             <artifactId>user-api</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.jobshop.lib.user</groupId>
+            <artifactId>user-adapter-model</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.jobshop.lib.sql-db</groupId>
             <artifactId>sql-db-adapter-api</artifactId>
             <scope>provided</scope>

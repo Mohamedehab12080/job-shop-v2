@@ -13,6 +13,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import java.util.Collection;
+
 @Data
 @SuperBuilder
 @AllArgsConstructor
@@ -21,6 +23,8 @@ import lombok.experimental.SuperBuilder;
 public class PostSearchFilter extends SearchFilter<PostOrderAttribute>
         implements ActivationFiltered, SoftDeletionFiltered, CreationFiltered {
 
+    private Long id;
+    private Collection<Long> ids;
     private String title;
     private String location;
     private String employmentType;

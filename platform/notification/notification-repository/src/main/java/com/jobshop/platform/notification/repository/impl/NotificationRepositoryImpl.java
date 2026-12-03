@@ -1,6 +1,7 @@
 package com.jobshop.platform.notification.repository.impl;
 
 import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.notification.api.repository.NotificationRepository;
 import com.jobshop.platform.notification.model.entity.Notification;
 import com.jobshop.platform.notification.model.filter.NotificationSearchFilter;
@@ -17,6 +18,7 @@ import java.util.Optional;
 @LogClass
 @RequiredArgsConstructor
 public class NotificationRepositoryImpl implements NotificationRepository {
+
     private final NotificationJPARepository jpaRepository;
     private final NotificationQueryBuilder queryBuilder;
 
@@ -32,27 +34,41 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 
     @Override
     public Optional<Notification> selectById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
         return jpaRepository.findById(id);
     }
 
     @Override
     public boolean existsBySourceEventKey(String sourceEventKey) {
-        return sourceEventKey != null && jpaRepository.existsBySourceEventKey(sourceEventKey);
+        if (sourceEventKey == null || sourceEventKey.isBlank()) {
+            return false;
+        }
+        return queryBuilder.countAllByFilters(NotificationSearchFilter.builder()
+                .sourceEventKey(sourceEventKey)
+                .build()) > 0;
     }
 
     @Override
     public List<Notification> selectAllByFilters(NotificationSearchFilter filter) {
-        return queryBuilder.selectAllByFilters(filter);
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new NotificationSearchFilter());
     }
 
     @Override
     public Long countAllByFilters(NotificationSearchFilter filter) {
-        return queryBuilder.countAllByFilters(filter);
+        return queryBuilder.countAllByFilters(filter != null ? filter : new NotificationSearchFilter());
     }
 
     @Override
     public long countUnreadByRecipient(Long recipientUserId) {
-        return jpaRepository.countByRecipientUserIdAndIsReadFalse(recipientUserId);
+        if (recipientUserId == null) {
+            return 0L;
+        }
+        return queryBuilder.countAllByFilters(NotificationSearchFilter.builder()
+                .recipientUserId(recipientUserId)
+                .isRead(false)
+                .build());
     }
 
     @Override

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <createTable tableName="fl_domain_config">
+            <column name="domain_id" type="INT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_fl_domain_config"/>
+            </column>
+            <column name="base_folder" type="VARCHAR(50)"/>
+            <column name="max_size" type="BIGINT"/>
+            <column name="allowed_extensions" type="VARCHAR(255)"/>
+            <column name="label" type="VARCHAR(50)"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <createTable tableName="fl_file">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_fl_file"/>
+            </column>
+            <column name="domain_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="extension" type="VARCHAR(10)"/>
+            <column name="fid" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_id" type="VARCHAR(100)"/>
+            <column name="last_version" type="INT"/>
+            <column name="language" type="VARCHAR(2)"/>
+            <column name="created_on" type="DATETIME(6)" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <createTable tableName="fl_file_version">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_fl_file_version"/>
+            </column>
+            <column name="file_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fid_version" type="VARCHAR(30)"/>
+            <column name="size" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="original_file_name" type="VARCHAR(255)" defaultValue=""/>
+            <column name="server_file_name" type="VARCHAR(255)"/>
+            <column name="server_location" type="VARCHAR(255)"/>
+            <column name="created_on" type="DATETIME(6)" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="created_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <createTable tableName="fl_daily_counter">
+            <column name="id" type="INT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_fl_daily_counter"/>
+            </column>
+            <column name="count" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="5" author="mohamed.ehab">
+        <addUniqueConstraint tableName="fl_file" columnNames="fid" constraintName="uk_fl_file_fid"/>
+        <addUniqueConstraint tableName="fl_file_version" columnNames="file_id, version"
+                             constraintName="uk_fl_file_version"/>
+        <addForeignKeyConstraint baseTableName="fl_domain_config" baseColumnNames="domain_id"
+                                 referencedTableName="sc_domain" referencedColumnNames="id"
+                                 constraintName="fk_fl_domain_config_sc_domain"/>
+        <addForeignKeyConstraint baseTableName="fl_file" baseColumnNames="domain_id"
+                                 referencedTableName="fl_domain_config" referencedColumnNames="domain_id"
+                                 constraintName="fk_fl_file_domain_config"/>
+        <addForeignKeyConstraint baseTableName="fl_file_version" baseColumnNames="file_id"
+                                 referencedTableName="fl_file" referencedColumnNames="id"
+                                 constraintName="fk_fl_file_version_file"/>
+        <createIndex tableName="fl_file" indexName="idx_fl_file_entity_id">
+            <column name="entity_id"/>
+        </createIndex>
+        <createIndex tableName="fl_file_version" indexName="idx_fl_file_version_fid_version">
+            <column name="fid_version"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

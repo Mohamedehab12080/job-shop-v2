@@ -23,9 +23,11 @@ import lombok.experimental.SuperBuilder;
 public class JobSeekerCvSearchFilter extends SearchFilter<JobSeekerCvSearchFilter.OrderByAttributes>
         implements ActivationFiltered, SoftDeletionFiltered, CreationFiltered {
 
+    private Long id;
     private Long jobSeekerId;
     private String fileName;
     private String contentType;
+    private String fileFid;
     private Boolean isActive;
     private Boolean isDeleted;
     private CreationFilter creationFilter;

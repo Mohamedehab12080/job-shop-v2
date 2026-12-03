@@ -14,6 +14,9 @@ import com.jobshop.platform.catalog.annotation.imports.ImportCatalogCore;
 import com.jobshop.platform.catalog.annotation.imports.ImportCatalogRepository;
 import com.jobshop.platform.catalog.model.generated.QualificationDTO;
 import com.jobshop.platform.catalog.model.generated.SkillDTO;
+import com.jobshop.platform.file.annotation.imports.ImportFileCore;
+import com.jobshop.platform.file.annotation.imports.ImportFileRepository;
+import com.jobshop.platform.file.proxy.annotation.ImportFileProxy;
 import com.jobshop.platform.jobseeker.annotation.imports.ImportJobSeekerCore;
 import com.jobshop.platform.jobseeker.annotation.imports.ImportJobSeekerRepository;
 import com.jobshop.platform.jobseeker.model.generated.QualificationItemRequest;
@@ -27,6 +30,7 @@ import com.jobshop.platform.user.annotation.imports.ImportUserRepository;
 import com.jobshop.platform.user.model.generated.SignupCompanyRequest;
 import com.jobshop.platform.user.model.generated.SignupJobSeekerRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -34,12 +38,15 @@ import org.springframework.boot.autoconfigure.jms.artemis.ArtemisAutoConfigurati
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
@@ -67,6 +74,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class JobSeekerModuleIntegrationTest {
 
+    @TempDir
+    static Path tempStorageRoot;
+
+    @DynamicPropertySource
+    static void registerFileProps(DynamicPropertyRegistry registry) {
+        registry.add("com.jobshop.platform.file.root-base-url", () -> tempStorageRoot.toString());
+    }
+
     @SpringBootConfiguration
     @EnableAutoConfiguration(exclude = {ArtemisAutoConfiguration.class})
     @ImportCommon
@@ -77,6 +92,9 @@ class JobSeekerModuleIntegrationTest {
     @ImportSQLDBAdapter
     @ImportUserRepository
     @ImportUserCore
+    @ImportFileRepository
+    @ImportFileCore
+    @ImportFileProxy
     @ImportCatalogRepository
     @ImportCatalogCore
     @ImportJobSeekerRepository
@@ -178,6 +196,7 @@ class JobSeekerModuleIntegrationTest {
                                 .build())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.fileName").value("alice_cv.pdf"))
+                .andExpect(jsonPath("$.fileFid").isString())
                 .andReturn();
         long cvId = objectMapper.readTree(cvRes.getResponse().getContentAsString()).get("id").asLong();
 

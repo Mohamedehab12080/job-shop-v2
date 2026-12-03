@@ -17,6 +17,7 @@ import com.jobshop.platform.application.model.generated.ApplicationEligibilityVT
 import com.jobshop.platform.application.model.generated.ApplyRequest;
 import com.jobshop.platform.company.api.service.CompanyService;
 import com.jobshop.platform.company.api.service.EmployerService;
+import com.jobshop.platform.file.proxy.service.FileMgtProxyService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerCvService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerInventoryService;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerProfileService;
@@ -85,6 +86,9 @@ class ApplicationServiceUnitTest {
         ObjectProvider<MQClientService> mqProvider = mock(ObjectProvider.class);
         when(mqProvider.getIfAvailable()).thenReturn(mqClientService);
 
+        @SuppressWarnings("unchecked")
+        ObjectProvider<FileMgtProxyService> fileProxyProvider = mock(ObjectProvider.class);
+
         ApplicationMapper mapper = new ApplicationMapperImpl();
 
         service = new ApplicationServiceImpl(
@@ -103,6 +107,7 @@ class ApplicationServiceUnitTest {
                 userAccountService,
                 syncedUserAdapterService,
                 mqProvider,
+                fileProxyProvider,
                 mapper
         );
     }

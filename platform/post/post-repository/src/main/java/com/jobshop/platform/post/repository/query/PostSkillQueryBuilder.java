@@ -4,6 +4,8 @@ import com.jobshop.lib.session.api.service.RequestContext;
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
 import com.jobshop.lib.sql.db.adapter.model.dto.QBCondition;
 import com.jobshop.platform.post.model.entity.PostSkill;
+import com.jobshop.platform.post.model.entity.PostSkill_;
+import com.jobshop.platform.post.model.entity.Post_;
 import com.jobshop.platform.post.model.filter.PostSkillSearchFilter;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
@@ -28,28 +30,28 @@ public class PostSkillQueryBuilder extends AbstractQueryBuilderV2<PostSkill, Pos
             conditions.add(QBCondition.builder()
                     .placeHolder("postId")
                     .value(filter.getPostId())
-                    .condition("item.post.id = :PH")
+                    .condition(path(PostSkill_.POST, Post_.ID) + " = :PH")
                     .build());
         }
         if (filter.getPostIds() != null && !filter.getPostIds().isEmpty()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("postIds")
                     .value(filter.getPostIds())
-                    .condition("item.post.id IN :PH")
+                    .condition(path(PostSkill_.POST, Post_.ID) + " IN :PH")
                     .build());
         }
         if (filter.getSkillId() != null) {
             conditions.add(QBCondition.builder()
                     .placeHolder("skillId")
                     .value(filter.getSkillId())
-                    .condition("item.skillId = :PH")
+                    .condition(path(PostSkill_.SKILL_ID) + " = :PH")
                     .build());
         }
         if (filter.getSkillName() != null && !filter.getSkillName().isBlank()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("skillName")
                     .value("%" + filter.getSkillName().trim().toLowerCase() + "%")
-                    .condition("LOWER(item.skillName) LIKE :PH")
+                    .condition("LOWER(" + path(PostSkill_.SKILL_NAME) + ") LIKE :PH")
                     .build());
         }
         return conditions;

@@ -23,6 +23,7 @@ import lombok.experimental.SuperBuilder;
 public class CompanyAdminSearchFilter extends SearchFilter<CompanyAdminSearchFilter.OrderByAttributes>
         implements ActivationFiltered, SoftDeletionFiltered, CreationFiltered {
 
+    private Long id;
     private Long userId;
     private String companyName;
     private String companyNameExact;

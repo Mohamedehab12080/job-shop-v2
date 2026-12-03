@@ -1,0 +1,48 @@
+openapi: 3.0.3
+info:
+  title: "Job Shop File Management API - Common"
+  version: "1.0"
+  description: |
+    API for managing files, file versions, and domains with metadata and server storage integration.
+    Provides capabilities for uploading, downloading, and managing files with version history.
+
+paths: {}
+
+components:
+  schemas:
+    UploadFileVTO:
+      type: object
+      properties:
+        fid:
+          type: string
+          description: Unique 15 or 18 digit identifier of the uploaded file
+          example: "240326120300001001"
+
+    FileVTO:
+      type: object
+      description: Represents a file with its metadata and version details
+      properties:
+        id:
+          type: integer
+          format: int64
+        fid:
+          type: string
+          description: 15 or 18-digit unique file identifier (system-generated)
+          example: "240326120300001001"
+        domain:
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/schemas/LookupVTO'
+        extension:
+          type: string
+        originalFilename:
+          type: string
+        size:
+          type: integer
+          format: int64
+        lastVersion:
+          type: integer
+        createdOn:
+          type: string
+          format: date-time
+        createdById:
+          type: integer
+          format: int64

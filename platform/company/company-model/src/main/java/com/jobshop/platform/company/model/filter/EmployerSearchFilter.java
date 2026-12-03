@@ -18,6 +18,8 @@ import lombok.experimental.SuperBuilder;
 public class EmployerSearchFilter extends SearchFilter<CompanyOrderAttribute>
         implements ActivationFiltered, SoftDeletionFiltered {
 
+    private Long id;
+    private Long userId;
     private Long companyAdminId;
     private Boolean isActive;
     private Boolean isDeleted;

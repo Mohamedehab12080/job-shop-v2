@@ -15,6 +15,9 @@ import com.jobshop.lib.sql.db.adapter.model.dto.SortingInfo;
 import com.jobshop.lib.sql.db.adapter.model.generated.OrderDirections;
 import com.jobshop.platform.application.annotation.imports.ImportApplicationCore;
 import com.jobshop.platform.application.annotation.imports.ImportApplicationRepository;
+import com.jobshop.platform.file.annotation.imports.ImportFileCore;
+import com.jobshop.platform.file.annotation.imports.ImportFileRepository;
+import com.jobshop.platform.file.proxy.annotation.ImportFileProxy;
 import com.jobshop.platform.application.api.repository.ApplicationCvRepository;
 import com.jobshop.platform.application.api.repository.ApplicationRepository;
 import com.jobshop.platform.application.api.repository.ApplicationSkillRepository;
@@ -81,6 +84,7 @@ import com.jobshop.platform.user.model.generated.SigninRequest;
 import com.jobshop.platform.user.model.generated.SignupCompanyRequest;
 import com.jobshop.platform.user.model.generated.SignupJobSeekerRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -89,12 +93,15 @@ import org.springframework.boot.autoconfigure.jms.artemis.ArtemisAutoConfigurati
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.List;
 
@@ -125,6 +132,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class ApplicationModuleIntegrationTest {
 
+    @TempDir
+    static Path tempStorageRoot;
+
+    @DynamicPropertySource
+    static void registerFileProps(DynamicPropertyRegistry registry) {
+        registry.add("com.jobshop.platform.file.root-base-url", () -> tempStorageRoot.toString());
+    }
+
     @SpringBootConfiguration
     @EnableAutoConfiguration(exclude = {ArtemisAutoConfiguration.class})
     @ImportCommon
@@ -135,6 +150,9 @@ class ApplicationModuleIntegrationTest {
     @ImportSQLDBAdapter
     @ImportUserRepository
     @ImportUserCore
+    @ImportFileRepository
+    @ImportFileCore
+    @ImportFileProxy
     @ImportCatalogRepository
     @ImportCatalogCore
     @ImportCompanyRepository
@@ -277,6 +295,7 @@ class ApplicationModuleIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.matchPercentage").value(67))
                 .andExpect(jsonPath("$.attachedCvFileName").value("tariq_cv.pdf"))
+                .andExpect(jsonPath("$.attachedCvFid").isString())
                 .andReturn();
         long appOneId = objectMapper.readTree(appOneRes.getResponse().getContentAsString()).get("id").asLong();
 

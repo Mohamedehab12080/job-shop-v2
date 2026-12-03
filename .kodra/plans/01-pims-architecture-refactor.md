@@ -11,7 +11,7 @@
 1. **In-Repo `lib/` (No External Nexus):**
    - Core modules from `D:\Projects\common lib` live inside `lib/` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, plus `_test/user-adapter-mock` and `_test/security-adapter-mock`).
    - Excluded Algoora DevOps-specific tools (`vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter`); `id-counter` remains optional.
-   - Prefixes `10`–`20` reserved for `lib/`; prefixes `21`–`28` assigned to Job Shop's 8 `platform/` modules.
+   - Prefixes `10`–`20` reserved for `lib/`; prefixes `21`–`29` assigned to Job Shop's 9 `platform/` modules (`user` `21`, `catalog` `22`, `company` `23`, `job-seeker` `24`, `post` `25`, `application` `26`, `matching` `27`, `notification` `28`, `file` `29`).
 2. **Selected Toolchain Baseline — Option A (`Java 17 + Spring Boot 3.4.5 + Jackson 2`):**
    - Approved by developer on 2026-12-03 to match local JDK 17 (`17.0.12`) while preserving all `lib/` features (`ThreadLocal` + SLF4J `MDC`, JWT `<hidden>` log masking, `SecurityErrorResponses` `401 JWT_TOKEN-0005` / `403 JWT_TOKEN-0006` + filter-chain CORS, `RESTGlobalExceptionHandler`, `AbstractQueryBuilderV2`, `usr_user` mapping).
 
@@ -106,8 +106,12 @@ jobshop-root/
 3. Updated `platform/matching/.docs/**`, `platform/application/.docs/**` (ERDs, sequence diagrams, `[Resolved]` review statuses), and added [`docs/linkedin/phase-5-hybrid-matching-and-application-workflow.md`](../../docs/linkedin/phase-5-hybrid-matching-and-application-workflow.md).
 - **Gate:** Verified OpenAPI codegen (`service-matching`, `service-application`), unit tests, and H2/Liquibase (`ddl-auto=validate`) + MockMvc integration suites across `ai-matching-adapter`, `matching-core`, `application-core`, `notification-core`, and full platform regression suites.
 
+### PIMS Parity — Repository QueryBuilders & `platform/file` (`29`) `[Done]`
+1. Added `SearchFilter`, `selectAllByFilters`/`countAllByFilters` APIs, and `AbstractQueryBuilderV2` QueryBuilders across every repository in all existing modules (`ehab-pims-query-builders`).
+2. Implemented `platform/file/{file-model,file-api,file-repository,file-proxy,file-core}`, `_swagger/*.yaml`, `_liquibase/changes/cs-2026-12-03-{1,2}.xml` (`fl_domain_config`, `fl_file`, `fl_file_version`, `fl_daily_counter`, domain `2901`, events `290101`–`290104`, scopes `290001`–`290006`) and replaced `file_data` `BLOB` storage in `job-seeker` (`js_job_seeker_cv`) and `application` (`app_application_cv`) with indexed `file_fid` references managed via `FileMgtProxyService` (`ehab-pims-file-module`).
+
 ### Phase 6 — `jobshop-app` Cutover & Legacy Cleanup
-1. Wire `@ImportCommon`, `@ImportLogger`, `@ImportRequestContext`, `@ImportRESTAdapter`, `@ImportSecurityAdapter`, `@ImportSQLDBAdapter`, `@ImportArtemisMQAdapter`, `@ImportAIAdapter`, and all 8 `@Import<Module>Core` annotations in `jobshop-app`.
+1. Wire `@ImportCommon`, `@ImportLogger`, `@ImportRequestContext`, `@ImportRESTAdapter`, `@ImportSecurityAdapter`, `@ImportSQLDBAdapter`, `@ImportArtemisMQAdapter`, `@ImportAIAdapter`, `@ImportFileProxy`, and all 9 `@Import<Module>Core` annotations in `jobshop-app`.
 2. Run Liquibase master + `spring.jpa.hibernate.ddl-auto=validate`; retire legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/`, `templates/*.html`, and `allTests/`.
 
 ### Phase 7 — React Frontend (`job_shop/`) API Migration & E2E Verification

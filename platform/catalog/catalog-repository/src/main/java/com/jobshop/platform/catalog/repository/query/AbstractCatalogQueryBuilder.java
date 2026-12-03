@@ -17,6 +17,8 @@ public abstract class AbstractCatalogQueryBuilder<E, F extends AbstractCatalogSe
         super(em, context, entityClass, filterClass);
     }
 
+    protected abstract String idPath();
+
     @Override
     public List<QBCondition> evaluateWhereConditions(F filter) {
         List<QBCondition> conditions = new ArrayList<>();
@@ -26,17 +28,21 @@ public abstract class AbstractCatalogQueryBuilder<E, F extends AbstractCatalogSe
         addTitleFilters(conditions, filter);
         addActivationFilters(conditions, filter);
         addSoftDeletionFilters(conditions, filter);
+
+        if (filter.getIds() != null && !filter.getIds().isEmpty()) {
+            conditions.add(QBCondition.builder()
+                    .placeHolder("catalogIds")
+                    .value(filter.getIds())
+                    .condition(idPath() + " IN :PH")
+                    .build());
+        }
         if (filter.getExcludeIds() != null && !filter.getExcludeIds().isEmpty()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("excludeIds")
                     .value(filter.getExcludeIds())
-                    .condition("item.id NOT IN :PH")
+                    .condition(idPath() + " NOT IN :PH")
                     .build());
         }
-        addAdditionalConditions(conditions, filter);
         return conditions;
-    }
-
-    protected void addAdditionalConditions(List<QBCondition> conditions, F filter) {
     }
 }

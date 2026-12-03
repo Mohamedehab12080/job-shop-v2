@@ -70,6 +70,13 @@
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-api</artifactId><version>${platform.module.version}</version></dependency>
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-repository</artifactId><version>${platform.module.version}</version></dependency>
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-core</artifactId><version>${platform.module.version}</version></dependency>
+
+            <!-- File Module (29) -->
+            <dependency><groupId>com.jobshop.platform.file</groupId><artifactId>file-model</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.file</groupId><artifactId>file-api</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.file</groupId><artifactId>file-repository</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.file</groupId><artifactId>file-proxy</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.file</groupId><artifactId>file-core</artifactId><version>${platform.module.version}</version></dependency>
         </dependencies>
     </dependencyManagement>
 </project>

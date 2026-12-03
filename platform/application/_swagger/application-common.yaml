@@ -109,6 +109,8 @@ components:
             $ref: '#/components/schemas/ApplicationQualificationVTO'
         attachedCvFileName:
           type: string
+        attachedCvFid:
+          type: string
         decidedByUserId:
           type: integer
           format: int64

@@ -592,6 +592,11 @@
                 <module>platform/notification/notification-api</module>
                 <module>platform/notification/notification-repository</module>
                 <module>platform/notification/notification-core</module>
+                <module>platform/file/file-model</module>
+                <module>platform/file/file-api</module>
+                <module>platform/file/file-repository</module>
+                <module>platform/file/file-proxy</module>
+                <module>platform/file/file-core</module>
 
                 <!-- Liquibase Master -->
                 <module>jobshop/_liquibase</module>

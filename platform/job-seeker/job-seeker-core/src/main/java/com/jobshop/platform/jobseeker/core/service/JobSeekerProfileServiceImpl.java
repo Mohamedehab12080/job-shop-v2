@@ -3,6 +3,7 @@ package com.jobshop.platform.jobseeker.core.service;
 import com.jobshop.lib.common.model.exception.BusinessException;
 import com.jobshop.lib.logger.annotation.LogClass;
 import com.jobshop.lib.user.adapter.api.service.SyncedUserAdapterService;
+import com.jobshop.platform.file.proxy.service.FileMgtProxyService;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerProfileRepository;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerRepository;
 import com.jobshop.platform.jobseeker.api.service.JobSeekerProfileService;
@@ -16,8 +17,11 @@ import com.jobshop.platform.jobseeker.model.generated.UpdatePictureRequest;
 import com.jobshop.platform.user.api.service.UserAccountService;
 import com.jobshop.platform.user.model.entity.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @LogClass
@@ -28,6 +32,7 @@ public class JobSeekerProfileServiceImpl implements JobSeekerProfileService {
     private final JobSeekerProfileRepository profileRepository;
     private final UserAccountService userAccountService;
     private final SyncedUserAdapterService syncedUserAdapterService;
+    private final ObjectProvider<FileMgtProxyService> fileProxyProvider;
     private final JobSeekerMapper mapper;
 
     @Override
@@ -101,6 +106,12 @@ public class JobSeekerProfileServiceImpl implements JobSeekerProfileService {
                 request.getPicture(),
                 null
         );
+        String picture = request.getPicture() != null ? request.getPicture().trim() : null;
+        FileMgtProxyService fileProxy = fileProxyProvider.getIfAvailable();
+        if (fileProxy != null && picture != null && picture.matches("\\d{15}(\\d{3})?")) {
+            String baseFid = picture.length() == 18 ? picture.substring(0, 15) : picture;
+            fileProxy.updateFileUsage(2101, "USER_" + seeker.getUserId(), List.of(baseFid));
+        }
         return mapper.toProfileVTO(seeker, profile, updatedUser);
     }
 

@@ -1,5 +1,7 @@
 package com.jobshop.platform.application.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.application.api.repository.ApplicationCvRepository;
 import com.jobshop.platform.application.model.entity.ApplicationCv;
 import com.jobshop.platform.application.model.filter.ApplicationCvSearchFilter;
@@ -9,13 +11,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class ApplicationCvRepositoryImpl implements ApplicationCvRepository {
+
     private final ApplicationCvJPARepository jpaRepository;
     private final ApplicationCvQueryBuilder queryBuilder;
 
@@ -26,15 +29,26 @@ public class ApplicationCvRepositoryImpl implements ApplicationCvRepository {
 
     @Override
     public Optional<ApplicationCv> selectByApplicationId(Long applicationId) {
-        return jpaRepository.findByApplicationId(applicationId);
+        if (applicationId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(ApplicationCvSearchFilter.builder()
+                        .applicationId(applicationId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public List<ApplicationCv> selectByApplicationIds(Collection<Long> applicationIds) {
         if (applicationIds == null || applicationIds.isEmpty()) {
-            return Collections.emptyList();
+            return List.of();
         }
-        return jpaRepository.findByApplicationIdIn(applicationIds);
+        return queryBuilder.selectAllByFilters(ApplicationCvSearchFilter.builder()
+                .applicationIds(applicationIds)
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override

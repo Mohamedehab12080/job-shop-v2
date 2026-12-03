@@ -1,5 +1,7 @@
 package com.jobshop.platform.post.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.post.api.repository.PostFieldRepository;
 import com.jobshop.platform.post.model.entity.PostField;
 import com.jobshop.platform.post.model.filter.PostFieldSearchFilter;
@@ -9,13 +11,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class PostFieldRepositoryImpl implements PostFieldRepository {
+
     private final PostFieldJPARepository jpaRepository;
     private final PostFieldQueryBuilder queryBuilder;
 
@@ -31,15 +34,26 @@ public class PostFieldRepositoryImpl implements PostFieldRepository {
 
     @Override
     public Optional<PostField> selectByPostId(Long postId) {
-        return jpaRepository.findByPostId(postId);
+        if (postId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(PostFieldSearchFilter.builder()
+                        .postId(postId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public List<PostField> selectByPostIds(Collection<Long> postIds) {
         if (postIds == null || postIds.isEmpty()) {
-            return Collections.emptyList();
+            return List.of();
         }
-        return jpaRepository.findByPostIdIn(postIds);
+        return queryBuilder.selectAllByFilters(PostFieldSearchFilter.builder()
+                .postIds(postIds)
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override

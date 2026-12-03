@@ -24,6 +24,7 @@ Every table uses its owning library or platform module prefix in lowercase `snak
 | `platform/application` | `app_` | `app_application`, `app_application_skill`, `app_application_qualification`, `app_application_cv` |
 | `platform/matching` | `mch_` | `mch_match_audit`, `mch_ai_sync_outbox` |
 | `platform/notification` | `ntf_` | `ntf_notification`, `ntf_email_log` |
+| `platform/file` | `fl_` | `fl_domain_config`, `fl_file`, `fl_file_version`, `fl_daily_counter` |
 
 ## 3. Structural & Column Rules (`lib/` Standards)
 
