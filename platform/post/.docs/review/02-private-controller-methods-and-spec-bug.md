@@ -1,8 +1,5 @@
-# 02. [Pending] `private` controller handler methods and `LocalDateTime.parse` date filter bug
+# 02. [Resolved] `private` controller handler methods and `LocalDateTime.parse` date filter bug
 
 - **Severity:** High | **Confidence:** High
 - **Targets:** [`postCotroller.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/controller/postCotroller.java#L192-L255), [`postSpecification.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/Specifications/postSpecification.java#L48-L51)
-- **Issue:**
-  1. `deleteApplicationByApplicationId`, `acceptApplication`, and `rejectApplication` are declared `private` inside `postCotroller`, violating Spring MVC controller visibility conventions and interfering with AOP/proxy interception (`@PreAuthorize`, `@Transactional`).
-  2. `postSpecification` parses a date-only string (`"yyyy-MM-dd"`) using `LocalDateTime.parse(...)`, which fails at runtime with `DateTimeParseException`.
-- **Recommendation:** Move application endpoints to `ApplicationControllerImpl` as `public` methods, and parse `createdDate` with `LocalDate.parse(...)`.
+- **Resolution:** Fixed in [`PostControllerImpl.java`](../../post-core/src/main/java/com/jobshop/platform/post/controller/PostControllerImpl.java) (all handler methods `public` implementing OpenAPI `PostController`) and [`PostServiceImpl.java`](../../post-core/src/main/java/com/jobshop/platform/post/core/service/PostServiceImpl.java) + [`PostQueryBuilder.java`](../../post-repository/src/main/java/com/jobshop/platform/post/repository/query/PostQueryBuilder.java) (`LocalDate.parse` -> `CreationFilter` on `AbstractQueryBuilderV2`, throwing `400 POST_SEARCH-0001` on invalid dates). Verified by `PostModuleIntegrationTest` and `PostServiceUnitTest`.

@@ -1,15 +1,13 @@
 # Post module — APIs
 
-Source: [`postCotroller.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/controller/postCotroller.java), [`employerController.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Employer/controller/employerController.java)
+OpenAPI specifications live in [`platform/post/_swagger/`](../../_swagger/) (`post-management.yaml`, `post-common.yaml`) and generate `PostController`.
 
-| Current Method & Path | Target OpenAPI Path | Auth / Scope | Notes |
+| Legacy Method & Path | Implemented OpenAPI Path | Auth / Scope | Notes |
 |---|---|---|---|
-| `POST /api/employer/post`, `/api/employer/postWithJob` | `POST /api/v1/posts` | `250001` (`CREATE_POST`) | Creates post + 3NF skills/qualifications; emits `POST_PUBLISHED` |
-| `PUT /api/employer/updatePost/{postId}` | `PUT /api/v1/posts/{postId}` | `250002` (`MANAGE_OWN_POST`) | Enforces employer/company ownership |
-| `DELETE /api/Post/companyDeletePost/{postId}`, `/api/employer/deletePost/{id}` | `DELETE /api/v1/posts/{postId}` | `250002` | Consolidate duplicate delete endpoints + enforce ownership; emits `POST_DELETED` |
-| `GET /api/Post/findById/{postId}`, `/api/employer/findPost/{id}` | `GET /api/v1/posts/{postId}` | `250003` (`READ_POST`) | Fixes inverted `!user.getUserType().equals(Role.jobSeeker)` check (`postCotroller:130`) |
-| `POST /api/Post/postSearch` | `POST /api/v1/posts/search` | Authenticated | Paginated `ResultSet<PostMatchListItem>`; fixes `LocalDateTime.parse` bug |
-| `GET /api/Post/findPostsForCompany/{id}`, `/findByCompanyProfileAdminId/{id}` | `GET /api/v1/companies/{companyId}/posts` | Authenticated | Consolidate company feeds |
-| `GET /api/Post/findPostsForEmployer/{id}`, `/api/employer/findAllPosts/{id}` | `GET /api/v1/employers/{employerId}/posts` | Authenticated | Consolidate employer feeds |
-| `GET /api/Post/findPostsWithProfileSkills/{id}`, `POST /api/Post/recommendation` | Moved to `matching` (`/api/v1/matching/feed`, `/recommendations`) | `270001` / `270002` | Separates recommendation engine from post CRUD |
-| `GET /getBestApplications/{id}`, `PUT /acceptApplication/{id}`, `PUT /rejectApplication/{id}`, `DELETE /deleteApplication/{id}` | Moved to `application` (`/api/v1/posts/{postId}/applications/**`) | `260002` | Separates application workflow from post CRUD |
+| `POST /api/employer/post`, `/api/employer/postWithJob` | `POST /api/v1/posts` | `250001` (`SC_CREATE_POST`) | Verifies assigned field (`400 POST-0003`), persists 3NF skills/quals, emits `POST_PUBLISHED` (`250101`) |
+| `PUT /api/employer/updatePost/{postId}` | `PUT /api/v1/posts/{postId}` | `250002` (`SC_MANAGE_OWN_POST`) | Enforces employer/company ownership (`403 POST-0002`); emits `POST_PUBLISHED` update |
+| `DELETE /api/Post/companyDeletePost/{postId}`, `/api/employer/deletePost/{id}` | `DELETE /api/v1/posts/{postId}` | `250002` (`SC_MANAGE_OWN_POST`) | Soft-deletes post, enforces ownership (`403 POST-0002`), emits `POST_DELETED` (`250102`) |
+| `GET /api/Post/findById/{postId}`, `/api/employer/findPost/{id}` | `GET /api/v1/posts/{postId}` | `250003` (`SC_READ_POST`) | Fixes inverted `!Role.jobSeeker` bug (`404 POST-0001` when deleted/missing) |
+| `POST /api/Post/postSearch` | `POST /api/v1/posts/search` | `250003` (`SC_READ_POST`) | `PostQueryBuilder` (`AbstractQueryBuilderV2`) + `LocalDate.parse` (`yyyy-MM-dd`) |
+| `GET /api/Post/findPostsForCompany/{id}`, `/findByCompanyProfileAdminId/{id}` | `GET /api/v1/companies/{companyId}/posts` | `250003` (`SC_READ_POST`) | Consolidated active company feed |
+| `GET /api/Post/findPostsForEmployer/{id}`, `/api/employer/findAllPosts/{id}` | `GET /api/v1/employers/{employerId}/posts` | `250003` (`SC_READ_POST`) | Consolidated active employer feed |
