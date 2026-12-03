@@ -598,8 +598,9 @@
                 <module>platform/file/file-proxy</module>
                 <module>platform/file/file-core</module>
 
-                <!-- Liquibase Master -->
+                <!-- Liquibase Master & Application Assembly -->
                 <module>jobshop/_liquibase</module>
+                <module>jobshop/jobshop-app</module>
             </modules>
         </profile>
     </profiles>
