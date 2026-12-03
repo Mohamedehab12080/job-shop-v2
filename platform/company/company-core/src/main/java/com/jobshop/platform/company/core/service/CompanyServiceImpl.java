@@ -116,6 +116,13 @@ public class CompanyServiceImpl implements CompanyService {
                 });
     }
 
+    @Override
+    @Transactional
+    public CompanyProfile getOrCreateProfileByCompanyAdminId(Long companyAdminId) {
+        CompanyAdmin admin = getCompanyAdminValidated(companyAdminId);
+        return getOrCreateProfile(admin);
+    }
+
     private CompanyProfile getOrCreateProfile(CompanyAdmin admin) {
         return companyProfileRepository.selectByCompanyAdminId(admin.getId())
                 .orElseGet(() -> companyProfileRepository.insert(

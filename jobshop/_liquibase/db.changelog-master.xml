@@ -15,6 +15,10 @@
     <include file="platform/catalog/_liquibase/changes/cs-2026-12-03-2.xml"/>
     <include file="platform/company/_liquibase/changes/cs-2026-12-03-1.xml"/>
     <include file="platform/company/_liquibase/changes/cs-2026-12-03-2.xml"/>
+    <include file="platform/job-seeker/_liquibase/changes/cs-2026-12-03-1.xml"/>
+    <include file="platform/job-seeker/_liquibase/changes/cs-2026-12-03-2.xml"/>
+    <include file="platform/post/_liquibase/changes/cs-2026-12-03-1.xml"/>
+    <include file="platform/post/_liquibase/changes/cs-2026-12-03-2.xml"/>
     <include file="platform/notification/_liquibase/changes/cs-2026-12-03-1.xml"/>
     <include file="platform/notification/_liquibase/changes/cs-2026-12-03-2.xml"/>
 </databaseChangeLog>

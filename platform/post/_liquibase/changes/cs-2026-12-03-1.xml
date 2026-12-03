@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <createTable tableName="pst_post">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_pst_post"/>
+            </column>
+            <column name="company_admin_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="company_profile_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="employer_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(2000)"/>
+            <column name="job_requirements" type="VARCHAR(2000)"/>
+            <column name="location" type="VARCHAR(255)"/>
+            <column name="employment_type" type="VARCHAR(100)"/>
+            <column name="experience" type="VARCHAR(150)"/>
+            <column name="image_url" type="VARCHAR(500)"/>
+            <column name="state" type="VARCHAR(30)" defaultValue="PUBLISHED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="pst_post" baseColumnNames="company_admin_id"
+                                 constraintName="fk_pst_post_company_admin"
+                                 referencedTableName="cmp_company_admin" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post" baseColumnNames="company_profile_id"
+                                 constraintName="fk_pst_post_company_profile"
+                                 referencedTableName="cmp_company_profile" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post" baseColumnNames="employer_id"
+                                 constraintName="fk_pst_post_employer"
+                                 referencedTableName="cmp_employer" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post" baseColumnNames="created_by_id"
+                                 constraintName="fk_pst_post_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_pst_post_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <createIndex tableName="pst_post" indexName="idx_pst_post_company">
+            <column name="company_admin_id"/>
+        </createIndex>
+        <createIndex tableName="pst_post" indexName="idx_pst_post_employer">
+            <column name="employer_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <createTable tableName="pst_post_field">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_pst_post_field"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_pst_post_field_post"/>
+            </column>
+            <column name="company_field_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="field_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="job_template_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="pst_post_field" baseColumnNames="post_id"
+                                 constraintName="fk_pst_field_post"
+                                 referencedTableName="pst_post" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post_field" baseColumnNames="company_field_id"
+                                 constraintName="fk_pst_field_company_field"
+                                 referencedTableName="cmp_company_field" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post_field" baseColumnNames="field_id"
+                                 constraintName="fk_pst_field_cat_field"
+                                 referencedTableName="cat_field" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post_field" baseColumnNames="job_template_id"
+                                 constraintName="fk_pst_field_job_template"
+                                 referencedTableName="cat_job_template" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="5" author="mohamed.ehab">
+        <createTable tableName="pst_post_skill">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_pst_post_skill"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="6" author="mohamed.ehab">
+        <addUniqueConstraint tableName="pst_post_skill" columnNames="post_id, skill_id"
+                             constraintName="uk_pst_post_skill"/>
+        <addForeignKeyConstraint baseTableName="pst_post_skill" baseColumnNames="post_id"
+                                 constraintName="fk_pst_skill_post"
+                                 referencedTableName="pst_post" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post_skill" baseColumnNames="skill_id"
+                                 constraintName="fk_pst_skill_cat"
+                                 referencedTableName="cat_skill" referencedColumnNames="id"/>
+        <createIndex tableName="pst_post_skill" indexName="idx_pst_skill_post">
+            <column name="post_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="7" author="mohamed.ehab">
+        <createTable tableName="pst_post_qualification">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_pst_post_qualification"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="8" author="mohamed.ehab">
+        <addUniqueConstraint tableName="pst_post_qualification" columnNames="post_id, qualification_id"
+                             constraintName="uk_pst_post_qualification"/>
+        <addForeignKeyConstraint baseTableName="pst_post_qualification" baseColumnNames="post_id"
+                                 constraintName="fk_pst_qual_post"
+                                 referencedTableName="pst_post" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pst_post_qualification" baseColumnNames="qualification_id"
+                                 constraintName="fk_pst_qual_cat"
+                                 referencedTableName="cat_qualification" referencedColumnNames="id"/>
+        <createIndex tableName="pst_post_qualification" indexName="idx_pst_qual_post">
+            <column name="post_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

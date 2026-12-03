@@ -224,6 +224,14 @@ public class EmployerServiceImpl implements EmployerService {
 
     @Override
     @Transactional(readOnly = true)
+    public Employer getEmployerByUserIdValidated(Long userId) {
+        return employerRepository.selectByUserId(userId)
+                .filter(e -> !Boolean.TRUE.equals(e.getSoftDeletion().getIsDeleted()))
+                .orElseThrow(() -> new BusinessException(CompanyErrors.EMPLOYER_NOT_FOUND, userId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public void assertEmployerAuthorizedForCompanyField(Long employerId, Long companyFieldId) {
         if (!employerFieldRepository.existsByEmployerIdAndCompanyFieldId(employerId, companyFieldId)) {
             throw new BusinessException(CompanyErrors.EMPLOYER_FIELD_UNAUTHORIZED, companyFieldId);

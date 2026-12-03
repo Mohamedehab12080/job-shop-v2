@@ -29,5 +29,7 @@ public interface EmployerService {
 
     Employer getEmployerValidated(Long employerId);
 
+    Employer getEmployerByUserIdValidated(Long userId);
+
     void assertEmployerAuthorizedForCompanyField(Long employerId, Long companyFieldId);
 }

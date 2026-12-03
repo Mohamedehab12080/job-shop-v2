@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <createTable tableName="js_job_seeker">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_js_job_seeker"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_js_job_seeker_user"/>
+            </column>
+            <column name="education" type="VARCHAR(255)"/>
+            <column name="employment_state" type="VARCHAR(100)"/>
+            <column name="experience" type="VARCHAR(255)"/>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="birth_date" type="DATE"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="js_job_seeker" baseColumnNames="user_id"
+                                 constraintName="fk_js_job_seeker_user"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker" baseColumnNames="created_by_id"
+                                 constraintName="fk_js_job_seeker_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_js_job_seeker_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <createTable tableName="js_job_seeker_profile">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_js_job_seeker_profile"/>
+            </column>
+            <column name="job_seeker_id" type="BIGINT">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_js_job_seeker_profile_seeker"/>
+            </column>
+            <column name="headline" type="VARCHAR(255)"/>
+            <column name="summary" type="VARCHAR(1000)"/>
+            <column name="linkedin_url" type="VARCHAR(500)"/>
+            <column name="github_url" type="VARCHAR(500)"/>
+            <column name="portfolio_url" type="VARCHAR(500)"/>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="js_job_seeker_profile" baseColumnNames="job_seeker_id"
+                                 constraintName="fk_js_profile_seeker"
+                                 referencedTableName="js_job_seeker" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_profile" baseColumnNames="created_by_id"
+                                 constraintName="fk_js_profile_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_profile" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_js_profile_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="5" author="mohamed.ehab">
+        <createTable tableName="js_job_seeker_skill">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_js_job_seeker_skill"/>
+            </column>
+            <column name="job_seeker_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_degree" type="VARCHAR(50)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="6" author="mohamed.ehab">
+        <addUniqueConstraint tableName="js_job_seeker_skill" columnNames="job_seeker_id, skill_id"
+                             constraintName="uk_js_seeker_skill"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_skill" baseColumnNames="job_seeker_id"
+                                 constraintName="fk_js_skill_seeker"
+                                 referencedTableName="js_job_seeker" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_skill" baseColumnNames="skill_id"
+                                 constraintName="fk_js_skill_cat"
+                                 referencedTableName="cat_skill" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_skill" baseColumnNames="created_by_id"
+                                 constraintName="fk_js_skill_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_skill" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_js_skill_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <createIndex tableName="js_job_seeker_skill" indexName="idx_js_skill_seeker">
+            <column name="job_seeker_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="7" author="mohamed.ehab">
+        <createTable tableName="js_job_seeker_qualification">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_js_job_seeker_qualification"/>
+            </column>
+            <column name="job_seeker_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_degree" type="VARCHAR(50)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="8" author="mohamed.ehab">
+        <addUniqueConstraint tableName="js_job_seeker_qualification" columnNames="job_seeker_id, qualification_id"
+                             constraintName="uk_js_seeker_qualification"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_qualification" baseColumnNames="job_seeker_id"
+                                 constraintName="fk_js_qualification_seeker"
+                                 referencedTableName="js_job_seeker" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_qualification" baseColumnNames="qualification_id"
+                                 constraintName="fk_js_qualification_cat"
+                                 referencedTableName="cat_qualification" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_qualification" baseColumnNames="created_by_id"
+                                 constraintName="fk_js_qualification_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_qualification" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_js_qualification_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <createIndex tableName="js_job_seeker_qualification" indexName="idx_js_qualification_seeker">
+            <column name="job_seeker_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="9" author="mohamed.ehab">
+        <createTable tableName="js_job_seeker_cv">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_js_job_seeker_cv"/>
+            </column>
+            <column name="job_seeker_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content_type" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_size" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_data" type="BLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="10" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="js_job_seeker_cv" baseColumnNames="job_seeker_id"
+                                 constraintName="fk_js_cv_seeker"
+                                 referencedTableName="js_job_seeker" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_cv" baseColumnNames="created_by_id"
+                                 constraintName="fk_js_cv_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="js_job_seeker_cv" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_js_cv_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <createIndex tableName="js_job_seeker_cv" indexName="idx_js_cv_seeker">
+            <column name="job_seeker_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
