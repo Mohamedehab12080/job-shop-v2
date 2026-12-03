@@ -2,7 +2,7 @@
 
 **Goal:** Transform the legacy monolithic Spring Boot codebase under `src/main/java/com/example/JOBSHOP/JOBSHOP/` into a clean PIMS-grade modular monolith built on an **in-repo `lib/` suite** (modeled on `D:\Projects\common lib`), `platform/<module>/{model,api,repository,core}`, `jobshop/jobshop-app`, standalone `ai-service/`, Liquibase migrations, OpenAPI 3.0 contracts, MapStruct, ActiveMQ Artemis events, and updated `job_shop/` React Redux calls — grounded in [Job_Shop_Graduation_Project_Thesis_EELU.pdf](../../Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf).
 
-**Status:** `[In Progress — Phase 3 Complete (catalog & company Modules Implemented & Verified)]`
+**Status:** `[In Progress — Phase 4 Complete (job-seeker & post Modules Implemented; Phases 0–3 Enhanced)]`
 
 ---
 
@@ -94,11 +94,11 @@ jobshop-root/
 3. Implemented `platform/company/{company-model,company-api,company-repository,company-core}`, `_swagger/*.yaml`, and `_liquibase/changes/{cs-2026-12-03-1,cs-2026-12-03-2}.xml` (`cmp_company_admin`, `cmp_company_profile`, `cmp_company_field`, `cmp_company_field_skill`, `cmp_company_field_qualification`, `cmp_company_field_job`, `cmp_employer`, `cmp_employer_profile`, `cmp_employer_field`, scopes `230001`–`230003`), fixing the legacy empty-stream `skillNames` drop (`CompanyReview #01`), enforcing cross-company isolation (`403 COMPANY-0003`), and verifying H2/Liquibase (`ddl-auto=validate`) + MockMvc integration tests across `catalog-core` (`4/4`), `company-core` (`4/4`), `user-core` (`5/5`), and `notification-core` (`2/2`).
 - **Gate:** Verified OpenAPI codegen (`service-catalog`, `service-company`), unit tests, and full H2/Liquibase + MockMvc integration tests confirming catalog exclusion (`availableForCompany=true`), `skillNames` population, cross-company isolation (`403 COMPANY-0003`), and disabled-login blocking after employer deletion.
 
-### Phase 4 — `job-seeker` (`24`) & `post` (`25`) Modules
-1. Build `job-seeker` unifying `CVFile` & `jobSeekerCVFile` into `JobSeekerCv` with `@Secured` + JWT caller ownership (`/api/v1/job-seekers/me/**`).
-2. Build `post` with 3NF `pst_post_skill` / `pst_post_qualification` tables, `PostQueryBuilder extends AbstractQueryBuilderV2`, and `lib/mq` emission of `POST_PUBLISHED` (`250101`) / `POST_DELETED` (`250102`) after commit.
-3. Fix inverted `!Role.jobSeeker` check and missing ownership enforcement.
-- **Gate:** Tests confirm paginated search, ownership rules, and post event publication.
+### Phase 4 — `job-seeker` (`24`) & `post` (`25`) Modules `[Done]`
+1. Implemented `platform/job-seeker/{job-seeker-model,job-seeker-api,job-seeker-repository,job-seeker-core}`, `_swagger/*.yaml` (`JobSeekerProfileController`, `JobSeekerInventoryController`), and `_liquibase/changes/{cs-2026-12-03-1,cs-2026-12-03-2}.xml` (`js_job_seeker`, `js_job_seeker_profile`, `js_job_seeker_skill`, `js_job_seeker_qualification`, unified `js_job_seeker_cv`, scopes `240001`–`240003`), replacing the legacy 1,596-line `jobSeekerService` god-service and duplicate CV tables.
+2. Implemented `platform/post/{post-model,post-api,post-repository,post-core}`, `_swagger/*.yaml` (`PostController`), and `_liquibase/changes/{cs-2026-12-03-1,cs-2026-12-03-2}.xml` (`pst_post`, `pst_post_field`, `pst_post_skill`, `pst_post_qualification` 3NF, events `250101` `POST_PUBLISHED` & `250102` `POST_DELETED`, scopes `250001`–`250003`), fixing the inverted `!Role.jobSeeker` check, `private` controller methods, cross-company `403 POST-0002` isolation, and `LocalDateTime.parse` bug via `PostQueryBuilder` (`AbstractQueryBuilderV2`).
+3. Completed cross-phase enhancements across Phases 0–3 (`PaginationInfo.noPagination()` fix + `SortingInfo` multi-level generic resolution in `lib/sql-db-adapter`, FastAPI timing/CORS middleware in `ai-service`, `CompanyService`/`EmployerService` lookup polish, complete ERDs & sequence diagrams across all `.docs/`, and LinkedIn architecture posts in [`docs/linkedin/`](../../docs/linkedin/README.md)).
+- **Gate:** Verified H2/Liquibase (`ddl-auto=validate`) + MockMvc integration & unit tests across `sql-db-adapter-core` (`2/2`), `user-core` (`5/5`), `notification-core` (`2/2`), `catalog-core` (`4/4`), `company-core` (`4/4`), `job-seeker-core` (`3/3`), `post-core` (`3/3`), and `ai-service` (`7/7` pytest).
 
 ### Phase 5 — `application` (`26`) & `matching` (`27`) Modules
 1. Build `application` with `ApplicationStatus` enum (`VARCHAR(20)`), stateless `ApplicationServiceImpl`, `uq_app_seeker_post`, ≥50% match gate (`APPLICATION-0002` `422` + gap details), and `APPLICATION_SUBMITTED` (`260101`) / `APPLICATION_DECIDED` (`260102`) Artemis events.

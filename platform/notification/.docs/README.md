@@ -10,6 +10,7 @@ Asynchronous email and in-app notifications for account verification, 1-hour pas
 - [APIs](api/README.md): Target notification inbox endpoints (FR-09).
 - [Database](database/notification-sql-structure.md): Target `ntf_` schema and ERD.
 - [Domains & Errors](domain/README.md): `NOTIFICATION` (`2801`) and consumed domain events.
+- [Sequence Diagrams](sequence-diagram/README.md): Async Artemis consumer idempotency & inbox read/ownership flows.
 - [Dependencies](notification-dependencies.md): In-repo `lib/mq`, mail & module dependencies.
 - [Configurations](notification-configs.md): Externalized SMTP & broker settings.
 - [Review](review/README.md): 3 open concerns (`2 High`, `1 Medium`, `0 Low`).

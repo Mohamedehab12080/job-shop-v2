@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 5000
     log_level: str = "INFO"
+    cors_origins: str = "*"
 
     model_config = SettingsConfigDict(env_prefix="AI_", env_file=".env", extra="ignore")
 

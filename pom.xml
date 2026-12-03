@@ -571,6 +571,14 @@
                 <module>platform/company/company-api</module>
                 <module>platform/company/company-repository</module>
                 <module>platform/company/company-core</module>
+                <module>platform/job-seeker/job-seeker-model</module>
+                <module>platform/job-seeker/job-seeker-api</module>
+                <module>platform/job-seeker/job-seeker-repository</module>
+                <module>platform/job-seeker/job-seeker-core</module>
+                <module>platform/post/post-model</module>
+                <module>platform/post/post-api</module>
+                <module>platform/post/post-repository</module>
+                <module>platform/post/post-core</module>
                 <module>platform/notification/notification-model</module>
                 <module>platform/notification/notification-api</module>
                 <module>platform/notification/notification-repository</module>

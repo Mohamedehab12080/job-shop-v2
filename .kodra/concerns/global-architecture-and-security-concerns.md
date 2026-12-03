@@ -57,10 +57,9 @@ Cross-cutting findings observed during the full scan of `D:\BOB Projects\Graduat
 - **Targets:** `D:\Projects\common lib\pom.xml:12,29-37` (`java.version=25`, `spring.boot.version=4.2.0`) vs. `D:\BOB Projects\Graduation Project\pom.xml:15` (`3.4.5`, `17`).
 - **Resolution:** Option A approved and applied in Phase 0: `lib/` and root reactor standardized on **Java 17 + Spring Boot 3.4.5 + Jackson 2** (`39/39` modules green, `37/37` unit tests passing).
 
-## 9. [Pending] `common lib` Liquibase and pagination caveats to resolve during `lib/` port
+## 9. [Resolved] `common lib` Liquibase and pagination caveats to resolve during `lib/` port
 - **Severity:** Medium | **Confidence:** High
 - **Targets:**
   - `D:\Projects\common lib\.algoora\kodra\concerns\liquibase.md` (#1 `catalog`, #2 master ordering, #7 reserved `user` table)
   - `D:\Projects\comments\platform\.docs\README.md:175` (`PaginationInfo.noPagination()` 25-row cap)
-- **Issue:** `common lib` and PIMS documented three subtle pitfalls to fix cleanly when embedding `lib/` into Job Shop: (1) avoid mapping `SyncedUser` to SQL reserved table name `user` — map to `usr_user`; (2) never hardcode `@Table(catalog = ...)`; (3) verify `PaginationInfo.noPagination()` does not silently truncate lookups at 25 rows.
-- **Recommendation:** Map `SyncedUser` in `lib/user-adapter` to `usr_user`, enforce schema-agnostic `@Table`, and add unit tests in `lib/sql-db-adapter` ensuring unpaged lookups return full result sets.
+- **Resolution:** `SyncedUser` in `lib/user-adapter` maps to `usr_user` without hardcoded `@Table(catalog = ...)`; `PaginationInfo.noPagination()` was fixed to clear default `pageNum`/`pageSize` and return unbounded lookups, verified by `SqlDbAdapterPaginationAndSortingTest`.

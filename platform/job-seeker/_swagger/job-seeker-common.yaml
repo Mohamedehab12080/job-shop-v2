@@ -1,0 +1,271 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Job Seeker Module - Common"
+
+paths: {}
+
+components:
+  parameters:
+    PPJobSeekerId:
+      name: jobSeekerId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    PPSkillId:
+      name: skillId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    PPQualificationId:
+      name: qualificationId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    PPCvId:
+      name: cvId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  schemas:
+    JobSeekerStatusVTO:
+      type: object
+      properties:
+        status:
+          type: boolean
+        message:
+          type: string
+
+    JobSeekerProfileVTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userName:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        picture:
+          type: string
+        contacts:
+          type: array
+          items:
+            type: string
+        education:
+          type: string
+        employmentState:
+          type: string
+        experience:
+          type: string
+        description:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        headline:
+          type: string
+        summary:
+          type: string
+        linkedinUrl:
+          type: string
+        githubUrl:
+          type: string
+        portfolioUrl:
+          type: string
+        isActive:
+          type: boolean
+        creation:
+          $ref: '../../../lib/user-adapter/_swagger/user-adapter.yaml#/components/schemas/CreationVTO'
+        lastModification:
+          $ref: '../../../lib/user-adapter/_swagger/user-adapter.yaml#/components/schemas/ModificationVTO'
+
+    UpdateJobSeekerProfileRequest:
+      type: object
+      properties:
+        userName:
+          type: string
+          maxLength: 150
+        address:
+          type: string
+          maxLength: 255
+        contacts:
+          type: array
+          items:
+            type: string
+        education:
+          type: string
+          maxLength: 255
+        employmentState:
+          type: string
+          maxLength: 100
+        experience:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 1000
+        birthDate:
+          type: string
+          format: date
+        headline:
+          type: string
+          maxLength: 255
+        summary:
+          type: string
+          maxLength: 1000
+        linkedinUrl:
+          type: string
+          maxLength: 500
+        githubUrl:
+          type: string
+          maxLength: 500
+        portfolioUrl:
+          type: string
+          maxLength: 500
+
+    UpdatePictureRequest:
+      type: object
+      required:
+        - picture
+      properties:
+        picture:
+          type: string
+          maxLength: 500
+
+    SkillItemRequest:
+      type: object
+      required:
+        - skillId
+      properties:
+        skillId:
+          type: integer
+          format: int64
+        skillDegree:
+          type: string
+          maxLength: 50
+
+    QualificationItemRequest:
+      type: object
+      required:
+        - qualificationId
+      properties:
+        qualificationId:
+          type: integer
+          format: int64
+        qualificationDegree:
+          type: string
+          maxLength: 50
+
+    SaveSkillsQualificationsRequest:
+      type: object
+      properties:
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillItemRequest'
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/QualificationItemRequest'
+
+    JobSeekerSkillVTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        skillId:
+          type: integer
+          format: int64
+        skillTitleEn:
+          type: string
+        skillTitleAr:
+          type: string
+        skillDegree:
+          type: string
+
+    JobSeekerQualificationVTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        qualificationId:
+          type: integer
+          format: int64
+        qualificationTitleEn:
+          type: string
+        qualificationTitleAr:
+          type: string
+        qualificationDegree:
+          type: string
+
+    JobSeekerInventoryVTO:
+      type: object
+      properties:
+        jobSeekerId:
+          type: integer
+          format: int64
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobSeekerSkillVTO'
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobSeekerQualificationVTO'
+
+    UploadCvRequest:
+      type: object
+      required:
+        - fileName
+        - contentType
+        - contentBase64
+      properties:
+        fileName:
+          type: string
+          maxLength: 255
+        contentType:
+          type: string
+          maxLength: 120
+        contentBase64:
+          type: string
+
+    JobSeekerCvVTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        jobSeekerId:
+          type: integer
+          format: int64
+        fileName:
+          type: string
+        contentType:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        isActive:
+          type: boolean
+        creation:
+          $ref: '../../../lib/user-adapter/_swagger/user-adapter.yaml#/components/schemas/CreationVTO'

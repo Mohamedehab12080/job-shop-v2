@@ -1,8 +1,5 @@
-# 01. [Pending] Inverted role check in `findPostById` and missing post ownership checks
+# 01. [Resolved] Inverted role check in `findPostById` and missing post ownership checks
 
 - **Severity:** High | **Confidence:** High
 - **Target:** [`postCotroller.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/controller/postCotroller.java#L130-L166)
-- **Issue:**
-  1. Line 130 checks `if (!user.getUserType().equals(Role.jobSeeker))` to run `getPostByIdAndMatchJobSeekerWithPost(...)`—meaning Employers/Admins enter the Job Seeker skill-matching path while Job Seekers get an unmatched DTO!
-  2. `companyDeletePost/{postId}` (line 158) only checks `!user.getUserType().equals(Role.jobSeeker)`, allowing any Employer or Company Admin to delete posts belonging to any other company.
-- **Recommendation:** Fix role check to `Role.JOB_SEEKER` (move matching enrichment to `matching` module) and enforce post ownership (`post.companyId == caller.companyId`) in `PostServiceImpl`.
+- **Resolution:** Replaced by [`PostControllerImpl.java`](../../post-core/src/main/java/com/jobshop/platform/post/controller/PostControllerImpl.java) and [`PostServiceImpl.java`](../../post-core/src/main/java/com/jobshop/platform/post/core/service/PostServiceImpl.java): `GET /api/v1/posts/{postId}` grants `SC_READ_POST` (`250003`) to all roles including `ROLE_JOB_SEEKER`, and `updatePost` / `deletePost` enforce employer/company ownership (`403 POST-0002`). Verified by `PostModuleIntegrationTest` and `PostServiceUnitTest`.

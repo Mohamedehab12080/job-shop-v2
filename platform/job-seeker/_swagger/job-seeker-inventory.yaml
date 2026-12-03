@@ -1,0 +1,95 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Job Seeker Module - Skills & Qualifications"
+
+tags:
+  - name: JobSeekerInventory
+
+paths:
+  /api/v1/job-seekers/me/skills-qualifications:
+    put:
+      tags:
+        - JobSeekerInventory
+      summary: Save or update authenticated Job Seeker skills and qualifications
+      operationId: saveMySkillsAndQualifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './job-seeker-common.yaml#/components/schemas/SaveSkillsQualificationsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerInventoryVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    get:
+      tags:
+        - JobSeekerInventory
+      summary: Get authenticated Job Seeker skills and qualifications
+      operationId: getMySkillsAndQualifications
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerInventoryVTO'
+
+  /api/v1/job-seekers/{jobSeekerId}/skills-qualifications:
+    get:
+      tags:
+        - JobSeekerInventory
+      summary: Get skills and qualifications for any Job Seeker
+      operationId: getJobSeekerSkillsAndQualifications
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPJobSeekerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerInventoryVTO'
+
+  /api/v1/job-seekers/me/skills/{skillId}:
+    delete:
+      tags:
+        - JobSeekerInventory
+      summary: Remove a Job Seeker skill entry owned by the caller
+      operationId: deleteMySkill
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPSkillId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerStatusVTO'
+        '403':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/job-seekers/me/qualifications/{qualificationId}:
+    delete:
+      tags:
+        - JobSeekerInventory
+      summary: Remove a Job Seeker qualification entry owned by the caller
+      operationId: deleteMyQualification
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPQualificationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerStatusVTO'
+        '403':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

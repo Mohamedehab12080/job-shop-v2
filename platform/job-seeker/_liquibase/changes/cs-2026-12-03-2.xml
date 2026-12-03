@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2401"/>
+            <column name="title_en" value="Job Seeker"/>
+            <column name="title_ar" value="الباحث عن عمل"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2402"/>
+            <column name="title_en" value="Job Seeker Skills"/>
+            <column name="title_ar" value="مهارات ومؤهلات الباحث عن عمل"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2403"/>
+            <column name="title_en" value="Job Seeker CV"/>
+            <column name="title_ar" value="السيرة الذاتية"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="240001"/>
+            <column name="title_en" value="Manage Seeker Profile"/>
+            <column name="title_ar" value="إدارة ملف الباحث عن عمل"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="240002"/>
+            <column name="title_en" value="Manage Seeker Skills and Qualifications"/>
+            <column name="title_ar" value="إدارة مهارات ومؤهلات الباحث عن عمل"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="240003"/>
+            <column name="title_en" value="Read Seeker Profiles"/>
+            <column name="title_ar" value="عرض ملف الباحث عن عمل"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <!-- ROLE_JOB_SEEKER (3) manages own profile/skills/CV; all roles (1,2,3) can read seeker profiles -->
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="240001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="240002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="240003"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="240003"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="240003"/></insert>
+    </changeSet>
+
+</databaseChangeLog>

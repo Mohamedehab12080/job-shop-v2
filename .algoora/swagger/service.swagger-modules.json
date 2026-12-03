@@ -129,6 +129,75 @@
           "modulePath": "/company-core"
         }
       }
+    },
+    "service-job-seeker": {
+      "pathPrefix": "/job-seeker",
+      "packagePrefix": "com.jobshop.platform.jobseeker",
+      "tasks": {
+        "model": {
+          "modulePath": "/job-seeker-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java"
+            ],
+            "ifNotTargetModule": [
+              "JobSeekerCvVTO.java",
+              "JobSeekerInventoryVTO.java",
+              "JobSeekerProfileVTO.java",
+              "JobSeekerQualificationVTO.java",
+              "JobSeekerSkillVTO.java",
+              "JobSeekerStatusVTO.java",
+              "QualificationItemRequest.java",
+              "SaveSkillsQualificationsRequest.java",
+              "SkillItemRequest.java",
+              "UpdateJobSeekerProfileRequest.java",
+              "UpdatePictureRequest.java",
+              "UploadCvRequest.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/job-seeker-core"
+        }
+      }
+    },
+    "service-post": {
+      "pathPrefix": "/post",
+      "packagePrefix": "com.jobshop.platform.post",
+      "tasks": {
+        "model": {
+          "modulePath": "/post-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java"
+            ],
+            "ifNotTargetModule": [
+              "PostDTO.java",
+              "PostSearchPageVTO.java",
+              "PostSearchRequest.java",
+              "PostStatusVTO.java",
+              "PostVTO.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/post-core"
+        }
+      }
     }
   }
 }

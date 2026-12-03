@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2501"/>
+            <column name="title_en" value="Job Post"/>
+            <column name="title_ar" value="إعلان الوظيفة"/>
+            <column name="event_data_class_name" value="com.jobshop.platform.post.model.event.data.PostPublishedEventData"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2502"/>
+            <column name="title_en" value="Job Post Search"/>
+            <column name="title_ar" value="البحث في الوظائف"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="250101"/>
+            <column name="domain_id" valueNumeric="2501"/>
+            <column name="title_en" value="POST_PUBLISHED"/>
+            <column name="title_ar" value="تم نشر إعلان وظيفة"/>
+        </insert>
+        <insert tableName="sc_event">
+            <column name="id" valueNumeric="250102"/>
+            <column name="domain_id" valueNumeric="2501"/>
+            <column name="title_en" value="POST_DELETED"/>
+            <column name="title_ar" value="تم حذف إعلان وظيفة"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="250001"/>
+            <column name="title_en" value="Create Job Post"/>
+            <column name="title_ar" value="إنشاء إعلان وظيفة"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="250002"/>
+            <column name="title_en" value="Manage Own Job Posts"/>
+            <column name="title_ar" value="إدارة إعلانات الوظائف الخاصة"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="250003"/>
+            <column name="title_en" value="Read Job Posts"/>
+            <column name="title_ar" value="عرض إعلانات الوظائف"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <!-- ROLE_ADMIN (1) & ROLE_EMPLOYER (2) can create/manage posts; all roles (1,2,3) can read/search posts -->
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="250001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="250001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="250002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="250002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="250003"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="250003"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="250003"/></insert>
+    </changeSet>
+
+</databaseChangeLog>

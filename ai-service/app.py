@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
+import time
 from typing import List
 
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
 from ml.matcher import RecommendationEngine
@@ -40,6 +42,23 @@ app = FastAPI(
     description="Hybrid TF-IDF + Cosine Similarity + Random Forest job & career recommendation engine.",
     lifespan=lifespan,
 )
+
+origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()] or ["*"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    started = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    return response
 
 
 @app.get("/health", response_model=HealthResponse, tags=["Operations"])

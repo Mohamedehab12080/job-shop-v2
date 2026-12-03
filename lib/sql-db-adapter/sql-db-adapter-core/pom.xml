@@ -57,6 +57,21 @@
             <scope>provided</scope>
         </dependency>
 
+        <dependency>
+            <groupId>com.jobshop.lib</groupId>
+            <artifactId>unit-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.jobshop.lib.common</groupId>
+            <artifactId>common-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.jobshop.lib.session</groupId>
+            <artifactId>session-manager-api</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <dependencyManagement>

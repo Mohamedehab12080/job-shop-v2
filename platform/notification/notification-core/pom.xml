@@ -182,6 +182,8 @@
                     <include>platform/user/_liquibase/changes/*.xml</include>
                     <include>platform/catalog/_liquibase/changes/*.xml</include>
                     <include>platform/company/_liquibase/changes/*.xml</include>
+                    <include>platform/job-seeker/_liquibase/changes/*.xml</include>
+                    <include>platform/post/_liquibase/changes/*.xml</include>
                     <include>platform/notification/_liquibase/changes/*.xml</include>
                 </includes>
             </testResource>

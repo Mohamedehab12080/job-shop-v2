@@ -64,7 +64,77 @@ Evaluated via `ml/trainer.py` (`TfidfVectorizer(ngram_range=(1, 2), sublinear_tf
 | `POST /corpus/posts` | Live job-post upsert (invoked on `POST_PUBLISHED`) | Upserts row in `datasets/output.csv` (`rowType="in site"`), updates in-memory TF-IDF matrix + token sets immediately without downtime |
 | `DELETE /corpus/posts/{postId}` | Live job-post removal (invoked on `POST_DELETED`) | Removes row from corpus CSV and in-memory index immediately (`204 No Content` / `404` if missing) |
 
-## 4. Verification Status
+## 4. Architecture Diagrams (Sequence & Data Model)
+
+### Hybrid Recommendation & Live Corpus Sync Sequence
+
+```mermaid
+sequenceDiagram
+    actor Caller as Client / Java Matching Adapter
+    participant API as FastAPI (app.py + Timing Middleware)
+    participant Engine as RecommendationEngine (RLock + EngineState)
+    participant Pre as ml/preprocessing.py
+    participant Vec as TF-IDF Matrix + Cosine
+    participant RF as RandomForestClassifier
+    participant CSV as datasets/output.csv
+
+    Caller->>API: POST /v1/recommendations (skills, topK, threshold, rowType)
+    API->>Engine: recommend(skills, topK, threshold, rowType)
+    Engine->>Pre: cleanup & tech-symbol/synonym normalization (C#->csharp, .net->dotnet)
+    Pre-->>Engine: normalized string + token set
+    Engine->>Vec: transform user query & compute cosine similarities
+    Engine->>RF: predict_proba(user vector) -> top career confidences
+    Engine->>Engine: Hybrid Score = 0.65*Cosine + 0.20*Coverage + 0.15*RF_Proba
+    API-->>Caller: 200 RecommendationResponse + X-Process-Time-Ms Header
+
+    Note over Caller,CSV: Live Post Lifecycle Sync (triggered by POST_PUBLISHED / POST_DELETED)
+    Caller->>API: POST /corpus/posts (postId, jobTitle, skills)
+    API->>Engine: upsert_live_post() under RLock
+    Engine->>CSV: persist "in site" row
+    Engine->>Engine: rebuild sparse TF-IDF document matrix atomically
+    API-->>Caller: 200 {status: "upserted", livePostsCount}
+```
+
+### AI Service Data & Artifact Schema (ERD)
+
+```mermaid
+erDiagram
+    CORPUS_ROW {
+        string post_id PK "Synthetic row id or live Post ID"
+        string job_title
+        string normalized_skills
+        string row_type "Train | in site"
+    }
+    ENGINE_STATE {
+        int corpus_size
+        int train_rows_count
+        int live_posts_count
+        string last_trained_at
+        float accuracy
+    }
+    ARTIFACT_BUNDLE {
+        string vectorizer_file "artifacts/vectorizer.joblib"
+        string rf_model_file "artifacts/model.joblib"
+        string label_encoder_file "artifacts/label_encoder.joblib"
+        string metrics_file "artifacts/metrics.json"
+    }
+    RECOMMENDATION_ITEM {
+        string post_id
+        string job_title
+        float similarity_score "0.65 weight"
+        float skill_coverage "0.20 weight"
+        float rf_confidence "0.15 weight"
+        float hybrid_score
+        string[] matched_skills
+        string[] missing_skills
+    }
+
+    ENGINE_STATE ||--o{ CORPUS_ROW : "indexes"
+    ENGINE_STATE ||--|| ARTIFACT_BUNDLE : "loads"
+    ENGINE_STATE ||--o{ RECOMMENDATION_ITEM : "ranks"
+```
+
+## 5. Verification Status
 
 - `pytest -v tests` passes **`7/7`** tests covering preprocessing symbol/synonym expansion, high-accuracy training & artifact persistence, hybrid ranking diagnostics, live corpus upsert/delete, and FastAPI lifecycle endpoints (`/health`, `/corpus/posts`, `/match-skills`, `/v1/recommendations`, `DELETE /corpus/posts/{id}`).
 

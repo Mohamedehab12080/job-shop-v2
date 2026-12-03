@@ -27,11 +27,11 @@ public class PaginationInfo {
     }
 
     public Boolean getNoPagination() {
-        return (pageNum == null && pageSize == null);
+        return Boolean.TRUE.equals(noPagination) || (pageNum == null && pageSize == null);
     }
 
     public static PaginationInfo noPagination() {
-        return PaginationInfo.builder().noPagination(false).build();
+        return PaginationInfo.builder().pageNum(null).pageSize(null).noPagination(true).build();
     }
 
     public static PaginationInfo firstItem() {
@@ -39,6 +39,6 @@ public class PaginationInfo {
     }
 
     public Boolean isApplied() {
-        return noPagination;
+        return !Boolean.TRUE.equals(getNoPagination());
     }
 }
