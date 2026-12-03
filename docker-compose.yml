@@ -1,0 +1,137 @@
+name: jobshop-platform
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: jobshop-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-jobshop}
+      MYSQL_USER: ${DB_USERNAME:-jobshop}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-jobshop_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - jobshop-net
+
+  artemis:
+    image: apache/activemq-artemis:2.38.0-alpine
+    container_name: jobshop-artemis
+    restart: unless-stopped
+    environment:
+      ARTEMIS_USER: ${MQ_USER:-artemis}
+      ARTEMIS_PASSWORD: ${MQ_PASSWORD:-artemis}
+      ANONYMOUS_LOGIN: "false"
+    ports:
+      - "${MQ_PORT:-61616}:61616"
+      - "${MQ_CONSOLE_PORT:-8161}:8161"
+    volumes:
+      - artemis_data:/var/lib/artemis-instance
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8161/console/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - jobshop-net
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: jobshop-ai-service
+    restart: unless-stopped
+    environment:
+      AI_PORT: 5000
+      AI_LOG_LEVEL: ${AI_LOG_LEVEL:-INFO}
+    ports:
+      - "${AI_PORT:-5000}:5000"
+    volumes:
+      - ai_artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - jobshop-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: jobshop/jobshop-app/Dockerfile
+    container_name: jobshop-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      artemis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-jobshop}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ${DB_USERNAME:-jobshop}
+      DB_PASSWORD: ${DB_PASSWORD:-jobshop_pass}
+      MQ_BROKER_URL: tcp://artemis:61616
+      MQ_USER: ${MQ_USER:-artemis}
+      MQ_PASSWORD: ${MQ_PASSWORD:-artemis}
+      AI_SERVICE_BASE_URL: http://ai-service:5000
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-jobshop-docker-dev-256-bit-secret-key-change-in-production-0001}
+      FILE_STORAGE_ROOT: /app/storage/files
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    ports:
+      - "${BACKEND_PORT:-8089}:8089"
+    volumes:
+      - jobshop_files:/app/storage/files
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8089/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 45s
+    networks:
+      - jobshop-net
+
+  frontend:
+    build:
+      context: ./job_shop
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_BASE_URL: ${REACT_APP_API_BASE_URL:-http://localhost:8089}
+    container_name: jobshop-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    networks:
+      - jobshop-net
+
+volumes:
+  mysql_data:
+  artemis_data:
+  ai_artifacts:
+  jobshop_files:
+
+networks:
+  jobshop-net:
+    driver: bridge
