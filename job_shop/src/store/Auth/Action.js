@@ -1,137 +1,188 @@
-import axios from "axios";
-import { API_BASE_URL } from "../../config/api";
 import {
+  authApi,
+  clearStoredSession,
+  companyApi,
+  getStoredToken,
+  jobSeekerApi,
+  persistSession,
+  readStoredSession,
+  userApi,
+} from "../../api";
+import { normalizeRole } from "../../utils/rbac";
+import {
+  AUTH_FAILURE,
+  AUTH_REQUEST,
+  AUTH_SUCCESS,
+  CLEAR_AUTH_ERROR,
   GET_USER_PROFILE_FAILURE,
-  REGISTER_USER_SUCCESS,
+  GET_USER_PROFILE_REQUEST,
   GET_USER_PROFILE_SUCCESS,
   LOGIN_USER_FAILURE,
+  LOGIN_USER_REQUEST,
   LOGIN_USER_SUCCESS,
-  REGISTER_USER_FAILURE,
   LOGOUT,
+  REGISTER_USER_FAILURE,
+  REGISTER_USER_REQUEST,
+  REGISTER_USER_SUCCESS,
 } from "./ActionType";
-export const loginUser = (loginData) => async (dispactch) => {
-  try {
-    const { data } = await axios.post(`${API_BASE_URL}/auth/signin`, loginData);
-    if (data.jwt) {
-      localStorage.setItem("jwt", data.jwt);
-    }
-    console.log("data returned : ", data);
-    dispactch({
-      type: LOGIN_USER_SUCCESS,
-      payload: data.jwt,
-    });
-  } catch (error) {
-    console.log("error", error);
-    dispactch({ type: LOGIN_USER_FAILURE, payload: error });
-  }
-};
 
-export const sendMailVerificationPassword = (Email) => async (dispactch) => {
-  try {
-    const { data } = await axios.post(`${API_BASE_URL}/auth/sendMail`, Email);
-    if (data.jwt) {
-      localStorage.setItem("jwt", data.jwt);
-    }
-    console.log("data returned : ", data);
-    dispactch({ type: LOGIN_USER_SUCCESS, payload: data.jwt });
-  } catch (error) {
-    console.log("error", error);
-    dispactch({ type: LOGIN_USER_FAILURE, payload: error.message });
-  }
-};
-
-export const registerJobSeekerUser =
-  (registerJobSeekerData) => async (dispactch) => {
-    try {
-      const { data } = await axios.post(
-        `${API_BASE_URL}/auth/jobSeeker/signup`,
-        registerJobSeekerData
-      );
-      if (data.jwt) {
-        localStorage.setItem("jwt", data.jwt);
-      }
-
-      if (data.jwt === "") {
-        console.log("Error Message : ", data.message);
-      } else {
-        dispactch({ type: REGISTER_USER_SUCCESS, payload: data.jwt });
-      }
-    } catch (error) {
-      dispactch({ type: REGISTER_USER_FAILURE, payload: error.message });
-    }
+function buildSessionPayload(authResponse) {
+  const token = authResponse?.token || authResponse?.jwt || "";
+  const stored = readStoredSession();
+  return {
+    token,
+    userId: authResponse?.userId ?? stored?.userId ?? null,
+    email: authResponse?.email ?? stored?.email ?? null,
+    userName: authResponse?.userName ?? stored?.userName ?? null,
+    role: normalizeRole(authResponse?.role ?? stored?.role ?? ""),
+    scopes: Array.isArray(authResponse?.scopes)
+      ? authResponse.scopes
+      : stored?.scopes || [],
   };
-export const registrerCompanyUser =
-  (registrerCompanyUserData) => async (dispactch) => {
-    try {
-      const { data } = await axios.post(
-        `${API_BASE_URL}/auth/company/signup`,
-        registrerCompanyUserData
-      );
-      if (data.jwt) {
-        localStorage.setItem("jwt", data.jwt);
-        dispactch({ type: REGISTER_USER_SUCCESS, payload: data.jwt });
-      } else {
-        console.log("Error Message : ", data.message);
-        dispactch({ type: REGISTER_USER_FAILURE, payload: data.message });
-      }
-    } catch (error) {
-      console.log("error", error);
-      dispactch({ type: REGISTER_USER_FAILURE, payload: error.message });
+}
+
+export const clearAuthError = () => ({ type: CLEAR_AUTH_ERROR });
+
+export const loginUser = (loginData) => async (dispatch) => {
+  dispatch({ type: LOGIN_USER_REQUEST });
+  try {
+    const data = await authApi.signin(loginData);
+    persistSession(data);
+    const session = buildSessionPayload(data);
+    dispatch({ type: LOGIN_USER_SUCCESS, payload: session });
+    await dispatch(getUserProfile());
+    return { ok: true, data: session };
+  } catch (error) {
+    dispatch({ type: LOGIN_USER_FAILURE, payload: error });
+    return { ok: false, error };
+  }
+};
+
+export const registerJobSeekerUser = (registerData) => async (dispatch) => {
+  dispatch({ type: REGISTER_USER_REQUEST });
+  try {
+    const data = await authApi.signupJobSeeker(registerData);
+    if (data?.token) {
+      persistSession(data);
     }
-  };
-
-export const getCompanyUserProfile = (jwt) => async (dispactch) => {
-  try {
-    const { data } = await axios.get(
-      `${API_BASE_URL}/api/company/findProfile`,
-      {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-        },
-      }
-    );
-    dispactch({ type: GET_USER_PROFILE_SUCCESS, payload: data });
+    const session = buildSessionPayload(data);
+    dispatch({ type: REGISTER_USER_SUCCESS, payload: session });
+    if (data?.token) {
+      await dispatch(getUserProfile());
+    }
+    return { ok: true, data };
   } catch (error) {
-    console.log("error", error);
-    dispactch({ type: GET_USER_PROFILE_FAILURE, payload: error.message });
+    dispatch({ type: REGISTER_USER_FAILURE, payload: error });
+    return { ok: false, error };
   }
 };
 
-export const getJobSeekerUserProfile = (jwt) => async (dispactch) => {
+export const registrerCompanyUser = (registerData) => async (dispatch) => {
+  dispatch({ type: REGISTER_USER_REQUEST });
   try {
-    const { data } = await axios.get(
-      `${API_BASE_URL}/api/jobSeekers/findProfile`,
-      {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-        },
-      }
-    );
-    dispactch({ type: GET_USER_PROFILE_SUCCESS, payload: data });
+    const data = await authApi.signupCompany(registerData);
+    if (data?.token) {
+      persistSession(data);
+    }
+    const session = buildSessionPayload(data);
+    dispatch({ type: REGISTER_USER_SUCCESS, payload: session });
+    if (data?.token) {
+      await dispatch(getUserProfile());
+    }
+    return { ok: true, data };
   } catch (error) {
-    console.log("error", error);
-    dispactch({ type: GET_USER_PROFILE_FAILURE, payload: error.message });
+    dispatch({ type: REGISTER_USER_FAILURE, payload: error });
+    return { ok: false, error };
   }
 };
 
-export const getUserProfile = (jwt) => async (dispactch) => {
+export const registerCompanyUser = registrerCompanyUser;
+
+export const verifyEmailAction = (token) => async (dispatch) => {
+  dispatch({ type: AUTH_REQUEST });
   try {
-    const { data } = await axios.get(`${API_BASE_URL}/api/user/findByJwt`, {
-      headers: {
-        Authorization: `Bearer ${jwt}`,
-      },
-    });
-    dispactch({
-      type: GET_USER_PROFILE_SUCCESS,
-      payload: data,
-    });
+    const data = await authApi.verifyEmail(token);
+    dispatch({ type: AUTH_SUCCESS, payload: data });
+    return { ok: true, data };
   } catch (error) {
-    console.log("error", error);
-    dispactch({ type: GET_USER_PROFILE_FAILURE, payload: error });
+    dispatch({ type: AUTH_FAILURE, payload: error });
+    return { ok: false, error };
   }
 };
 
-export const Logout = () => async (dispactch) => {
-  localStorage.removeItem("jwt");
-  dispactch({ type: LOGOUT, payload: null });
+export const requestPasswordResetAction = (email) => async (dispatch) => {
+  dispatch({ type: AUTH_REQUEST });
+  try {
+    const data = await authApi.requestPasswordReset(email);
+    dispatch({ type: AUTH_SUCCESS, payload: data });
+    return { ok: true, data };
+  } catch (error) {
+    dispatch({ type: AUTH_FAILURE, payload: error });
+    return { ok: false, error };
+  }
+};
+
+export const sendMailVerificationPassword = (payload) =>
+  requestPasswordResetAction(typeof payload === "string" ? payload : payload?.email);
+
+export const confirmPasswordResetAction = (token, newPassword) => async (dispatch) => {
+  dispatch({ type: AUTH_REQUEST });
+  try {
+    const data = await authApi.confirmPasswordReset(token, newPassword);
+    dispatch({ type: AUTH_SUCCESS, payload: data });
+    return { ok: true, data };
+  } catch (error) {
+    dispatch({ type: AUTH_FAILURE, payload: error });
+    return { ok: false, error };
+  }
+};
+
+export const getUserProfile = () => async (dispatch) => {
+  const token = getStoredToken();
+  if (!token) return { ok: false, error: null };
+
+  dispatch({ type: GET_USER_PROFILE_REQUEST });
+  try {
+    const user = await userApi.getCurrentUser();
+    const stored = readStoredSession();
+    const mergedUser = {
+      ...user,
+      role: normalizeRole(user?.role || stored?.role || ""),
+      scopes: stored?.scopes || [],
+    };
+    dispatch({ type: GET_USER_PROFILE_SUCCESS, payload: mergedUser });
+    return { ok: true, data: mergedUser };
+  } catch (error) {
+    dispatch({ type: GET_USER_PROFILE_FAILURE, payload: error });
+    return { ok: false, error };
+  }
+};
+
+export const getCompanyUserProfile = () => async (dispatch) => {
+  dispatch({ type: GET_USER_PROFILE_REQUEST });
+  try {
+    const data = await companyApi.getMyCompany();
+    dispatch({ type: GET_USER_PROFILE_SUCCESS, payload: data });
+    return { ok: true, data };
+  } catch (error) {
+    dispatch({ type: GET_USER_PROFILE_FAILURE, payload: error });
+    return { ok: false, error };
+  }
+};
+
+export const getJobSeekerUserProfile = () => async (dispatch) => {
+  dispatch({ type: GET_USER_PROFILE_REQUEST });
+  try {
+    const data = await jobSeekerApi.getMyProfile();
+    dispatch({ type: GET_USER_PROFILE_SUCCESS, payload: data });
+    return { ok: true, data };
+  } catch (error) {
+    dispatch({ type: GET_USER_PROFILE_FAILURE, payload: error });
+    return { ok: false, error };
+  }
+};
+
+export const Logout = () => (dispatch) => {
+  clearStoredSession();
+  dispatch({ type: LOGOUT });
 };

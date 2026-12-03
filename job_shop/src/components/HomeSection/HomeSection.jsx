@@ -11,7 +11,6 @@ import PostCard from "./posts/PostCard";
 import PostCardJobSeeker from "./posts/PostCardJobSeeker";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { getJobSeekerMatchedPostsAfterLogin } from "../../store/Auth/Action";
 import {
   fetchCompanyPosts,
   fetchEmployerPosts,
@@ -20,7 +19,7 @@ import {
 import PostCardSocial from "./posts/PostCardSocial";
 import PostCardCompany from "./posts/PostCardCompany";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
-import { uploadToCloudnary } from "../../Utils/UploadToCloudnary.";
+import { uploadMediaFile as uploadToCloudnary } from "../../utils/mediaUpload";
 import { recommendedPosts } from "../../store/Post/recommededPost/Action";
 // import { uploadToCloudnary } from "../../Utils/UploadToCloudnary.";
 // import { responseUploadUrl } from "../../Utils/Server";

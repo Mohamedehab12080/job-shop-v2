@@ -22,7 +22,7 @@ import {
   registerJobSeekerUser,
   registrerCompanyUser,
 } from "../../store/Auth/Action";
-import { uploadToCloudnary } from "../../Utils/UploadToCloudnary.";
+import { uploadMediaFile as uploadToCloudnary } from "../../utils/mediaUpload";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
   faSpinner,
@@ -31,7 +31,6 @@ import {
   faCloudUploadAlt,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { image } from "@cloudinary/url-gen/qualifiers/source";
 import { fetchLocations } from "../../store/location/Action";
 import MessageModal from "../../responses/MessageModal";
 

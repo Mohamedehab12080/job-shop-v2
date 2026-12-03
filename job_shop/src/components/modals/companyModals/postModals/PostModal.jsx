@@ -16,7 +16,7 @@ import {
   createPostWithJob,
   editPost,
 } from "../../../../store/Post/Action";
-import { uploadToCloudnary } from "../../../../Utils/UploadToCloudnary.";
+import { uploadMediaFile as uploadToCloudnary } from "../../../../utils/mediaUpload";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import AddIcon from "@mui/icons-material/Add";
 import {

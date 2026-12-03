@@ -1,24 +1,24 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
-import App from './components/App';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { BrowserRouter } from 'react-router-dom';
-import { Provider } from 'react-redux';
-import { store } from './store/store';
-import {GoogleOAuthProvider} from '@react-oauth/google'
-import { ThemeProvider } from './ThemeContext';
-const root = ReactDOM.createRoot(document.getElementById('root'));
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import { Provider } from "react-redux";
+import "./index.css";
+import App from "./components/App";
+import { store } from "./store/store";
+import { ThemeProvider } from "./context/ThemeContext";
+import { ToastProvider } from "./context/ToastContext";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-   <React.StrictMode>
+  <React.StrictMode>
     <BrowserRouter>
-       <Provider store={store}>
-         <GoogleOAuthProvider>
-         <ThemeProvider>
+      <Provider store={store}>
+        <ThemeProvider>
+          <ToastProvider>
             <App />
-         </ThemeProvider>
-         </GoogleOAuthProvider>
-       </Provider>
+          </ToastProvider>
+        </ThemeProvider>
+      </Provider>
     </BrowserRouter>
-   </React.StrictMode>
-   );
+  </React.StrictMode>
+);
