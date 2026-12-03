@@ -1,4 +1,4 @@
-# User module — Dependencies
+# User module â€” Dependencies
 
 ## Target In-Repo `lib/` Dependencies
 
@@ -14,4 +14,4 @@
 | `unit-test`, `security-adapter-mock`, `user-adapter-mock` | `test` | Unit & isolated security slice tests |
 
 ## Legacy Coupling Note
-In the legacy monolith, [`authController`](../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Registration/controllers/authController.java) and [`realUserController`](../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/realUserController.java) inject `jobSeekerServiceInterface` and `companyAdministratorServiceInterface` directly. In the target architecture, `user` exposes `user-api` and publishes onboarding hooks or lets `company` / `job-seeker` handle specialized signup endpoints.
+In the legacy monolith, `../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Registration/controllers/authController.java` (retired in Phase 6) and `../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/realUserController.java` (retired in Phase 6) inject `jobSeekerServiceInterface` and `companyAdministratorServiceInterface` directly. In the target architecture, `user` exposes `user-api` and publishes onboarding hooks or lets `company` / `job-seeker` handle specialized signup endpoints.

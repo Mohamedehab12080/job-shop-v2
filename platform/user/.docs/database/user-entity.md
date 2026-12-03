@@ -1,7 +1,7 @@
-# User module — Entities
+# User module â€” Entities
 
-- **Current root class:** [`User.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/model/User.java) (`@Inheritance(strategy = InheritanceType.JOINED)`), specialized by `jobSeeker`, `Employer`, and `companyAdministrator`.
-- **Supporting entities:** [`Follow.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/userProfile/follow/Follow.java), `location`, `verificationToken`, `passwordResetToken`, embedded `varification` (typo).
+- **Current root class:** `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/model/User.java` (retired in Phase 6) (`@Inheritance(strategy = InheritanceType.JOINED)`), specialized by `jobSeeker`, `Employer`, and `companyAdministrator`.
+- **Supporting entities:** `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/User/userProfile/follow/Follow.java` (retired in Phase 6), `location`, `verificationToken`, `passwordResetToken`, embedded `varification` (typo).
 
 ## Entity Notes & Target Refactors
 

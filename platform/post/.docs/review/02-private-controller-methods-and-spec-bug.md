@@ -1,5 +1,5 @@
 # 02. [Resolved] `private` controller handler methods and `LocalDateTime.parse` date filter bug
 
 - **Severity:** High | **Confidence:** High
-- **Targets:** [`postCotroller.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/controller/postCotroller.java#L192-L255), [`postSpecification.java`](../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/Specifications/postSpecification.java#L48-L51)
+- **Targets:** `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/controller/postCotroller.java#L192-L255` (retired in Phase 6), `../../../../src/main/java/com/example/JOBSHOP/JOBSHOP/Post/Specifications/postSpecification.java#L48-L51` (retired in Phase 6)
 - **Resolution:** Fixed in [`PostControllerImpl.java`](../../post-core/src/main/java/com/jobshop/platform/post/controller/PostControllerImpl.java) (all handler methods `public` implementing OpenAPI `PostController`) and [`PostServiceImpl.java`](../../post-core/src/main/java/com/jobshop/platform/post/core/service/PostServiceImpl.java) + [`PostQueryBuilder.java`](../../post-repository/src/main/java/com/jobshop/platform/post/repository/query/PostQueryBuilder.java) (`LocalDate.parse` -> `CreationFilter` on `AbstractQueryBuilderV2`, throwing `400 POST_SEARCH-0001` on invalid dates). Verified by `PostModuleIntegrationTest` and `PostServiceUnitTest`.
