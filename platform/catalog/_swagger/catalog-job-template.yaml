@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Catalog Module - Job Templates"
+
+tags:
+  - name: JobTemplate
+
+paths:
+  /api/v1/catalog/job-templates:
+    get:
+      tags:
+        - JobTemplate
+      summary: List reusable job templates
+      operationId: getJobTemplates
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/QPQuery'
+        - $ref: './catalog-common.yaml#/components/parameters/QPFieldId'
+        - $ref: './catalog-common.yaml#/components/parameters/QPCompanyScope'
+        - $ref: './catalog-common.yaml#/components/parameters/QPPage'
+        - $ref: './catalog-common.yaml#/components/parameters/QPSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './catalog-common.yaml#/components/schemas/JobTemplateVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    post:
+      tags:
+        - JobTemplate
+      summary: Create a reusable job template
+      operationId: createJobTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './catalog-common.yaml#/components/schemas/JobTemplateDTO'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/JobTemplateVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/catalog/job-templates/{id}:
+    get:
+      tags:
+        - JobTemplate
+      summary: Get a job template by ID
+      operationId: getJobTemplateById
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/PPId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/JobTemplateVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/catalog/job-templates/{id}/skills:
+    get:
+      tags:
+        - JobTemplate
+      summary: Get default skills configured on a job template
+      operationId: getJobTemplateSkills
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/PPId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './catalog-common.yaml#/components/schemas/SkillVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/catalog/job-templates/{id}/qualifications:
+    get:
+      tags:
+        - JobTemplate
+      summary: Get default qualifications configured on a job template
+      operationId: getJobTemplateQualifications
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/PPId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './catalog-common.yaml#/components/schemas/QualificationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

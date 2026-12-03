@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Company Module - Company Admin"
+
+tags:
+  - name: Company
+
+paths:
+  /api/v1/companies/me:
+    get:
+      tags:
+        - Company
+      summary: Get authenticated Company Admin profile
+      operationId: getMyCompany
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/CompanyProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    put:
+      tags:
+        - Company
+      summary: Update authenticated Company Admin profile
+      operationId: updateMyCompany
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './company-common.yaml#/components/schemas/UpdateCompanyProfileRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/CompanyProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/companies/{companyId}/profile:
+    get:
+      tags:
+        - Company
+      summary: Get company profile by company ID
+      operationId: getCompanyProfile
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPCompanyId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/CompanyProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

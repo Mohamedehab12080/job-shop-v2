@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <include file="lib/service-context/_liquibase/changes/cs-2026-09-30-1.xml"/>
+    <include file="platform/user/_liquibase/changes/cs-2026-12-03-1.xml"/>
+    <include file="platform/user/_liquibase/changes/cs-2026-12-03-2.xml"/>
+    <include file="platform/catalog/_liquibase/changes/cs-2026-12-03-1.xml"/>
+    <include file="platform/catalog/_liquibase/changes/cs-2026-12-03-2.xml"/>
+
+    <changeSet id="catalog-test-seed-super-admin" author="mohamed.ehab">
+        <insert tableName="usr_user">
+            <column name="id" valueNumeric="1"/>
+            <column name="first_name" value="Super"/>
+            <column name="last_name" value="Admin"/>
+            <column name="user_name" value="super.admin"/>
+            <column name="email" value="super.admin@jobshop.test"/>
+            <column name="password_hash" value="{noop}test"/>
+            <column name="role" value="ADMIN"/>
+            <column name="role_id" valueNumeric="1"/>
+            <column name="is_enabled" valueBoolean="true"/>
+            <column name="is_login_with_google" valueBoolean="false"/>
+            <column name="default_language" value="EN"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="is_deleted" valueBoolean="false"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

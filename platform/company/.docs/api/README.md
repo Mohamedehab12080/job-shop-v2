@@ -1,6 +1,8 @@
 # Company module — APIs
 
-## 1. Company Admin & Fields (`companyAdminRestController`, `companyFieldController`, `companyFieldJobRestController`, `companyProfileController`)
+OpenAPI specifications live in [`platform/company/_swagger/`](../../_swagger/) (`company-admin.yaml`, `company-field.yaml`, `company-employer.yaml`) and generate `CompanyController`, `CompanyFieldController`, and `EmployerController`.
+
+## 1. Company Admin & Fields (`CompanyControllerImpl`, `CompanyFieldControllerImpl`)
 
 | Current Method & Path | Target OpenAPI Path | Auth / Scope | Notes |
 |---|---|---|---|

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2201"/>
+            <column name="title_en" value="Skill Catalog"/>
+            <column name="title_ar" value="دليل المهارات"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2202"/>
+            <column name="title_en" value="Qualification Catalog"/>
+            <column name="title_ar" value="دليل المؤهلات"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2203"/>
+            <column name="title_en" value="Technical Field Catalog"/>
+            <column name="title_ar" value="دليل المجالات التقنية"/>
+        </insert>
+        <insert tableName="sc_domain">
+            <column name="id" valueNumeric="2204"/>
+            <column name="title_en" value="Job Template Catalog"/>
+            <column name="title_ar" value="دليل قوالب الوظائف"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="220001"/>
+            <column name="title_en" value="Read Catalog"/>
+            <column name="title_ar" value="استعراض الدليل"/>
+        </insert>
+        <insert tableName="usr_scope">
+            <column name="id" valueNumeric="220002"/>
+            <column name="title_en" value="Manage Catalog"/>
+            <column name="title_ar" value="إدارة الدليل"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <!-- Read catalog granted to all roles; manage catalog granted to ROLE_ADMIN (1) -->
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="220001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="1"/><column name="scope_id" valueNumeric="220002"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="2"/><column name="scope_id" valueNumeric="220001"/></insert>
+        <insert tableName="usr_role_scope"><column name="role_id" valueNumeric="3"/><column name="scope_id" valueNumeric="220001"/></insert>
+    </changeSet>
+
+</databaseChangeLog>

@@ -563,6 +563,14 @@
                 <module>platform/user/user-api</module>
                 <module>platform/user/user-repository</module>
                 <module>platform/user/user-core</module>
+                <module>platform/catalog/catalog-model</module>
+                <module>platform/catalog/catalog-api</module>
+                <module>platform/catalog/catalog-repository</module>
+                <module>platform/catalog/catalog-core</module>
+                <module>platform/company/company-model</module>
+                <module>platform/company/company-api</module>
+                <module>platform/company/company-repository</module>
+                <module>platform/company/company-core</module>
                 <module>platform/notification/notification-model</module>
                 <module>platform/notification/notification-api</module>
                 <module>platform/notification/notification-repository</module>

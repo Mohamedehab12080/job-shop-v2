@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Catalog Module - Skills"
+
+tags:
+  - name: Skill
+
+paths:
+  /api/v1/catalog/skills:
+    get:
+      tags:
+        - Skill
+      summary: List canonical skills
+      operationId: getSkills
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/QPQuery'
+        - $ref: './catalog-common.yaml#/components/parameters/QPPage'
+        - $ref: './catalog-common.yaml#/components/parameters/QPSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './catalog-common.yaml#/components/schemas/SkillVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    post:
+      tags:
+        - Skill
+      summary: Create a canonical skill
+      operationId: createSkill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './catalog-common.yaml#/components/schemas/SkillDTO'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/SkillVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/catalog/skills/{id}:
+    get:
+      tags:
+        - Skill
+      summary: Get a canonical skill by ID
+      operationId: getSkillById
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/PPId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/SkillVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

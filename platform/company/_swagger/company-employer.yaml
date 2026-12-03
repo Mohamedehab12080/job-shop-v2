@@ -1,0 +1,171 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Company Module - Employers"
+
+tags:
+  - name: Employer
+
+paths:
+  /api/v1/companies/me/employers:
+    post:
+      tags:
+        - Employer
+      summary: Provision a new Employer account under the authenticated Company Admin
+      operationId: provisionEmployer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './company-common.yaml#/components/schemas/ProvisionEmployerRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/EmployerVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/companies/{companyId}/employers:
+    get:
+      tags:
+        - Employer
+      summary: List all employers belonging to a company
+      operationId: getCompanyEmployers
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPCompanyId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './company-common.yaml#/components/schemas/EmployerVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/companies/me/employers/{employerId}:
+    delete:
+      tags:
+        - Employer
+      summary: Delete or revoke a provisioned employer (company ownership enforced)
+      operationId: deleteEmployer
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPEmployerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/CompanyStatusVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/employers/{employerId}/fields:
+    post:
+      tags:
+        - Employer
+      summary: Assign company fields to an employer (company ownership enforced)
+      operationId: assignEmployerFields
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPEmployerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './company-common.yaml#/components/schemas/AssignEmployerFieldsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './company-common.yaml#/components/schemas/EmployerFieldVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    get:
+      tags:
+        - Employer
+      summary: List fields assigned to an employer
+      operationId: getEmployerFields
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPEmployerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './company-common.yaml#/components/schemas/EmployerFieldVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/employers/{employerId}:
+    get:
+      tags:
+        - Employer
+      summary: Get an employer summary by ID
+      operationId: getEmployerById
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPEmployerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/EmployerVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/employers/{employerId}/profile:
+    get:
+      tags:
+        - Employer
+      summary: Get employer profile by employer ID
+      operationId: getEmployerProfile
+      parameters:
+        - $ref: './company-common.yaml#/components/parameters/PPEmployerId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/EmployerVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/employers/me:
+    put:
+      tags:
+        - Employer
+      summary: Update authenticated employer own profile
+      operationId: updateMyEmployerProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './company-common.yaml#/components/schemas/UpdateEmployerProfileRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/EmployerVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

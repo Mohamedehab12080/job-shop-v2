@@ -1,0 +1,70 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop Catalog Module - Fields"
+
+tags:
+  - name: Field
+
+paths:
+  /api/v1/catalog/fields:
+    get:
+      tags:
+        - Field
+      summary: List canonical technical fields
+      operationId: getFields
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/QPQuery'
+        - $ref: './catalog-common.yaml#/components/parameters/QPAvailableForCompany'
+        - $ref: './catalog-common.yaml#/components/parameters/QPPage'
+        - $ref: './catalog-common.yaml#/components/parameters/QPSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './catalog-common.yaml#/components/schemas/FieldVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+    post:
+      tags:
+        - Field
+      summary: Create a canonical technical field
+      operationId: createField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './catalog-common.yaml#/components/schemas/FieldDTO'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/FieldVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/catalog/fields/{id}:
+    get:
+      tags:
+        - Field
+      summary: Get a canonical technical field by ID
+      operationId: getFieldById
+      parameters:
+        - $ref: './catalog-common.yaml#/components/parameters/PPId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './catalog-common.yaml#/components/schemas/FieldVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

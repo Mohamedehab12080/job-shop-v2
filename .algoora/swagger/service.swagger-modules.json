@@ -55,6 +55,80 @@
           "modulePath": "/notification-core"
         }
       }
+    },
+    "service-catalog": {
+      "pathPrefix": "/catalog",
+      "packagePrefix": "com.jobshop.platform.catalog",
+      "tasks": {
+        "model": {
+          "modulePath": "/catalog-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java"
+            ],
+            "ifNotTargetModule": [
+              "FieldDTO.java",
+              "FieldVTO.java",
+              "JobTemplateDTO.java",
+              "JobTemplateVTO.java",
+              "QualificationDTO.java",
+              "QualificationVTO.java",
+              "SkillDTO.java",
+              "SkillVTO.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/catalog-core"
+        }
+      }
+    },
+    "service-company": {
+      "pathPrefix": "/company",
+      "packagePrefix": "com.jobshop.platform.company",
+      "tasks": {
+        "model": {
+          "modulePath": "/company-model",
+          "delete": {
+            "ifIsTargetModule": [
+              "ErrorVTO.java",
+              "TitleTO.java",
+              "DescriptionTO.java",
+              "CreationVTO.java",
+              "ModificationVTO.java",
+              "LightUserVTO.java",
+              "NewRecordVTO.java",
+              "OrderDirections.java"
+            ],
+            "ifNotTargetModule": [
+              "AssignEmployerFieldsRequest.java",
+              "CompanyFieldJobVTO.java",
+              "CompanyFieldQualificationVTO.java",
+              "CompanyFieldSkillVTO.java",
+              "CompanyFieldVTO.java",
+              "CompanyProfileVTO.java",
+              "CreateCompanyFieldRequest.java",
+              "EmployerFieldVTO.java",
+              "EmployerVTO.java",
+              "ProvisionEmployerRequest.java",
+              "CompanyStatusVTO.java",
+              "UpdateCompanyFieldRequest.java",
+              "UpdateCompanyProfileRequest.java",
+              "UpdateEmployerProfileRequest.java"
+            ]
+          }
+        },
+        "core": {
+          "modulePath": "/company-core"
+        }
+      }
     }
   }
 }
