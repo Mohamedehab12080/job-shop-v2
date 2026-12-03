@@ -1,7 +1,6 @@
 import React from "react";
 import { Grid } from "@mui/material";
 import Navigation from "../Navigation/Navigation";
-import Header from "../Header";
 import HomeSection from "../HomeSection/HomeSection";
 import Profile from "../Profile/Profile";
 import RightSection from "../RightPart/RightSection";

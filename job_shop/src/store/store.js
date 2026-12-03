@@ -12,8 +12,11 @@ import { locationsReducer } from "./location/Reducer";
 import { recommedReducer } from "./Post/recommededPost/Reducer";
 import { searchReducer } from "./Search/Reducer";
 import { jobReducer } from "./Jobs/Reducer";
+import { notificationReducer } from "./notification/notificationSlice";
+
 const rootReducers = combineReducers({
   auth: authReducer,
+  notifications: notificationReducer,
   post: postReducer,
   comp: companyReducer,
   skills: skillReducer,

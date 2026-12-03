@@ -32,7 +32,7 @@ import {
   faCloudUploadAlt,
 } from "@fortawesome/free-solid-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
-import { uploadToCloudnary } from "../../Utils/UploadToCloudnary.";
+import { uploadMediaFile as uploadToCloudnary } from "../../utils/mediaUpload";
 import { useDispatch } from "react-redux";
 import {
   AddCircleOutline as AddCircleOutlineIcon,

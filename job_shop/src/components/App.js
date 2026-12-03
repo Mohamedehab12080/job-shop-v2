@@ -1,38 +1,56 @@
 import "./App.css";
-import Home from "./HomePage/Home";
-import Authentication from "./Authentication/Authentication";
+import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
-import { getUserProfile } from "../store/Auth/Action";
-import { useTheme } from "../ThemeContext";
-import { Brightness4 } from "@mui/icons-material";
+import { Brightness4, Brightness7 } from "@mui/icons-material";
+import { IconButton, Tooltip } from "@mui/material";
+import Home from "./HomePage/Home";
+import Authentication from "./Authentication/Authentication";
 import RequestReset from "./Authentication/RequestReset";
 import ResetPassword from "./Authentication/ResetPassword";
+import { getUserProfile, Logout } from "../store/Auth/Action";
+import { getStoredToken, setUnauthorizedHandler } from "../api";
+import { useThemeMode } from "../context/ThemeContext";
+import { useToast } from "../context/ToastContext";
 
 function App() {
-  const jwt = localStorage.getItem("jwt");
-  const auth = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  const { theme, toggleTheme } = useTheme();
+  const auth = useSelector((state) => state.auth);
+  const token = auth.token || auth.jwt || getStoredToken();
+  const { mode, toggleTheme } = useThemeMode();
+  const { showError } = useToast();
 
   useEffect(() => {
-    if (jwt) {
-      dispatch(getUserProfile(jwt));
+    setUnauthorizedHandler((err) => {
+      dispatch(Logout());
+      showError(err?.message || "Your session expired. Please sign in again.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [dispatch, showError]);
+
+  useEffect(() => {
+    if (token && !auth.user) {
+      dispatch(getUserProfile());
     }
-  }, [jwt, dispatch]);
+  }, [token, auth.user, dispatch]);
 
   return (
-    <div className={`app ${theme}`}>
+    <div className={`app ${mode}`}>
       <header className="app-header">
-        <Brightness4 className="ml-3 cursor-pointer" onClick={toggleTheme} />
+        <Tooltip title={`Switch to ${mode === "dark" ? "light" : "dark"} mode`}>
+          <IconButton
+            onClick={toggleTheme}
+            aria-label="Toggle color theme"
+            size="small"
+            sx={{ m: 1 }}
+          >
+            {mode === "dark" ? <Brightness7 /> : <Brightness4 />}
+          </IconButton>
+        </Tooltip>
         <Routes>
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/request-reset" element={<RequestReset />} />
-          <Route
-            path="/*"
-            element={auth.user ? <Home /> : <Authentication />}
-          />
+          <Route path="/*" element={auth.user ? <Home /> : <Authentication />} />
         </Routes>
       </header>
     </div>
