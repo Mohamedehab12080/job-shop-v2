@@ -11,6 +11,10 @@
     <!-- 2. Platform modules (chronological dependency order) -->
     <include file="platform/user/_liquibase/changes/cs-2026-12-03-1.xml"/>
     <include file="platform/user/_liquibase/changes/cs-2026-12-03-2.xml"/>
+    <include file="platform/catalog/_liquibase/changes/cs-2026-12-03-1.xml"/>
+    <include file="platform/catalog/_liquibase/changes/cs-2026-12-03-2.xml"/>
+    <include file="platform/company/_liquibase/changes/cs-2026-12-03-1.xml"/>
+    <include file="platform/company/_liquibase/changes/cs-2026-12-03-2.xml"/>
     <include file="platform/notification/_liquibase/changes/cs-2026-12-03-1.xml"/>
     <include file="platform/notification/_liquibase/changes/cs-2026-12-03-2.xml"/>
 </databaseChangeLog>

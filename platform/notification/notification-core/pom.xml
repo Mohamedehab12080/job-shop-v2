@@ -180,6 +180,8 @@
                     <include>jobshop/_liquibase/db.changelog-master.xml</include>
                     <include>lib/service-context/_liquibase/changes/*.xml</include>
                     <include>platform/user/_liquibase/changes/*.xml</include>
+                    <include>platform/catalog/_liquibase/changes/*.xml</include>
+                    <include>platform/company/_liquibase/changes/*.xml</include>
                     <include>platform/notification/_liquibase/changes/*.xml</include>
                 </includes>
             </testResource>

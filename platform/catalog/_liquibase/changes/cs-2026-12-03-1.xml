@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="1" author="mohamed.ehab">
+        <createTable tableName="cat_skill">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cat_skill"/>
+            </column>
+            <column name="title_en" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_cat_skill_title_en"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(150)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="cat_skill" baseColumnNames="created_by_id"
+                                 constraintName="fk_cat_skill_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_skill" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_cat_skill_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="3" author="mohamed.ehab">
+        <createTable tableName="cat_qualification">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cat_qualification"/>
+            </column>
+            <column name="title_en" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_cat_qualification_title_en"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(150)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="4" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="cat_qualification" baseColumnNames="created_by_id"
+                                 constraintName="fk_cat_qualification_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_qualification" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_cat_qualification_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="5" author="mohamed.ehab">
+        <createTable tableName="cat_field">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cat_field"/>
+            </column>
+            <column name="title_en" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_cat_field_title_en"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(150)"/>
+            <column name="description_en" type="VARCHAR(500)"/>
+            <column name="description_ar" type="VARCHAR(500)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="6" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="cat_field" baseColumnNames="created_by_id"
+                                 constraintName="fk_cat_field_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_field" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_cat_field_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="7" author="mohamed.ehab">
+        <createTable tableName="cat_job_template">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cat_job_template"/>
+            </column>
+            <column name="field_id" type="BIGINT"/>
+            <column name="title_en" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_cat_job_template_title_en"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(150)"/>
+            <column name="description_en" type="VARCHAR(500)"/>
+            <column name="description_ar" type="VARCHAR(500)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+            <column name="last_modified_on" type="DATETIME(6)"/>
+            <column name="last_modified_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="8" author="mohamed.ehab">
+        <addForeignKeyConstraint baseTableName="cat_job_template" baseColumnNames="field_id"
+                                 constraintName="fk_cat_job_template_field"
+                                 referencedTableName="cat_field" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_job_template" baseColumnNames="created_by_id"
+                                 constraintName="fk_cat_job_template_created_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_job_template" baseColumnNames="last_modified_by_id"
+                                 constraintName="fk_cat_job_template_modified_by"
+                                 referencedTableName="usr_user" referencedColumnNames="id"/>
+        <createIndex tableName="cat_job_template" indexName="idx_cat_job_template_field">
+            <column name="field_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="9" author="mohamed.ehab">
+        <createTable tableName="cat_job_template_skill">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cat_job_template_skill"/>
+            </column>
+            <column name="job_template_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="skill_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="10" author="mohamed.ehab">
+        <addUniqueConstraint tableName="cat_job_template_skill" columnNames="job_template_id, skill_id"
+                             constraintName="uk_cat_job_tpl_skill"/>
+        <addForeignKeyConstraint baseTableName="cat_job_template_skill" baseColumnNames="job_template_id"
+                                 constraintName="fk_cat_jts_template"
+                                 referencedTableName="cat_job_template" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_job_template_skill" baseColumnNames="skill_id"
+                                 constraintName="fk_cat_jts_skill"
+                                 referencedTableName="cat_skill" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="11" author="mohamed.ehab">
+        <createTable tableName="cat_job_template_qualification">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cat_job_template_qualification"/>
+            </column>
+            <column name="job_template_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="qualification_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on" type="DATETIME(6)"/>
+            <column name="created_by_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="12" author="mohamed.ehab">
+        <addUniqueConstraint tableName="cat_job_template_qualification" columnNames="job_template_id, qualification_id"
+                             constraintName="uk_cat_job_tpl_qual"/>
+        <addForeignKeyConstraint baseTableName="cat_job_template_qualification" baseColumnNames="job_template_id"
+                                 constraintName="fk_cat_jtq_template"
+                                 referencedTableName="cat_job_template" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="cat_job_template_qualification" baseColumnNames="qualification_id"
+                                 constraintName="fk_cat_jtq_qualification"
+                                 referencedTableName="cat_qualification" referencedColumnNames="id"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -28,6 +28,18 @@
             <dependency><groupId>com.jobshop.platform.user</groupId><artifactId>user-repository</artifactId><version>${platform.module.version}</version></dependency>
             <dependency><groupId>com.jobshop.platform.user</groupId><artifactId>user-core</artifactId><version>${platform.module.version}</version></dependency>
 
+            <!-- Catalog Module (22) -->
+            <dependency><groupId>com.jobshop.platform.catalog</groupId><artifactId>catalog-model</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.catalog</groupId><artifactId>catalog-api</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.catalog</groupId><artifactId>catalog-repository</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.catalog</groupId><artifactId>catalog-core</artifactId><version>${platform.module.version}</version></dependency>
+
+            <!-- Company Module (23) -->
+            <dependency><groupId>com.jobshop.platform.company</groupId><artifactId>company-model</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.company</groupId><artifactId>company-api</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.company</groupId><artifactId>company-repository</artifactId><version>${platform.module.version}</version></dependency>
+            <dependency><groupId>com.jobshop.platform.company</groupId><artifactId>company-core</artifactId><version>${platform.module.version}</version></dependency>
+
             <!-- Notification Module (28) -->
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-model</artifactId><version>${platform.module.version}</version></dependency>
             <dependency><groupId>com.jobshop.platform.notification</groupId><artifactId>notification-api</artifactId><version>${platform.module.version}</version></dependency>
