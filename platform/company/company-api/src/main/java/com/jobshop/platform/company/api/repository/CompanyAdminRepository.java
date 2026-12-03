@@ -1,7 +1,9 @@
 package com.jobshop.platform.company.api.repository;
 
 import com.jobshop.platform.company.model.entity.CompanyAdmin;
+import com.jobshop.platform.company.model.filter.CompanyAdminSearchFilter;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface CompanyAdminRepository {
@@ -16,4 +18,8 @@ public interface CompanyAdminRepository {
     boolean existsByCompanyNameIgnoreCase(String companyName);
 
     boolean existsByCompanyNameIgnoreCaseAndIdNot(String companyName, Long excludeId);
+
+    List<CompanyAdmin> selectAllByFilters(CompanyAdminSearchFilter filter);
+
+    Long countAllByFilters(CompanyAdminSearchFilter filter);
 }

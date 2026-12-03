@@ -2,7 +2,9 @@ package com.jobshop.platform.company.repository.impl;
 
 import com.jobshop.platform.company.api.repository.EmployerFieldRepository;
 import com.jobshop.platform.company.model.entity.EmployerField;
+import com.jobshop.platform.company.model.filter.EmployerFieldSearchFilter;
 import com.jobshop.platform.company.repository.jpa.EmployerFieldJPARepository;
+import com.jobshop.platform.company.repository.query.EmployerFieldQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +17,7 @@ import java.util.List;
 public class EmployerFieldRepositoryImpl implements EmployerFieldRepository {
 
     private final EmployerFieldJPARepository jpaRepository;
+    private final EmployerFieldQueryBuilder queryBuilder;
 
     @Override
     public List<EmployerField> replaceForEmployer(Long employerId, List<EmployerField> fields) {
@@ -54,5 +57,15 @@ public class EmployerFieldRepositoryImpl implements EmployerFieldRepository {
     @Override
     public boolean existsByEmployerIdAndCompanyFieldId(Long employerId, Long companyFieldId) {
         return jpaRepository.existsByEmployerIdAndCompanyFieldId(employerId, companyFieldId);
+    }
+
+    @Override
+    public List<EmployerField> selectAllByFilters(EmployerFieldSearchFilter filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new EmployerFieldSearchFilter());
+    }
+
+    @Override
+    public Long countAllByFilters(EmployerFieldSearchFilter filter) {
+        return queryBuilder.countAllByFilters(filter != null ? filter : new EmployerFieldSearchFilter());
     }
 }

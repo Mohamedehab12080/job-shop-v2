@@ -4,6 +4,7 @@ import com.jobshop.platform.company.model.entity.CompanyField;
 import com.jobshop.platform.company.model.entity.CompanyFieldJob;
 import com.jobshop.platform.company.model.entity.CompanyFieldQualification;
 import com.jobshop.platform.company.model.entity.CompanyFieldSkill;
+import com.jobshop.platform.company.model.filter.CompanyFieldSearchFilter;
 
 import java.util.Collection;
 import java.util.List;
@@ -35,4 +36,8 @@ public interface CompanyFieldRepository {
     List<CompanyFieldQualification> findQualificationsByCompanyFieldIds(Collection<Long> companyFieldIds);
 
     List<CompanyFieldJob> findJobsByCompanyFieldIds(Collection<Long> companyFieldIds);
+
+    List<CompanyField> selectAllByFilters(CompanyFieldSearchFilter filter);
+
+    Long countAllByFilters(CompanyFieldSearchFilter filter);
 }

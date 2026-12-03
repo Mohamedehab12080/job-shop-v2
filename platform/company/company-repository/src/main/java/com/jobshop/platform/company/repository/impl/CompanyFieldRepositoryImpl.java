@@ -5,10 +5,12 @@ import com.jobshop.platform.company.model.entity.CompanyField;
 import com.jobshop.platform.company.model.entity.CompanyFieldJob;
 import com.jobshop.platform.company.model.entity.CompanyFieldQualification;
 import com.jobshop.platform.company.model.entity.CompanyFieldSkill;
+import com.jobshop.platform.company.model.filter.CompanyFieldSearchFilter;
 import com.jobshop.platform.company.repository.jpa.CompanyFieldJPARepository;
 import com.jobshop.platform.company.repository.jpa.CompanyFieldJobJPARepository;
 import com.jobshop.platform.company.repository.jpa.CompanyFieldQualificationJPARepository;
 import com.jobshop.platform.company.repository.jpa.CompanyFieldSkillJPARepository;
+import com.jobshop.platform.company.repository.query.CompanyFieldQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -25,6 +27,7 @@ public class CompanyFieldRepositoryImpl implements CompanyFieldRepository {
     private final CompanyFieldSkillJPARepository skillJpaRepository;
     private final CompanyFieldQualificationJPARepository qualificationJpaRepository;
     private final CompanyFieldJobJPARepository jobJpaRepository;
+    private final CompanyFieldQueryBuilder queryBuilder;
 
     @Override
     public CompanyField insert(CompanyField entity) {
@@ -119,5 +122,15 @@ public class CompanyFieldRepositoryImpl implements CompanyFieldRepository {
             return Collections.emptyList();
         }
         return jobJpaRepository.findByCompanyFieldIdIn(companyFieldIds);
+    }
+
+    @Override
+    public List<CompanyField> selectAllByFilters(CompanyFieldSearchFilter filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new CompanyFieldSearchFilter());
+    }
+
+    @Override
+    public Long countAllByFilters(CompanyFieldSearchFilter filter) {
+        return queryBuilder.countAllByFilters(filter != null ? filter : new CompanyFieldSearchFilter());
     }
 }
