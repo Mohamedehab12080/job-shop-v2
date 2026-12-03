@@ -11,24 +11,47 @@ import com.jobshop.lib.rest.annotation.imports.ImportRESTAdapter;
 import com.jobshop.lib.security.annotation.imports.ImportSecurityAdapter;
 import com.jobshop.lib.session.annotation.imports.ImportRequestContext;
 import com.jobshop.lib.sql.db.adapter.annotation.ImportSQLDBAdapter;
+import com.jobshop.lib.sql.db.adapter.model.dto.SortingInfo;
+import com.jobshop.lib.sql.db.adapter.model.generated.OrderDirections;
 import com.jobshop.platform.application.annotation.imports.ImportApplicationCore;
 import com.jobshop.platform.application.annotation.imports.ImportApplicationRepository;
+import com.jobshop.platform.application.api.repository.ApplicationCvRepository;
+import com.jobshop.platform.application.api.repository.ApplicationRepository;
+import com.jobshop.platform.application.api.repository.ApplicationSkillRepository;
 import com.jobshop.platform.application.model.enums.ApplicationEvents;
+import com.jobshop.platform.application.model.enums.ApplicationStatus;
 import com.jobshop.platform.application.model.event.data.ApplicationDecidedEventData;
 import com.jobshop.platform.application.model.event.data.ApplicationSubmittedEventData;
+import com.jobshop.platform.application.model.filter.ApplicationCvSearchFilter;
+import com.jobshop.platform.application.model.filter.ApplicationSearchFilter;
+import com.jobshop.platform.application.model.filter.ApplicationSkillSearchFilter;
 import com.jobshop.platform.application.model.generated.ApplyRequest;
 import com.jobshop.platform.catalog.annotation.imports.ImportCatalogCore;
 import com.jobshop.platform.catalog.annotation.imports.ImportCatalogRepository;
+import com.jobshop.platform.catalog.api.repository.JobTemplateSkillRepository;
+import com.jobshop.platform.catalog.model.filter.JobTemplateSkillSearchFilter;
 import com.jobshop.platform.catalog.model.generated.FieldDTO;
 import com.jobshop.platform.catalog.model.generated.JobTemplateDTO;
 import com.jobshop.platform.catalog.model.generated.QualificationDTO;
 import com.jobshop.platform.catalog.model.generated.SkillDTO;
 import com.jobshop.platform.company.annotation.imports.ImportCompanyCore;
 import com.jobshop.platform.company.annotation.imports.ImportCompanyRepository;
+import com.jobshop.platform.company.api.repository.CompanyAdminRepository;
+import com.jobshop.platform.company.api.repository.CompanyFieldRepository;
+import com.jobshop.platform.company.api.repository.EmployerFieldRepository;
+import com.jobshop.platform.company.model.filter.CompanyAdminSearchFilter;
+import com.jobshop.platform.company.model.filter.CompanyFieldSearchFilter;
+import com.jobshop.platform.company.model.filter.EmployerFieldSearchFilter;
 import com.jobshop.platform.company.model.generated.CreateCompanyFieldRequest;
 import com.jobshop.platform.company.model.generated.ProvisionEmployerRequest;
 import com.jobshop.platform.jobseeker.annotation.imports.ImportJobSeekerCore;
 import com.jobshop.platform.jobseeker.annotation.imports.ImportJobSeekerRepository;
+import com.jobshop.platform.jobseeker.api.repository.JobSeekerCvRepository;
+import com.jobshop.platform.jobseeker.api.repository.JobSeekerRepository;
+import com.jobshop.platform.jobseeker.api.repository.JobSeekerSkillRepository;
+import com.jobshop.platform.jobseeker.model.filter.JobSeekerCvSearchFilter;
+import com.jobshop.platform.jobseeker.model.filter.JobSeekerSearchFilter;
+import com.jobshop.platform.jobseeker.model.filter.JobSeekerSkillSearchFilter;
 import com.jobshop.platform.jobseeker.model.generated.QualificationItemRequest;
 import com.jobshop.platform.jobseeker.model.generated.SaveSkillsQualificationsRequest;
 import com.jobshop.platform.jobseeker.model.generated.SkillItemRequest;
@@ -36,14 +59,24 @@ import com.jobshop.platform.jobseeker.model.generated.UploadCvRequest;
 import com.jobshop.platform.matching.annotation.imports.ImportMatchingCore;
 import com.jobshop.platform.matching.annotation.imports.ImportMatchingRepository;
 import com.jobshop.platform.matching.api.client.AiMatchingClient;
+import com.jobshop.platform.matching.api.repository.MatchAuditRepository;
+import com.jobshop.platform.matching.model.filter.MatchAuditSearchFilter;
 import com.jobshop.platform.notification.annotation.imports.ImportNotificationCore;
 import com.jobshop.platform.notification.annotation.imports.ImportNotificationRepository;
 import com.jobshop.platform.notification.mq.handler.ApplicationEventMQHandler;
 import com.jobshop.platform.post.annotation.imports.ImportPostCore;
 import com.jobshop.platform.post.annotation.imports.ImportPostRepository;
+import com.jobshop.platform.post.api.repository.PostFieldRepository;
+import com.jobshop.platform.post.api.repository.PostSkillRepository;
+import com.jobshop.platform.post.model.filter.PostFieldSearchFilter;
+import com.jobshop.platform.post.model.filter.PostSkillSearchFilter;
 import com.jobshop.platform.post.model.generated.PostDTO;
 import com.jobshop.platform.user.annotation.imports.ImportUserCore;
 import com.jobshop.platform.user.annotation.imports.ImportUserRepository;
+import com.jobshop.platform.user.api.repository.LocationRepository;
+import com.jobshop.platform.user.api.repository.RoleRepository;
+import com.jobshop.platform.user.model.filter.LocationSearchFilter;
+import com.jobshop.platform.user.model.filter.RoleSearchFilter;
 import com.jobshop.platform.user.model.generated.SigninRequest;
 import com.jobshop.platform.user.model.generated.SignupCompanyRequest;
 import com.jobshop.platform.user.model.generated.SignupJobSeekerRequest;
@@ -122,6 +155,21 @@ class ApplicationModuleIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private ApplicationEventMQHandler notificationAppHandler;
+    @Autowired private LocationRepository locationRepository;
+    @Autowired private RoleRepository roleRepository;
+    @Autowired private JobTemplateSkillRepository jobTemplateSkillRepository;
+    @Autowired private CompanyAdminRepository companyAdminRepository;
+    @Autowired private CompanyFieldRepository companyFieldRepository;
+    @Autowired private EmployerFieldRepository employerFieldRepository;
+    @Autowired private JobSeekerRepository jobSeekerRepository;
+    @Autowired private JobSeekerSkillRepository jobSeekerSkillRepository;
+    @Autowired private JobSeekerCvRepository jobSeekerCvRepository;
+    @Autowired private PostFieldRepository postFieldRepository;
+    @Autowired private PostSkillRepository postSkillRepository;
+    @Autowired private MatchAuditRepository matchAuditRepository;
+    @Autowired private ApplicationRepository applicationRepository;
+    @Autowired private ApplicationSkillRepository applicationSkillRepository;
+    @Autowired private ApplicationCvRepository applicationCvRepository;
 
     @MockitoBean private MQClientService mqClientService;
     @MockitoBean private AiMatchingClient aiMatchingClient;
@@ -309,6 +357,45 @@ class ApplicationModuleIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].status").value("ACCEPTED"));
+
+        // 6. Verify PIMS QueryBuilders & SearchFilters across modules against live H2/Hibernate data
+        assertEquals(2L, locationRepository.countAllByFilters(LocationSearchFilter.builder().build()));
+        assertEquals(3L, roleRepository.countAllByFilters(RoleSearchFilter.builder().build()));
+        assertEquals(2L, jobTemplateSkillRepository.countAllByFilters(
+                JobTemplateSkillSearchFilter.builder().jobTemplateId(templateId).build()));
+        assertEquals(1L, companyAdminRepository.countAllByFilters(
+                CompanyAdminSearchFilter.builder().companyName("Acme").isDeleted(false).build()));
+        assertEquals(1L, companyFieldRepository.countAllByFilters(
+                CompanyFieldSearchFilter.builder().fieldId(fieldId).isDeleted(false).build()));
+        assertEquals(1L, employerFieldRepository.countAllByFilters(
+                EmployerFieldSearchFilter.builder().companyFieldId(companyFieldId).build()));
+        assertEquals(2L, jobSeekerRepository.countAllByFilters(
+                JobSeekerSearchFilter.builder().isDeleted(false).build()));
+        assertEquals(4L, jobSeekerSkillRepository.countAllByFilters(
+                JobSeekerSkillSearchFilter.builder().isDeleted(false).build()));
+        assertEquals(1L, jobSeekerCvRepository.countAllByFilters(
+                JobSeekerCvSearchFilter.builder().fileName("tariq").isDeleted(false).build()));
+        assertEquals(1L, postFieldRepository.countAllByFilters(
+                PostFieldSearchFilter.builder().postId(postId).build()));
+        assertEquals(2L, postSkillRepository.countAllByFilters(
+                PostSkillSearchFilter.builder().postId(postId).build()));
+        assertEquals(1L, matchAuditRepository.countAllByFilters(
+                MatchAuditSearchFilter.builder().postId(postId).eligible(false).build()));
+        assertEquals(1L, applicationRepository.countAllByFilters(
+                ApplicationSearchFilter.builder().postId(postId).status(ApplicationStatus.ACCEPTED).build()));
+        var rankedViaQb = applicationRepository.selectAllByFilters(
+                ApplicationSearchFilter.builder()
+                        .postId(postId)
+                        .sorting(new SortingInfo<>(
+                                ApplicationSearchFilter.OrderByAttributes.MATCH_PERCENTAGE,
+                                OrderDirections.DESC))
+                        .build());
+        assertEquals(2, rankedViaQb.size());
+        assertEquals(100, rankedViaQb.get(0).getMatchPercentage());
+        assertEquals(1L, applicationCvRepository.countAllByFilters(
+                ApplicationCvSearchFilter.builder().applicationId(appOneId).build()));
+        assertEquals(2L, applicationSkillRepository.countAllByFilters(
+                ApplicationSkillSearchFilter.builder().applicationId(appOneId).build()));
     }
 
     private String signupCompany(String name, String email) throws Exception {

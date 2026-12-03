@@ -3,7 +3,9 @@ package com.jobshop.platform.application.repository.impl;
 import com.jobshop.platform.application.api.repository.ApplicationRepository;
 import com.jobshop.platform.application.model.entity.Application;
 import com.jobshop.platform.application.model.enums.ApplicationStatus;
+import com.jobshop.platform.application.model.filter.ApplicationSearchFilter;
 import com.jobshop.platform.application.repository.jpa.ApplicationJPARepository;
+import com.jobshop.platform.application.repository.query.ApplicationQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
@@ -15,6 +17,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ApplicationRepositoryImpl implements ApplicationRepository {
     private final ApplicationJPARepository jpaRepository;
+    private final ApplicationQueryBuilder queryBuilder;
 
     @Override
     public Application insert(Application application) {
@@ -67,5 +70,15 @@ public class ApplicationRepositoryImpl implements ApplicationRepository {
                         postId,
                         ApplicationStatus.WITHDRAWN
                 );
+    }
+
+    @Override
+    public List<Application> selectAllByFilters(ApplicationSearchFilter filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : new ApplicationSearchFilter());
+    }
+
+    @Override
+    public Long countAllByFilters(ApplicationSearchFilter filter) {
+        return queryBuilder.countAllByFilters(filter != null ? filter : new ApplicationSearchFilter());
     }
 }
