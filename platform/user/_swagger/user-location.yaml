@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop User Module - Locations"
+
+tags:
+  - name: Location
+
+paths:
+  /api/v1/locations:
+    get:
+      tags:
+        - Location
+      summary: List all known locations
+      operationId: findAll
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './user-common.yaml#/components/schemas/LocationVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/locations/values:
+    get:
+      tags:
+        - Location
+      summary: List distinct location strings
+      operationId: findAllValues
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

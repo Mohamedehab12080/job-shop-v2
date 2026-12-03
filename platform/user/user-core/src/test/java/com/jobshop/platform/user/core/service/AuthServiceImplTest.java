@@ -10,10 +10,10 @@ import com.jobshop.platform.user.api.repository.RoleRepository;
 import com.jobshop.platform.user.api.repository.UserRepository;
 import com.jobshop.platform.user.api.repository.VerificationTokenRepository;
 import com.jobshop.platform.user.api.service.LocationService;
-import com.jobshop.platform.user.model.dto.AuthResponseVTO;
-import com.jobshop.platform.user.model.dto.PasswordResetConfirmRequest;
-import com.jobshop.platform.user.model.dto.SigninRequest;
-import com.jobshop.platform.user.model.dto.SignupJobSeekerRequest;
+import com.jobshop.platform.user.model.generated.AuthResponseVTO;
+import com.jobshop.platform.user.model.generated.PasswordResetConfirmRequest;
+import com.jobshop.platform.user.model.generated.SigninRequest;
+import com.jobshop.platform.user.model.generated.SignupJobSeekerRequest;
 import com.jobshop.platform.user.model.entity.PasswordResetToken;
 import com.jobshop.platform.user.model.entity.User;
 import com.jobshop.platform.user.model.entity.UsrRole;
@@ -101,7 +101,7 @@ class AuthServiceImplTest {
 
         AuthResponseVTO response = authService.signupJobSeeker(req);
 
-        assertTrue(response.isStatus());
+        assertTrue(Boolean.TRUE.equals(response.getStatus()));
         assertEquals(42L, response.getUserId());
         assertEquals("jwt-token", response.getToken());
         assertEquals("ROLE_JOB_SEEKER", response.getRole());

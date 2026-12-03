@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop User Module - Auth"
+
+tags:
+  - name: Auth
+
+paths:
+  /api/v1/auth/job-seekers/signup:
+    post:
+      tags:
+        - Auth
+      summary: Register a new Job Seeker account
+      operationId: signupJobSeeker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/SignupJobSeekerRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/AuthResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/auth/companies/signup:
+    post:
+      tags:
+        - Auth
+      summary: Register a new Company Admin account
+      operationId: signupCompany
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/SignupCompanyRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/AuthResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/auth/signin:
+    post:
+      tags:
+        - Auth
+      summary: Sign in with email and password
+      operationId: signin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/SigninRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/AuthResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/auth/verify-email:
+    post:
+      tags:
+        - Auth
+      summary: Verify a user email token
+      operationId: verifyEmail
+      parameters:
+        - $ref: './user-common.yaml#/components/parameters/QPToken'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/StatusResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/auth/password-reset/requests:
+    post:
+      tags:
+        - Auth
+      summary: Queue a 1-hour password reset email
+      operationId: requestPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/PasswordResetRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/StatusResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/auth/password-reset/confirm:
+    post:
+      tags:
+        - Auth
+      summary: Confirm password reset token and set new password
+      operationId: confirmPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/PasswordResetConfirmRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/StatusResponseVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

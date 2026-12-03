@@ -1,0 +1,144 @@
+openapi: 3.0.3
+info:
+  version: "1.0"
+  title: "Job Shop User Module - User Profile & Follow"
+
+tags:
+  - name: User
+
+paths:
+  /api/v1/users/me:
+    get:
+      tags:
+        - User
+      summary: Get the authenticated caller profile
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/users/{userId}:
+    get:
+      tags:
+        - User
+      summary: Get a user profile by ID
+      operationId: getUserById
+      parameters:
+        - $ref: './user-common.yaml#/components/parameters/PPUserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/users:
+    get:
+      tags:
+        - User
+      summary: Search users by name or email
+      operationId: searchUsers
+      parameters:
+        - $ref: './user-common.yaml#/components/parameters/QPQuery'
+        - $ref: './user-common.yaml#/components/parameters/QPPage'
+        - $ref: './user-common.yaml#/components/parameters/QPSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/users/me/contacts:
+    put:
+      tags:
+        - User
+      summary: Replace authenticated user contacts
+      operationId: updateContacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/UpdateContactsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/users/{userId}/follow:
+    put:
+      tags:
+        - User
+      summary: Toggle follow/unfollow on target user
+      operationId: toggleFollow
+      parameters:
+        - $ref: './user-common.yaml#/components/parameters/PPUserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/FollowToggleVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/users/{userId}/followers:
+    get:
+      tags:
+        - User
+      summary: Get followers of a user
+      operationId: getFollowers
+      parameters:
+        - $ref: './user-common.yaml#/components/parameters/PPUserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/users/{userId}/followings:
+    get:
+      tags:
+        - User
+      summary: Get followings of a user
+      operationId: getFollowings
+      parameters:
+        - $ref: './user-common.yaml#/components/parameters/PPUserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
