@@ -1,9 +1,11 @@
 package com.jobshop.platform.catalog.repository.impl;
 
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
-import com.jobshop.lib.sql.db.adapter.model.dto.SearchFilter;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
+import com.jobshop.lib.sql.db.adapter.model.filter.TitleFilter;
 import com.jobshop.platform.catalog.api.repository.CatalogItemRepository;
 import com.jobshop.platform.catalog.model.enums.CatalogOrderAttribute;
+import com.jobshop.platform.catalog.model.filter.AbstractCatalogSearchFilter;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
@@ -13,7 +15,7 @@ import java.util.Optional;
 
 public abstract class AbstractCatalogRepositoryImpl<
         E,
-        F extends SearchFilter<CatalogOrderAttribute>,
+        F extends AbstractCatalogSearchFilter<CatalogOrderAttribute>,
         J extends JpaRepository<E, Long>>
         implements CatalogItemRepository<E, F> {
 
@@ -24,6 +26,8 @@ public abstract class AbstractCatalogRepositoryImpl<
         this.jpaRepository = jpaRepository;
         this.queryBuilder = queryBuilder;
     }
+
+    protected abstract F newFilter();
 
     @Override
     public E insert(E entity) {
@@ -37,7 +41,22 @@ public abstract class AbstractCatalogRepositoryImpl<
 
     @Override
     public Optional<E> selectById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
         return jpaRepository.findById(id);
+    }
+
+    @Override
+    public Optional<E> selectByTitleEnIgnoreCase(String titleEn) {
+        if (titleEn == null || titleEn.isBlank()) {
+            return Optional.empty();
+        }
+        F filter = newFilter();
+        filter.setTitleFilter(TitleFilter.builder().titleEn(titleEn).build());
+        filter.setIsDeleted(false);
+        filter.setPagination(PaginationInfo.builder().pageSize(1).build());
+        return queryBuilder.selectAllByFilters(filter).stream().findFirst();
     }
 
     @Override
@@ -45,16 +64,19 @@ public abstract class AbstractCatalogRepositoryImpl<
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        return jpaRepository.findAllById(ids);
-    }
-
-    @Override
-    public List<E> selectAllByFilters(F filter) {
+        F filter = newFilter();
+        filter.setIds(ids);
+        filter.setPagination(PaginationInfo.noPagination());
         return queryBuilder.selectAllByFilters(filter);
     }
 
     @Override
+    public List<E> selectAllByFilters(F filter) {
+        return queryBuilder.selectAllByFilters(filter != null ? filter : newFilter());
+    }
+
+    @Override
     public long countAllByFilters(F filter) {
-        return queryBuilder.countAllByFilters(filter);
+        return queryBuilder.countAllByFilters(filter != null ? filter : newFilter());
     }
 }

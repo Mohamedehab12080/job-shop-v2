@@ -31,6 +31,20 @@ public class PostQueryBuilder extends AbstractQueryBuilderV2<Post, PostSearchFil
         addSoftDeletionFilters(conditions, filter);
         addCreationFilters(conditions, filter);
 
+        if (filter.getId() != null) {
+            conditions.add(QBCondition.builder()
+                    .placeHolder("id")
+                    .value(filter.getId())
+                    .condition(path(Post_.ID) + " = :PH")
+                    .build());
+        }
+        if (filter.getIds() != null && !filter.getIds().isEmpty()) {
+            conditions.add(QBCondition.builder()
+                    .placeHolder("ids")
+                    .value(filter.getIds())
+                    .condition(path(Post_.ID) + " IN :PH")
+                    .build());
+        }
         if (filter.getTitle() != null && !filter.getTitle().isBlank()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("postTitle")

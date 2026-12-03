@@ -4,6 +4,7 @@ import com.jobshop.lib.session.api.service.RequestContext;
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
 import com.jobshop.lib.sql.db.adapter.model.dto.QBCondition;
 import com.jobshop.platform.jobseeker.model.entity.JobSeeker;
+import com.jobshop.platform.jobseeker.model.entity.JobSeeker_;
 import com.jobshop.platform.jobseeker.model.filter.JobSeekerSearchFilter;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
@@ -24,29 +25,36 @@ public class JobSeekerQueryBuilder extends AbstractQueryBuilderV2<JobSeeker, Job
         if (filter == null) {
             return conditions;
         }
-        addActivationFilters(conditions, filter);
-        addSoftDeletionFilters(conditions, filter);
-        addCreationFilters(conditions, filter);
+        super.addActivationFilters(conditions, filter);
+        super.addSoftDeletionFilters(conditions, filter);
+        super.addCreationFilters(conditions, filter);
 
+        if (filter.getId() != null) {
+            conditions.add(QBCondition.builder()
+                    .placeHolder("id")
+                    .value(filter.getId())
+                    .condition(path(JobSeeker_.ID) + " = :PH")
+                    .build());
+        }
         if (filter.getUserId() != null) {
             conditions.add(QBCondition.builder()
                     .placeHolder("userId")
                     .value(filter.getUserId())
-                    .condition("item.userId = :PH")
+                    .condition(path(JobSeeker_.USER_ID) + " = :PH")
                     .build());
         }
         if (filter.getEmploymentState() != null && !filter.getEmploymentState().isBlank()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("employmentState")
-                    .value(filter.getEmploymentState().trim().toLowerCase())
-                    .condition("LOWER(item.employmentState) = :PH")
+                    .value(filter.getEmploymentState().trim())
+                    .condition(path(JobSeeker_.EMPLOYMENT_STATE) + " = :PH")
                     .build());
         }
         if (filter.getEducation() != null && !filter.getEducation().isBlank()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("education")
                     .value("%" + filter.getEducation().trim().toLowerCase() + "%")
-                    .condition("LOWER(item.education) LIKE :PH")
+                    .condition("LOWER(" + path(JobSeeker_.EDUCATION) + ") LIKE :PH")
                     .build());
         }
         return conditions;

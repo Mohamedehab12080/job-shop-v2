@@ -23,6 +23,8 @@ public class FollowSearchFilter extends SearchFilter<FollowSearchFilter.OrderByA
 
     private Long followerId;
     private Long followingId;
+    private Boolean fetchFollower;
+    private Boolean fetchFollowing;
     private CreationFilter creationFilter;
 
     @Getter

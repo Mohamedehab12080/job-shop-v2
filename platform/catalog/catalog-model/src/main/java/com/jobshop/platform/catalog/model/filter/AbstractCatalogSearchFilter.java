@@ -26,6 +26,7 @@ public abstract class AbstractCatalogSearchFilter<S extends Enum<S> & OrderAttri
     private TitleFilter titleFilter;
     private Boolean isActive;
     private Boolean isDeleted;
+    private Collection<Long> ids;
     private Collection<Long> excludeIds;
 
     public abstract static class AbstractCatalogSearchFilterBuilder<

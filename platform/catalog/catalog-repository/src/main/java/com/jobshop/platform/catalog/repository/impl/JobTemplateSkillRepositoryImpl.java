@@ -1,5 +1,7 @@
 package com.jobshop.platform.catalog.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.catalog.api.repository.JobTemplateSkillRepository;
 import com.jobshop.platform.catalog.model.entity.JobTemplateSkill;
 import com.jobshop.platform.catalog.model.filter.JobTemplateSkillSearchFilter;
@@ -7,12 +9,14 @@ import com.jobshop.platform.catalog.repository.jpa.JobTemplateSkillJPARepository
 import com.jobshop.platform.catalog.repository.query.JobTemplateSkillQueryBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class JobTemplateSkillRepositoryImpl implements JobTemplateSkillRepository {
 
@@ -20,9 +24,15 @@ public class JobTemplateSkillRepositoryImpl implements JobTemplateSkillRepositor
     private final JobTemplateSkillQueryBuilder queryBuilder;
 
     @Override
+    @Transactional
     public List<JobTemplateSkill> replaceForJobTemplate(Long jobTemplateId, List<JobTemplateSkill> mappings) {
-        jpaRepository.deleteByJobTemplateId(jobTemplateId);
-        jpaRepository.flush();
+        if (jobTemplateId != null) {
+            List<JobTemplateSkill> existing = findByJobTemplateId(jobTemplateId);
+            if (!existing.isEmpty()) {
+                jpaRepository.deleteAll(existing);
+                jpaRepository.flush();
+            }
+        }
         if (mappings == null || mappings.isEmpty()) {
             return Collections.emptyList();
         }
@@ -31,7 +41,13 @@ public class JobTemplateSkillRepositoryImpl implements JobTemplateSkillRepositor
 
     @Override
     public List<JobTemplateSkill> findByJobTemplateId(Long jobTemplateId) {
-        return jpaRepository.findByJobTemplateId(jobTemplateId);
+        if (jobTemplateId == null) {
+            return Collections.emptyList();
+        }
+        return queryBuilder.selectAllByFilters(JobTemplateSkillSearchFilter.builder()
+                .jobTemplateId(jobTemplateId)
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override
@@ -39,7 +55,10 @@ public class JobTemplateSkillRepositoryImpl implements JobTemplateSkillRepositor
         if (jobTemplateIds == null || jobTemplateIds.isEmpty()) {
             return Collections.emptyList();
         }
-        return jpaRepository.findByJobTemplateIdIn(jobTemplateIds);
+        return queryBuilder.selectAllByFilters(JobTemplateSkillSearchFilter.builder()
+                .jobTemplateIds(jobTemplateIds)
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override

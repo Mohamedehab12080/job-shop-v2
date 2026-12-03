@@ -1,5 +1,9 @@
 package com.jobshop.platform.matching.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
+import com.jobshop.lib.sql.db.adapter.model.dto.SortingInfo;
+import com.jobshop.lib.sql.db.adapter.model.generated.OrderDirections;
 import com.jobshop.platform.matching.api.repository.MatchAuditRepository;
 import com.jobshop.platform.matching.model.entity.MatchAudit;
 import com.jobshop.platform.matching.model.filter.MatchAuditSearchFilter;
@@ -11,8 +15,10 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class MatchAuditRepositoryImpl implements MatchAuditRepository {
+
     private final MatchAuditJPARepository jpaRepository;
     private final MatchAuditQueryBuilder queryBuilder;
 
@@ -23,7 +29,15 @@ public class MatchAuditRepositoryImpl implements MatchAuditRepository {
 
     @Override
     public List<MatchAudit> selectByJobSeekerIdAndPostId(Long jobSeekerId, Long postId) {
-        return jpaRepository.findByJobSeekerIdAndPostIdOrderByCreatedOnDesc(jobSeekerId, postId);
+        if (jobSeekerId == null || postId == null) {
+            return List.of();
+        }
+        return queryBuilder.selectAllByFilters(MatchAuditSearchFilter.builder()
+                .jobSeekerId(jobSeekerId)
+                .postId(postId)
+                .pagination(PaginationInfo.noPagination())
+                .sorting(new SortingInfo<>(MatchAuditSearchFilter.OrderByAttributes.CREATED_ON, OrderDirections.DESC))
+                .build());
     }
 
     @Override

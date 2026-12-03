@@ -11,9 +11,6 @@ import java.time.LocalDateTime;
 
 @Repository
 public interface NotificationJPARepository extends JpaRepository<Notification, Long> {
-    boolean existsBySourceEventKey(String sourceEventKey);
-
-    long countByRecipientUserIdAndIsReadFalse(Long recipientUserId);
 
     @Modifying
     @Query("UPDATE Notification n SET n.isRead = true, n.readOn = :readOn WHERE n.recipientUserId = :recipientUserId AND n.isRead = false")

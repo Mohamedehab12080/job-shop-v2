@@ -16,4 +16,5 @@ import lombok.experimental.SuperBuilder;
 public class NotificationSearchFilter extends SearchFilter<NotificationOrderAttribute> {
     private Long recipientUserId;
     private Boolean isRead;
+    private String sourceEventKey;
 }

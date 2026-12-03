@@ -1,5 +1,9 @@
 package com.jobshop.platform.application.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
+import com.jobshop.lib.sql.db.adapter.model.dto.SortingInfo;
+import com.jobshop.lib.sql.db.adapter.model.generated.OrderDirections;
 import com.jobshop.platform.application.api.repository.ApplicationQualificationRepository;
 import com.jobshop.platform.application.model.entity.ApplicationQualification;
 import com.jobshop.platform.application.model.filter.ApplicationQualificationSearchFilter;
@@ -9,34 +13,43 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class ApplicationQualificationRepositoryImpl implements ApplicationQualificationRepository {
+
     private final ApplicationQualificationJPARepository jpaRepository;
     private final ApplicationQualificationQueryBuilder queryBuilder;
 
     @Override
     public List<ApplicationQualification> insertAll(List<ApplicationQualification> qualifications) {
-        if (qualifications == null || qualifications.isEmpty()) {
-            return Collections.emptyList();
-        }
         return jpaRepository.saveAll(qualifications);
     }
 
     @Override
     public List<ApplicationQualification> selectByApplicationId(Long applicationId) {
-        return jpaRepository.findByApplicationIdOrderByIdAsc(applicationId);
+        if (applicationId == null) {
+            return List.of();
+        }
+        return queryBuilder.selectAllByFilters(ApplicationQualificationSearchFilter.builder()
+                .applicationId(applicationId)
+                .pagination(PaginationInfo.noPagination())
+                .sorting(new SortingInfo<>(ApplicationQualificationSearchFilter.OrderByAttributes.ID, OrderDirections.ASC))
+                .build());
     }
 
     @Override
     public List<ApplicationQualification> selectByApplicationIds(Collection<Long> applicationIds) {
         if (applicationIds == null || applicationIds.isEmpty()) {
-            return Collections.emptyList();
+            return List.of();
         }
-        return jpaRepository.findByApplicationIdInOrderByIdAsc(applicationIds);
+        return queryBuilder.selectAllByFilters(ApplicationQualificationSearchFilter.builder()
+                .applicationIds(applicationIds)
+                .pagination(PaginationInfo.noPagination())
+                .sorting(new SortingInfo<>(ApplicationQualificationSearchFilter.OrderByAttributes.ID, OrderDirections.ASC))
+                .build());
     }
 
     @Override

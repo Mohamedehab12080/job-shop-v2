@@ -22,6 +22,7 @@ import lombok.experimental.SuperBuilder;
 public class JobSeekerQualificationSearchFilter extends SearchFilter<JobSeekerQualificationSearchFilter.OrderByAttributes>
         implements SoftDeletionFiltered, CreationFiltered {
 
+    private Long id;
     private Long jobSeekerId;
     private Long qualificationId;
     private String qualificationDegree;

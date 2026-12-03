@@ -1,6 +1,7 @@
 package com.jobshop.platform.user.repository.impl;
 
 import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.user.api.repository.PasswordResetTokenRepository;
 import com.jobshop.platform.user.model.entity.PasswordResetToken;
 import com.jobshop.platform.user.model.filter.PasswordResetTokenSearchFilter;
@@ -16,6 +17,7 @@ import java.util.Optional;
 @LogClass
 @RequiredArgsConstructor
 public class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepository {
+
     private final PasswordResetTokenJPARepository jpaRepository;
     private final PasswordResetTokenQueryBuilder queryBuilder;
 
@@ -31,7 +33,15 @@ public class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepos
 
     @Override
     public Optional<PasswordResetToken> selectByToken(String token) {
-        return jpaRepository.findByToken(token);
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(PasswordResetTokenSearchFilter.builder()
+                        .token(token)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override

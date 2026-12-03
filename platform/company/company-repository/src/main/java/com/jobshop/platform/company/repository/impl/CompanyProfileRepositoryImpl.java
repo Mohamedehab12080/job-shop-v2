@@ -1,5 +1,7 @@
 package com.jobshop.platform.company.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.company.api.repository.CompanyProfileRepository;
 import com.jobshop.platform.company.model.entity.CompanyProfile;
 import com.jobshop.platform.company.model.filter.CompanyProfileSearchFilter;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class CompanyProfileRepositoryImpl implements CompanyProfileRepository {
 
@@ -30,7 +33,15 @@ public class CompanyProfileRepositoryImpl implements CompanyProfileRepository {
 
     @Override
     public Optional<CompanyProfile> selectByCompanyAdminId(Long companyAdminId) {
-        return jpaRepository.findByCompanyAdminId(companyAdminId);
+        if (companyAdminId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(CompanyProfileSearchFilter.builder()
+                        .companyAdminId(companyAdminId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override

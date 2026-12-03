@@ -4,6 +4,7 @@ import com.jobshop.lib.session.api.service.RequestContext;
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
 import com.jobshop.lib.sql.db.adapter.model.dto.QBCondition;
 import com.jobshop.platform.user.model.entity.Location;
+import com.jobshop.platform.user.model.entity.Location_;
 import com.jobshop.platform.user.model.filter.LocationSearchFilter;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
@@ -24,19 +25,20 @@ public class LocationQueryBuilder extends AbstractQueryBuilderV2<Location, Locat
         if (filter == null) {
             return conditions;
         }
-        addCreationFilters(conditions, filter);
+        super.addCreationFilters(conditions, filter);
+
         if (filter.getLocationValueLike() != null && !filter.getLocationValueLike().isBlank()) {
             conditions.add(QBCondition.builder()
-                    .placeHolder("locationLike")
+                    .placeHolder("locationValueLike")
                     .value("%" + filter.getLocationValueLike().trim().toLowerCase() + "%")
-                    .condition("LOWER(item.locationValue) LIKE :PH")
+                    .condition("LOWER(" + path(Location_.LOCATION_VALUE) + ") LIKE :PH")
                     .build());
         }
         if (filter.getExactLocationValue() != null && !filter.getExactLocationValue().isBlank()) {
             conditions.add(QBCondition.builder()
-                    .placeHolder("exactLocation")
+                    .placeHolder("exactLocationValue")
                     .value(filter.getExactLocationValue().trim().toLowerCase())
-                    .condition("LOWER(item.locationValue) = :PH")
+                    .condition("LOWER(" + path(Location_.LOCATION_VALUE) + ") = :PH")
                     .build());
         }
         return conditions;

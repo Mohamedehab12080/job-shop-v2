@@ -4,6 +4,7 @@ import com.jobshop.lib.session.api.service.RequestContext;
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
 import com.jobshop.lib.sql.db.adapter.model.dto.QBCondition;
 import com.jobshop.platform.matching.model.entity.AiSyncOutbox;
+import com.jobshop.platform.matching.model.entity.AiSyncOutbox_;
 import com.jobshop.platform.matching.model.filter.AiSyncOutboxSearchFilter;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
@@ -28,21 +29,21 @@ public class AiSyncOutboxQueryBuilder extends AbstractQueryBuilderV2<AiSyncOutbo
             conditions.add(QBCondition.builder()
                     .placeHolder("postId")
                     .value(filter.getPostId())
-                    .condition("item.postId = :PH")
+                    .condition(path(AiSyncOutbox_.POST_ID) + " = :PH")
                     .build());
         }
         if (filter.getEventType() != null && !filter.getEventType().isBlank()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("eventType")
-                    .value(filter.getEventType().trim().toUpperCase())
-                    .condition("UPPER(item.eventType) = :PH")
+                    .value(filter.getEventType().trim())
+                    .condition(path(AiSyncOutbox_.EVENT_TYPE) + " = :PH")
                     .build());
         }
         if (filter.getSyncStatus() != null && !filter.getSyncStatus().isBlank()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("syncStatus")
-                    .value(filter.getSyncStatus().trim().toUpperCase())
-                    .condition("UPPER(item.syncStatus) = :PH")
+                    .value(filter.getSyncStatus().trim())
+                    .condition(path(AiSyncOutbox_.SYNC_STATUS) + " = :PH")
                     .build());
         }
         return conditions;

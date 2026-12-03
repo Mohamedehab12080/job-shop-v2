@@ -4,6 +4,8 @@ import com.jobshop.lib.session.api.service.RequestContext;
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
 import com.jobshop.lib.sql.db.adapter.model.dto.QBCondition;
 import com.jobshop.platform.user.model.entity.PasswordResetToken;
+import com.jobshop.platform.user.model.entity.PasswordResetToken_;
+import com.jobshop.platform.user.model.entity.User_;
 import com.jobshop.platform.user.model.filter.PasswordResetTokenSearchFilter;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
@@ -13,7 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class PasswordResetTokenQueryBuilder extends AbstractQueryBuilderV2<PasswordResetToken, PasswordResetTokenSearchFilter> {
+public class PasswordResetTokenQueryBuilder
+        extends AbstractQueryBuilderV2<PasswordResetToken, PasswordResetTokenSearchFilter> {
 
     public PasswordResetTokenQueryBuilder(EntityManager em, RequestContext context) {
         super(em, context);
@@ -27,28 +30,28 @@ public class PasswordResetTokenQueryBuilder extends AbstractQueryBuilderV2<Passw
         }
         if (filter.getToken() != null && !filter.getToken().isBlank()) {
             conditions.add(QBCondition.builder()
-                    .placeHolder("tokenValue")
+                    .placeHolder("token")
                     .value(filter.getToken().trim())
-                    .condition("item.token = :PH")
+                    .condition(path(PasswordResetToken_.TOKEN) + " = :PH")
                     .build());
         }
         if (filter.getUserId() != null) {
             conditions.add(QBCondition.builder()
                     .placeHolder("userId")
                     .value(filter.getUserId())
-                    .condition("item.user.id = :PH")
+                    .condition(path(PasswordResetToken_.USER, User_.ID) + " = :PH")
                     .build());
         }
         if (Boolean.TRUE.equals(filter.getOnlyUnused())) {
             conditions.add(QBCondition.builder()
-                    .condition("item.usedOn IS NULL")
+                    .condition(path(PasswordResetToken_.USED_ON) + " IS NULL")
                     .build());
         }
         if (filter.getExpiresAfter() != null) {
             conditions.add(QBCondition.builder()
                     .placeHolder("expiresAfter")
                     .value(filter.getExpiresAfter())
-                    .condition("item.expiresOn > :PH")
+                    .condition(path(PasswordResetToken_.EXPIRES_ON) + " >= :PH")
                     .build());
         }
         return conditions;
@@ -56,6 +59,8 @@ public class PasswordResetTokenQueryBuilder extends AbstractQueryBuilderV2<Passw
 
     @Override
     public void setParameters(TypedQuery<?> query, List<QBCondition> conditions) {
-        super.setParameters(query, conditions.stream().filter(c -> c.getPlaceHolder() != null).toList());
+        super.setParameters(query, conditions.stream()
+                .filter(condition -> condition.getPlaceHolder() != null)
+                .toList());
     }
 }

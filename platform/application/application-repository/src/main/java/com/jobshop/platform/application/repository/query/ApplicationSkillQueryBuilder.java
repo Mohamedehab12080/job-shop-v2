@@ -4,6 +4,8 @@ import com.jobshop.lib.session.api.service.RequestContext;
 import com.jobshop.lib.sql.db.adapter.api.service.AbstractQueryBuilderV2;
 import com.jobshop.lib.sql.db.adapter.model.dto.QBCondition;
 import com.jobshop.platform.application.model.entity.ApplicationSkill;
+import com.jobshop.platform.application.model.entity.ApplicationSkill_;
+import com.jobshop.platform.application.model.entity.Application_;
 import com.jobshop.platform.application.model.filter.ApplicationSkillSearchFilter;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
@@ -28,28 +30,28 @@ public class ApplicationSkillQueryBuilder extends AbstractQueryBuilderV2<Applica
             conditions.add(QBCondition.builder()
                     .placeHolder("applicationId")
                     .value(filter.getApplicationId())
-                    .condition("item.application.id = :PH")
+                    .condition(path(ApplicationSkill_.APPLICATION, Application_.ID) + " = :PH")
                     .build());
         }
         if (filter.getApplicationIds() != null && !filter.getApplicationIds().isEmpty()) {
             conditions.add(QBCondition.builder()
                     .placeHolder("applicationIds")
                     .value(filter.getApplicationIds())
-                    .condition("item.application.id IN :PH")
+                    .condition(path(ApplicationSkill_.APPLICATION, Application_.ID) + " IN :PH")
                     .build());
         }
         if (filter.getSkillId() != null) {
             conditions.add(QBCondition.builder()
                     .placeHolder("skillId")
                     .value(filter.getSkillId())
-                    .condition("item.skillId = :PH")
+                    .condition(path(ApplicationSkill_.SKILL_ID) + " = :PH")
                     .build());
         }
         if (filter.getMatched() != null) {
             conditions.add(QBCondition.builder()
                     .placeHolder("matched")
                     .value(filter.getMatched())
-                    .condition("item.matched = :PH")
+                    .condition(path(ApplicationSkill_.MATCHED) + " = :PH")
                     .build());
         }
         return conditions;

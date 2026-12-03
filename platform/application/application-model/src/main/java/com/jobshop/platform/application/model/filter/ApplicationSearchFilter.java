@@ -24,6 +24,7 @@ import lombok.experimental.SuperBuilder;
 public class ApplicationSearchFilter extends SearchFilter<ApplicationSearchFilter.OrderByAttributes>
         implements ActivationFiltered, SoftDeletionFiltered, CreationFiltered {
 
+    private Long id;
     private Long jobSeekerId;
     private Long postId;
     private ApplicationStatus status;

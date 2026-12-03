@@ -1,5 +1,7 @@
 package com.jobshop.platform.jobseeker.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerSkillRepository;
 import com.jobshop.platform.jobseeker.model.entity.JobSeekerSkill;
 import com.jobshop.platform.jobseeker.model.filter.JobSeekerSkillSearchFilter;
@@ -12,8 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class JobSeekerSkillRepositoryImpl implements JobSeekerSkillRepository {
+
     private final JobSeekerSkillJPARepository jpaRepository;
     private final JobSeekerSkillQueryBuilder queryBuilder;
 
@@ -29,17 +33,42 @@ public class JobSeekerSkillRepositoryImpl implements JobSeekerSkillRepository {
 
     @Override
     public Optional<JobSeekerSkill> selectById(Long id) {
-        return jpaRepository.findByIdAndSoftDeletionIsDeletedFalse(id);
+        if (id == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(JobSeekerSkillSearchFilter.builder()
+                        .id(id)
+                        .isDeleted(false)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public Optional<JobSeekerSkill> selectByJobSeekerIdAndSkillId(Long jobSeekerId, Long skillId) {
-        return jpaRepository.findByJobSeekerIdAndSkillId(jobSeekerId, skillId);
+        if (jobSeekerId == null || skillId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(JobSeekerSkillSearchFilter.builder()
+                        .jobSeekerId(jobSeekerId)
+                        .skillId(skillId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
     public List<JobSeekerSkill> selectActiveByJobSeekerId(Long jobSeekerId) {
-        return jpaRepository.findByJobSeekerIdAndSoftDeletionIsDeletedFalse(jobSeekerId);
+        if (jobSeekerId == null) {
+            return List.of();
+        }
+        return queryBuilder.selectAllByFilters(JobSeekerSkillSearchFilter.builder()
+                .jobSeekerId(jobSeekerId)
+                .isDeleted(false)
+                .pagination(PaginationInfo.noPagination())
+                .build());
     }
 
     @Override

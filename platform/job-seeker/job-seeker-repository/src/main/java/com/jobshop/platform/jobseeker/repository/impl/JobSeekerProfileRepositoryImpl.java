@@ -1,5 +1,7 @@
 package com.jobshop.platform.jobseeker.repository.impl;
 
+import com.jobshop.lib.logger.annotation.LogClass;
+import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.platform.jobseeker.api.repository.JobSeekerProfileRepository;
 import com.jobshop.platform.jobseeker.model.entity.JobSeekerProfile;
 import com.jobshop.platform.jobseeker.model.filter.JobSeekerProfileSearchFilter;
@@ -12,8 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@LogClass
 @RequiredArgsConstructor
 public class JobSeekerProfileRepositoryImpl implements JobSeekerProfileRepository {
+
     private final JobSeekerProfileJPARepository jpaRepository;
     private final JobSeekerProfileQueryBuilder queryBuilder;
 
@@ -29,7 +33,15 @@ public class JobSeekerProfileRepositoryImpl implements JobSeekerProfileRepositor
 
     @Override
     public Optional<JobSeekerProfile> selectByJobSeekerId(Long jobSeekerId) {
-        return jpaRepository.findByJobSeekerId(jobSeekerId);
+        if (jobSeekerId == null) {
+            return Optional.empty();
+        }
+        return queryBuilder.selectAllByFilters(JobSeekerProfileSearchFilter.builder()
+                        .jobSeekerId(jobSeekerId)
+                        .pagination(PaginationInfo.builder().pageSize(1).build())
+                        .build())
+                .stream()
+                .findFirst();
     }
 
     @Override
