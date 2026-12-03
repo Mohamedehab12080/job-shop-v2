@@ -24,6 +24,7 @@ def test_api_end_to_end_lifecycle(tmp_path: Path):
     with _client_with_isolated_engine(tmp_path) as client:
         health_res = client.get("/health")
         assert health_res.status_code == 200
+        assert "X-Process-Time-Ms" in health_res.headers
         assert health_res.json()["modelLoaded"] is True
 
         upsert_res = client.post(

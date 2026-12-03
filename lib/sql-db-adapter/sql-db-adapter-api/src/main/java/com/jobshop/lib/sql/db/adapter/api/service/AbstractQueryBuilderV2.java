@@ -131,7 +131,12 @@ public abstract class AbstractQueryBuilderV2<ENTITY, FILTER extends SearchFilter
             String orderByStr = orderBy.attributeName();
 
             if (orderBy.isLocalized()) {
-                AppLanguages lang = context.get(CommonRequestContextKeys.REQUEST_LANGUAGE, AppLanguages.class);
+                AppLanguages lang = context != null
+                        ? context.get(CommonRequestContextKeys.REQUEST_LANGUAGE, AppLanguages.class)
+                        : null;
+                if (lang == null) {
+                    lang = AppLanguages.defaultLanguage();
+                }
                 orderByStr += lang.attributePostfix();
             }
             return " ORDER BY " + orderByStr + " " + sortingInfo.getDir();

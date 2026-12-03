@@ -36,10 +36,19 @@ public class SortingInfo<SORTING_ATTR extends Enum<SORTING_ATTR> & OrderAttribut
 
     @SuppressWarnings("unchecked")
     public OrderAttributes getOrderAttribute(Class<? extends SearchFilter<? extends OrderAttributes>> filterClass) {
-        Type superClass = filterClass.getGenericSuperclass();
-        if (superClass instanceof ParameterizedType parameterizedType) {
-            Type type = parameterizedType.getActualTypeArguments()[0];
-            return (OrderAttributes) Enum.valueOf((Class) type, this.by);
+        Class<?> current = filterClass;
+        while (current != null && SearchFilter.class.isAssignableFrom(current)) {
+            Type superClass = current.getGenericSuperclass();
+            if (superClass instanceof ParameterizedType parameterizedType) {
+                for (Type arg : parameterizedType.getActualTypeArguments()) {
+                    if (arg instanceof Class<?> argClass
+                            && argClass.isEnum()
+                            && OrderAttributes.class.isAssignableFrom(argClass)) {
+                        return (OrderAttributes) Enum.valueOf((Class) argClass, this.by);
+                    }
+                }
+            }
+            current = current.getSuperclass();
         }
         throw new IllegalStateException("Invalid SearchFilter Class: " + filterClass.getCanonicalName());
     }
