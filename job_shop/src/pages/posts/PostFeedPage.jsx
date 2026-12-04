@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import { Add, AutoAwesome, Business, LocationOn, Search } from "@mui/icons-material";
 import { matchingApi, postApi } from "../../api";
-import { ROLES, normalizeRole } from "../../utils/rbac";
+import { ROLES, isAdminRole, normalizeRole } from "../../utils/rbac";
 import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
 import StatusBadge from "../../components/common/StatusBadge";
@@ -31,7 +31,7 @@ export default function PostFeedPage({ searchMode = false }) {
   const role = normalizeRole(auth.role || auth.user?.role);
 
   const isSeekerFeed = !searchMode && role === ROLES.JOB_SEEKER;
-  const canPublish = role === ROLES.COMPANY_ADMIN || role === ROLES.EMPLOYER;
+  const canPublish = isAdminRole(role) || role === ROLES.EMPLOYER;
 
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);

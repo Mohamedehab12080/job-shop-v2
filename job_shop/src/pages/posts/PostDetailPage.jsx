@@ -18,7 +18,7 @@ import {
 import { Check, Close, Delete, Download, Edit } from "@mui/icons-material";
 import { applicationApi, fileApi, jobSeekerApi, postApi } from "../../api";
 import { useToast } from "../../context/ToastContext";
-import { ROLES, normalizeRole } from "../../utils/rbac";
+import { ROLES, isAdminRole, normalizeRole } from "../../utils/rbac";
 import PageHeader from "../../components/common/PageHeader";
 import StatusBadge from "../../components/common/StatusBadge";
 import SkillChipList from "../../components/common/SkillChipList";
@@ -62,7 +62,7 @@ export default function PostDetailPage() {
           setCvs(safeList);
           if (safeList[0]?.id) setSelectedCvId(safeList[0].id);
         }
-      } else if (role === ROLES.EMPLOYER || role === ROLES.COMPANY_ADMIN) {
+      } else if (isAdminRole(role) || role === ROLES.EMPLOYER) {
         try {
           const ranked = await applicationApi.getRankedPostApplications(targetPostId);
           setRankedApps(Array.isArray(ranked) ? ranked : []);
@@ -133,7 +133,7 @@ export default function PostDetailPage() {
     return <Alert severity="error">{error || "Job post not found."}</Alert>;
   }
 
-  const canManage = role === ROLES.EMPLOYER || role === ROLES.COMPANY_ADMIN;
+  const canManage = isAdminRole(role) || role === ROLES.EMPLOYER;
   const matchPct = Math.round(eligibility?.matchPercentage ?? 0);
 
   return (
