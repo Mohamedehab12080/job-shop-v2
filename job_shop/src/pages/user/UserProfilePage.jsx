@@ -62,18 +62,16 @@ export default function UserProfilePage() {
   const isOwn = !userId || profile?.reqUser || Number(userId) === Number(auth.userId);
 
   const openContactsEditor = () => {
-    const entries = Object.entries(profile?.contacts || {}).map(([key, value]) => ({ key, value }));
-    setContactRows(entries.length ? entries : [{ key: "phone", value: "" }]);
+    const raw = profile?.contacts;
+    const entries = Array.isArray(raw) ? raw : Object.values(raw || {});
+    setContactRows(entries.length ? [...entries] : [""]);
     setContactsModalOpen(true);
   };
 
   const handleSaveContacts = async () => {
-    const map = {};
-    contactRows.forEach(({ key, value }) => {
-      if (key.trim() && value.trim()) map[key.trim()] = value.trim();
-    });
+    const list = contactRows.map((c) => String(c || "").trim()).filter(Boolean);
     try {
-      const updated = await userApi.updateContacts(map);
+      const updated = await userApi.updateContacts(list);
       setProfile(updated);
       dispatch(getUserProfile());
       setContactsModalOpen(false);
@@ -127,7 +125,9 @@ export default function UserProfilePage() {
     return <Alert severity="error">{error || "Profile unavailable."}</Alert>;
   }
 
-  const contactsList = Object.entries(profile.contacts || {});
+  const contactsList = Array.isArray(profile.contacts)
+    ? profile.contacts
+    : Object.values(profile.contacts || {});
 
   return (
     <Box>
@@ -201,8 +201,8 @@ export default function UserProfilePage() {
           </Typography>
         ) : (
           <Stack direction="row" flexWrap="wrap" gap={1}>
-            {contactsList.map(([label, val]) => (
-              <Chip key={label} label={`${label}: ${val}`} variant="outlined" />
+            {contactsList.map((val, idx) => (
+              <Chip key={`${val}-${idx}`} label={val} variant="outlined" />
             ))}
           </Stack>
         )}
@@ -212,27 +212,17 @@ export default function UserProfilePage() {
         <DialogTitle fontWeight={700}>Update Contacts</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ mt: 1 }}>
-            {contactRows.map((row, idx) => (
+            {contactRows.map((val, idx) => (
               <Stack key={idx} direction="row" spacing={1} alignItems="center">
-                <TextField
-                  size="small"
-                  label="Channel"
-                  value={row.key}
-                  onChange={(e) =>
-                    setContactRows((prev) =>
-                      prev.map((r, i) => (i === idx ? { ...r, key: e.target.value } : r))
-                    )
-                  }
-                  sx={{ width: 160 }}
-                />
                 <TextField
                   fullWidth
                   size="small"
-                  label="Value"
-                  value={row.value}
+                  label={`Contact #${idx + 1}`}
+                  placeholder="Phone, LinkedIn URL, or handle"
+                  value={val}
                   onChange={(e) =>
                     setContactRows((prev) =>
-                      prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
+                      prev.map((r, i) => (i === idx ? e.target.value : r))
                     )
                   }
                 />
@@ -248,7 +238,7 @@ export default function UserProfilePage() {
             <Button
               size="small"
               startIcon={<Add />}
-              onClick={() => setContactRows((prev) => [...prev, { key: "", value: "" }])}
+              onClick={() => setContactRows((prev) => [...prev, ""])}
               sx={{ alignSelf: "flex-start" }}
             >
               Add Contact

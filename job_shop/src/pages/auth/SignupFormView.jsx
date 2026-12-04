@@ -19,8 +19,12 @@ import {
   Typography,
 } from "@mui/material";
 import { CloudUpload } from "@mui/icons-material";
-import { FILE_DOMAINS, fileApi, userApi } from "../../api";
-import { registerCompanyUser, registerJobSeekerUser } from "../../store/Auth/Action";
+import { FILE_DOMAINS, fileApi, jobSeekerApi, userApi } from "../../api";
+import {
+  getUserProfile,
+  registerCompanyUser,
+  registerJobSeekerUser,
+} from "../../store/Auth/Action";
 import { useToast } from "../../context/ToastContext";
 import { validateFileForDomain } from "../../utils/fileHelpers";
 
@@ -41,6 +45,7 @@ export default function SignupFormView({ onSuccess }) {
   const auth = useSelector((state) => state.auth);
   const { showSuccess, showError } = useToast();
   const [locations, setLocations] = useState([]);
+  const [pendingAvatar, setPendingAvatar] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
@@ -61,15 +66,14 @@ export default function SignupFormView({ onSuccess }) {
       password: "",
       address: "",
       gender: "M",
-      picture: "",
       phone: "",
       linkedin: "",
     },
     validationSchema: signupSchema,
     onSubmit: async (values) => {
-      const contacts = {};
-      if (values.phone.trim()) contacts.phone = values.phone.trim();
-      if (values.linkedin.trim()) contacts.linkedin = values.linkedin.trim();
+      const contacts = [];
+      if (values.phone.trim()) contacts.push(values.phone.trim());
+      if (values.linkedin.trim()) contacts.push(values.linkedin.trim());
 
       const common = {
         userName: values.userName.trim(),
@@ -79,7 +83,6 @@ export default function SignupFormView({ onSuccess }) {
         password: values.password,
         address: values.address.trim() || undefined,
         gender: values.accountType === "jobSeeker" ? values.gender : undefined,
-        picture: values.picture || undefined,
         contacts,
       };
 
@@ -89,16 +92,35 @@ export default function SignupFormView({ onSuccess }) {
           : registerJobSeekerUser(common);
 
       const res = await dispatch(action);
-      if (res.ok) {
-        showSuccess("Account created successfully! Check your inbox if email verification is enabled.");
-        if (typeof onSuccess === "function") onSuccess(res.data);
-      } else if (res.error?.fieldErrors) {
-        formik.setErrors(res.error.fieldErrors);
+      if (!res.ok) {
+        if (res.error?.fieldErrors) {
+          formik.setErrors(res.error.fieldErrors);
+        }
+        return;
       }
+
+      // Upload avatar only after signup returns an authenticated JWT session.
+      if (pendingAvatar) {
+        setUploadingAvatar(true);
+        try {
+          const uploaded = await fileApi.uploadFile(FILE_DOMAINS.USER_AVATAR, pendingAvatar);
+          if (uploaded?.fid && values.accountType === "jobSeeker") {
+            await jobSeekerApi.updateMyPicture(uploaded.fid);
+            await dispatch(getUserProfile());
+          }
+        } catch (err) {
+          showError(err?.message || "Account created, but avatar upload failed.");
+        } finally {
+          setUploadingAvatar(false);
+        }
+      }
+
+      showSuccess("Account created successfully! Check your inbox if email verification is enabled.");
+      if (typeof onSuccess === "function") onSuccess(res.data);
     },
   });
 
-  const handleAvatarUpload = async (event) => {
+  const handleAvatarSelect = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const check = validateFileForDomain(file, FILE_DOMAINS.USER_AVATAR);
@@ -106,19 +128,7 @@ export default function SignupFormView({ onSuccess }) {
       showError(check.error);
       return;
     }
-
-    setUploadingAvatar(true);
-    try {
-      const uploaded = await fileApi.uploadFile(FILE_DOMAINS.USER_AVATAR, file);
-      if (uploaded?.fid) {
-        formik.setFieldValue("picture", uploaded.fid);
-        showSuccess("Avatar uploaded.");
-      }
-    } catch (err) {
-      showError(err?.message || "Avatar upload skipped or failed.");
-    } finally {
-      setUploadingAvatar(false);
-    }
+    setPendingAvatar(file);
   };
 
   return (
@@ -267,18 +277,29 @@ export default function SignupFormView({ onSuccess }) {
           >
             {uploadingAvatar
               ? "Uploading..."
-              : formik.values.picture
-              ? `Avatar attached (${formik.values.picture})`
-              : "Upload Avatar (Optional)"}
-            <input hidden type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleAvatarUpload} />
+              : pendingAvatar
+              ? `Avatar selected (${pendingAvatar.name})`
+              : "Select Avatar (Optional)"}
+            <input hidden type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleAvatarSelect} />
           </Button>
+          {pendingAvatar ? (
+            <Button size="small" color="inherit" onClick={() => setPendingAvatar(null)} sx={{ ml: 1 }}>
+              Clear
+            </Button>
+          ) : null}
           <Typography variant="caption" color="text.secondary" sx={{ ml: 1.5 }}>
             PNG/JPG/WEBP up to 5 MB
           </Typography>
         </Box>
 
-        <Button type="submit" fullWidth variant="contained" size="large" disabled={auth.loading}>
-          {auth.loading ? "Creating account..." : "Create Account"}
+        <Button
+          type="submit"
+          fullWidth
+          variant="contained"
+          size="large"
+          disabled={auth.loading || uploadingAvatar}
+        >
+          {auth.loading || uploadingAvatar ? "Creating account..." : "Create Account"}
         </Button>
       </Stack>
     </form>

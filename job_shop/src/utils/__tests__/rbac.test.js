@@ -16,10 +16,11 @@ describe("rbac helpers", () => {
   });
 
   test("resolves default landing paths and human labels", () => {
-    expect(getDefaultHomePath(ROLES.ADMIN)).toBe("/admin/catalog");
+    expect(getDefaultHomePath(ROLES.ADMIN)).toBe("/company/dashboard");
     expect(getDefaultHomePath(ROLES.COMPANY_ADMIN)).toBe("/company/dashboard");
     expect(getDefaultHomePath(ROLES.EMPLOYER)).toBe("/employer/workspace");
     expect(getDefaultHomePath(ROLES.JOB_SEEKER)).toBe("/");
+    expect(getRoleLabel(ROLES.ADMIN)).toBe("Company Admin");
     expect(getRoleLabel(ROLES.COMPANY_ADMIN)).toBe("Company Admin");
   });
 });

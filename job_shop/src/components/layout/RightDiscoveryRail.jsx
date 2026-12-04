@@ -15,7 +15,7 @@ import {
 import { AutoAwesome, Business, PersonAdd, PersonRemove, Search } from "@mui/icons-material";
 import { userApi } from "../../api";
 import { useToast } from "../../context/ToastContext";
-import { ROLES, getRoleLabel, normalizeRole } from "../../utils/rbac";
+import { ROLES, getRoleLabel, isAdminRole, normalizeRole } from "../../utils/rbac";
 import AuthenticatedFileImage from "../common/AuthenticatedFileImage";
 
 export default function RightDiscoveryRail() {
@@ -163,7 +163,7 @@ export default function RightDiscoveryRail() {
               Launch AI Career Studio
             </Button>
           ) : null}
-          {role === ROLES.COMPANY_ADMIN ? (
+          {isAdminRole(role) ? (
             <Button
               variant="contained"
               startIcon={<Business />}
