@@ -91,7 +91,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     private final ApplicationMapper mapper;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public ApplicationEligibilityVTO checkApplicationEligibility(Long postId) {
         JobSeeker seeker = jobSeekerProfileService.getOrCreateCurrentJobSeeker();
         MatchEvaluation evaluation = matchingService.evaluateMatchForCurrentSeeker(
@@ -189,7 +189,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public ApplicationPageVTO getMyApplications(Integer page, Integer size) {
         int safePage = page != null && page >= 0 ? page : 0;
         int safeSize = size != null && size > 0 ? Math.min(size, 100) : 20;

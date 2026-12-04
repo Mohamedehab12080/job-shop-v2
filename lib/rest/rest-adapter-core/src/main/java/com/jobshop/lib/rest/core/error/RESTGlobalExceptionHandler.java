@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -145,6 +146,15 @@ public class RESTGlobalExceptionHandler {
         ErrorVTO errorVTO = ErrorVTO.of(RESTErrors.INVALID_REQUEST);
         errorVTO.setReqBodyErrors(List.of("The request body can't be read"));
         return ResponseEntity.status(BAD_REQUEST).body(errorVTO);
+    }
+
+    /** A multipart upload that exceeds the container / Spring multipart limit. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorVTO> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException _ex, WebRequest request) {
+        log.warn("{}: {}", _ex.getClass().getSimpleName(), _ex.getMessage());
+        ErrorVTO errorVTO = ErrorVTO.of(RESTErrors.INVALID_REQUEST);
+        errorVTO.setReqBodyErrors(List.of("Uploaded file exceeds the maximum permitted size"));
+        return ResponseEntity.status(PAYLOAD_TOO_LARGE).body(errorVTO);
     }
 
     @ExceptionHandler(Exception.class)

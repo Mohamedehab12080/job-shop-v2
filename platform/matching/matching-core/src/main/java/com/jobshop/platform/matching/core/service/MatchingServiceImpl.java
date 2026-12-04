@@ -60,7 +60,7 @@ public class MatchingServiceImpl implements MatchingService {
     private final MatchingMapper mapper;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public MatchingFeedPageVTO getMatchedFeed(Integer page, Integer size) {
         int safePage = page != null && page >= 0 ? page : 0;
         int safeSize = size != null && size > 0 ? Math.min(size, 100) : 20;
