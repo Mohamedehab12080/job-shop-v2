@@ -34,7 +34,7 @@ export default function RecommendationStudioPage() {
 
   useEffect(() => {
     Promise.all([
-      catalogApi.getSkills({ size: 200 }),
+      catalogApi.getSkills({ size: 100 }),
       jobSeekerApi.getMySkillsAndQualifications().catch(() => null),
     ])
       .then(([skills, inv]) => {

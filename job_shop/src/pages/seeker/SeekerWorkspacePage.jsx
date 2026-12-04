@@ -92,8 +92,8 @@ export default function SeekerWorkspacePage() {
           ? jobSeekerApi.getSkillsAndQualifications(jobSeekerId)
           : jobSeekerApi.getMySkillsAndQualifications(),
         seekerTargetId ? jobSeekerApi.getJobSeekerCvs(seekerTargetId) : Promise.resolve([]),
-        catalogApi.getSkills({ size: 200 }),
-        catalogApi.getQualifications({ size: 200 }),
+        catalogApi.getSkills({ size: 100 }),
+        catalogApi.getQualifications({ size: 100 }),
       ]);
 
       setInventory(inv || { skills: [], qualifications: [] });

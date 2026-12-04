@@ -100,9 +100,9 @@ export default function CompanyDashboardPage() {
         companyApi.getCompanyFields(myComp.id),
         companyApi.getCompanyEmployers(myComp.id),
         catalogApi.getFields({ availableForCompany: true, size: 100 }),
-        catalogApi.getSkills({ size: 200 }),
-        catalogApi.getQualifications({ size: 200 }),
-        catalogApi.getJobTemplates({ size: 200 }),
+        catalogApi.getSkills({ size: 100 }),
+        catalogApi.getQualifications({ size: 100 }),
+        catalogApi.getJobTemplates({ size: 100 }),
       ]);
       setFields(Array.isArray(flds) ? flds : []);
       setEmployers(Array.isArray(emps) ? emps : []);

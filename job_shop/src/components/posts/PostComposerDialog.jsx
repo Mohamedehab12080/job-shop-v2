@@ -80,8 +80,8 @@ export default function PostComposerDialog({ open, editingPost = null, onClose, 
     async function loadOptions() {
       try {
         const [sk, ql] = await Promise.all([
-          catalogApi.getSkills({ size: 200 }),
-          catalogApi.getQualifications({ size: 200 }),
+          catalogApi.getSkills({ size: 100 }),
+          catalogApi.getQualifications({ size: 100 }),
         ]);
         setSkills(Array.isArray(sk) ? sk : []);
         setQuals(Array.isArray(ql) ? ql : []);
