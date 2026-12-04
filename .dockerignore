@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+.kodra
+docs
+job_shop
+ai-service
+**/target
+*.log
+_files

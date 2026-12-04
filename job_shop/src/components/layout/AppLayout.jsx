@@ -37,7 +37,7 @@ import {
 import { Logout } from "../../store/Auth/Action";
 import { fetchNotifications } from "../../store/notification/notificationSlice";
 import { useThemeMode } from "../../context/ThemeContext";
-import { ROLES, getRoleLabel, normalizeRole } from "../../utils/rbac";
+import { ROLES, getRoleLabel, isAdminRole, normalizeRole } from "../../utils/rbac";
 import AuthenticatedFileImage from "../common/AuthenticatedFileImage";
 import RightDiscoveryRail from "./RightDiscoveryRail";
 
@@ -73,12 +73,19 @@ export default function AppLayout({ children }) {
       );
     }
 
-    if (role === ROLES.COMPANY_ADMIN) {
-      items.push({
-        to: "/company/dashboard",
-        label: "Company Hub",
-        icon: <Business fontSize="small" />,
-      });
+    if (isAdminRole(role)) {
+      items.push(
+        {
+          to: "/company/dashboard",
+          label: "Company Hub",
+          icon: <Business fontSize="small" />,
+        },
+        {
+          to: "/admin/catalog",
+          label: "Catalog & AI",
+          icon: <AdminPanelSettings fontSize="small" />,
+        }
+      );
     }
 
     if (role === ROLES.EMPLOYER) {
@@ -86,14 +93,6 @@ export default function AppLayout({ children }) {
         to: "/employer/workspace",
         label: "Employer Desk",
         icon: <Business fontSize="small" />,
-      });
-    }
-
-    if (role === ROLES.ADMIN) {
-      items.push({
-        to: "/admin/catalog",
-        label: "Catalog & AI",
-        icon: <AdminPanelSettings fontSize="small" />,
       });
     }
 

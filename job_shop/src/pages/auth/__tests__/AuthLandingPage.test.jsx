@@ -36,7 +36,7 @@ function renderWithProviders(ui, initialRoute = "/signin") {
         <MemoryRouter initialEntries={[initialRoute]}>
           <Routes>
             <Route path="/signin" element={ui} />
-            <Route path="/admin/catalog" element={<div>Admin Catalog View</div>} />
+            <Route path="/company/dashboard" element={<div>Company Dashboard View</div>} />
           </Routes>
         </MemoryRouter>
       </ToastProvider>
@@ -48,6 +48,7 @@ describe("AuthLandingPage", () => {
   beforeEach(() => {
     localStorage.clear();
     jest.clearAllMocks();
+    userApi.findAllLocationValues.mockResolvedValue(["Cairo", "Alexandria"]);
   });
 
   test("signs in admin user with OpenAPI AuthResponseVTO and navigates to role dashboard", async () => {
@@ -85,8 +86,44 @@ describe("AuthLandingPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Admin Catalog View")).toBeInTheDocument();
+      expect(screen.getByText("Company Dashboard View")).toBeInTheDocument();
     });
     expect(localStorage.getItem("jwt")).toBe("jwt-token-123");
+  });
+
+  test("submits job seeker signup with contacts as List<String> array", async () => {
+    authApi.signupJobSeeker.mockResolvedValue({
+      token: "new-seeker-jwt",
+      userId: 5,
+      email: "seeker@jobshop.local",
+      userName: "seeker1",
+      role: "ROLE_JOB_SEEKER",
+      scopes: ["240001"],
+    });
+    userApi.getCurrentUser.mockResolvedValue({
+      id: 5,
+      userName: "seeker1",
+      role: "ROLE_JOB_SEEKER",
+    });
+
+    renderWithProviders(<AuthLandingPage initialTab={1} />);
+
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/username/i), { target: { value: "seeker1" } });
+      fireEvent.change(screen.getByLabelText("Email"), { target: { value: "seeker@jobshop.local" } });
+      fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Password123!" } });
+      fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: "+201001122334" } });
+      fireEvent.click(screen.getByRole("button", { name: /^create account$/i }));
+    });
+
+    await waitFor(() => {
+      expect(authApi.signupJobSeeker).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userName: "seeker1",
+          email: "seeker@jobshop.local",
+          contacts: ["+201001122334"],
+        })
+      );
+    });
   });
 });

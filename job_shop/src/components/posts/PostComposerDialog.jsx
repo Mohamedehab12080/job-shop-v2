@@ -14,7 +14,7 @@ import { CloudUpload } from "@mui/icons-material";
 import { FILE_DOMAINS, catalogApi, companyApi, fileApi, postApi, userApi } from "../../api";
 import { useToast } from "../../context/ToastContext";
 import { validateFileForDomain } from "../../utils/fileHelpers";
-import { ROLES, normalizeRole } from "../../utils/rbac";
+import { ROLES, isAdminRole, normalizeRole } from "../../utils/rbac";
 
 const titleOf = (item) =>
   item?.title?.titleEn || item?.title?.titleAr || item?.title || `#${item?.id}`;
@@ -86,7 +86,7 @@ export default function PostComposerDialog({ open, editingPost = null, onClose, 
         setSkills(Array.isArray(sk) ? sk : []);
         setQuals(Array.isArray(ql) ? ql : []);
 
-        if (role === ROLES.COMPANY_ADMIN) {
+        if (isAdminRole(role)) {
           const comp = await companyApi.getMyCompany();
           const flds = await companyApi.getCompanyFields(comp.id);
           setCompanyFields(Array.isArray(flds) ? flds : []);

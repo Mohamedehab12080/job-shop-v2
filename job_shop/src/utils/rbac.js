@@ -28,7 +28,6 @@ export function normalizeRole(rawRole) {
 export function getRoleLabel(rawRole) {
   switch (normalizeRole(rawRole)) {
     case ROLES.ADMIN:
-      return "Platform Admin";
     case ROLES.COMPANY_ADMIN:
       return "Company Admin";
     case ROLES.EMPLOYER:
@@ -40,10 +39,22 @@ export function getRoleLabel(rawRole) {
   }
 }
 
+export function isAdminRole(rawRole) {
+  const canonical = normalizeRole(rawRole);
+  return canonical === ROLES.ADMIN || canonical === ROLES.COMPANY_ADMIN;
+}
+
 export function hasAnyRole(userRole, allowedRoles = []) {
   if (!allowedRoles || allowedRoles.length === 0) return true;
   const canonical = normalizeRole(userRole);
-  return allowedRoles.map(normalizeRole).includes(canonical);
+  const normalizedAllowed = allowedRoles.map(normalizeRole);
+  if (
+    canonical === ROLES.ADMIN &&
+    normalizedAllowed.includes(ROLES.COMPANY_ADMIN)
+  ) {
+    return true;
+  }
+  return normalizedAllowed.includes(canonical);
 }
 
 export function hasScope(scopes = [], requiredScope) {
@@ -55,7 +66,6 @@ export function hasScope(scopes = [], requiredScope) {
 export function getDefaultHomePath(role) {
   switch (normalizeRole(role)) {
     case ROLES.ADMIN:
-      return "/admin/catalog";
     case ROLES.COMPANY_ADMIN:
       return "/company/dashboard";
     case ROLES.EMPLOYER:
