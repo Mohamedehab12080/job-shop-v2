@@ -2,5 +2,4 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
-MOD_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-"${ROOT_DIR}/scripts/generate-swagger.sh" "${MOD_DIR}" "common-model" "com.jobshop.lib.common" "com/jobshop/lib/common"
+exec "${ROOT_DIR}/scripts/generate-swagger.sh" lib-common "$@"

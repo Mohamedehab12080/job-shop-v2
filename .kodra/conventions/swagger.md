@@ -24,12 +24,12 @@ Module specs `$ref` shared `lib/` schemas instead of redefining them, and `opena
 
 - Base path: `/api/v1/<plural-resource>` (and `/api/v1/auth/*` for public auth).
 - Never edit generated files (`**/model/generated/**`, `**/controller/generated/**`); `_merged_spec.yaml` is git-ignored.
-- Run `platform/<module>/_swagger/generate.bat` (or `mvn process-sources -Pservice-swagger-models` / `-Pservice-swagger-controllers`) to regenerate models (`<module>-model`) and controller interfaces (`<module>-core`).
+- Run `platform/<module>/_swagger/generate.bat` (or `scripts/generate-swagger.bat service-<module>` / `scripts/generate-swagger.bat --all`) configured via [`scripts/swagger-modules.json`](../../scripts/swagger-modules.json) and Maven profiles `service-swagger-models` / `service-swagger-controllers` to regenerate models (`<module>-model`) and controller interfaces (`<module>-core`).
 - Interactive Swagger UI (`/swagger-ui.html`) is served by `jobshop-app` via `springdoc-openapi`.
 - Update [`job_shop/.docs/api-migration-map.md`](../../job_shop/.docs/api-migration-map.md) on every contract change.
 
 ## Recipe
 
-1. Author `<module>-common.yaml` and `<module>-<tag>.yaml` referencing `lib/common` & `lib/user-adapter` schemas, plus `generate.bat` / `generate.sh`.
-2. Regenerate models/interfaces via `_swagger/generate.bat` (or Maven `service-swagger-models` / `service-swagger-controllers` profiles).
+1. Author `<module>-common.yaml` and `<module>-<tag>.yaml` referencing `lib/common` & `lib/user-adapter` schemas, register the module in `scripts/swagger-modules.json`, and add `_swagger/generate.{bat,sh}`.
+2. Regenerate models/interfaces via `scripts/generate-swagger.bat <module-key>` (or `_swagger/generate.bat`).
 3. Implement `<Tag>ControllerImpl implements <Tag>Controller` (`_operationId` methods, `@Secured` scopes, delegating to `<Tag>Service`) and verify `/v3/api-docs`.

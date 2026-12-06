@@ -1,0 +1,231 @@
+{
+  "sharedModels": {
+    "alwaysDelete": [
+      "AppLanguages.java",
+      "ErrorVTO.java"
+    ],
+    "ownedByModule": {
+      "lib-common": [
+        "DescriptionTO.java",
+        "LightLookupVTO.java",
+        "LookupDTO.java",
+        "LookupResultSet.java",
+        "LookupVTO.java",
+        "NewRecordVTO.java",
+        "RecordAttributeVTO.java",
+        "TitleTO.java"
+      ],
+      "lib-sql-db-adapter": [
+        "OrderDirections.java"
+      ],
+      "lib-user-adapter": [
+        "CreationVTO.java",
+        "Genders.java",
+        "LightUserResultSet.java",
+        "LightUserVTO.java",
+        "ModificationVTO.java"
+      ],
+      "service-notification": [
+        "NotificationType.java"
+      ]
+    }
+  },
+  "modules": {
+    "lib-common": {
+      "pathPrefix": "/lib/common",
+      "packagePrefix": "com.jobshop.lib.common",
+      "tasks": {
+        "model": {
+          "modulePath": "/common-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        }
+      }
+    },
+    "lib-service-context": {
+      "pathPrefix": "/lib/service-context",
+      "packagePrefix": "com.jobshop.lib.service.context",
+      "tasks": {
+        "model": {
+          "modulePath": "/service-context-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        }
+      }
+    },
+    "lib-sql-db-adapter": {
+      "pathPrefix": "/lib/sql-db-adapter",
+      "packagePrefix": "com.jobshop.lib.sql.db.adapter",
+      "tasks": {
+        "model": {
+          "modulePath": "/sql-db-adapter-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        }
+      }
+    },
+    "lib-user-adapter": {
+      "pathPrefix": "/lib/user-adapter",
+      "packagePrefix": "com.jobshop.lib.user.adapter",
+      "tasks": {
+        "model": {
+          "modulePath": "/user-adapter-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        }
+      }
+    },
+    "service-application": {
+      "pathPrefix": "/platform/application",
+      "packagePrefix": "com.jobshop.platform.application",
+      "tasks": {
+        "model": {
+          "modulePath": "/application-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/application-core"
+        }
+      }
+    },
+    "service-catalog": {
+      "pathPrefix": "/platform/catalog",
+      "packagePrefix": "com.jobshop.platform.catalog",
+      "tasks": {
+        "model": {
+          "modulePath": "/catalog-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/catalog-core"
+        }
+      }
+    },
+    "service-company": {
+      "pathPrefix": "/platform/company",
+      "packagePrefix": "com.jobshop.platform.company",
+      "tasks": {
+        "model": {
+          "modulePath": "/company-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/company-core"
+        }
+      }
+    },
+    "service-file": {
+      "pathPrefix": "/platform/file",
+      "packagePrefix": "com.jobshop.platform.file",
+      "tasks": {
+        "model": {
+          "modulePath": "/file-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/file-core"
+        }
+      }
+    },
+    "service-job-seeker": {
+      "pathPrefix": "/platform/job-seeker",
+      "packagePrefix": "com.jobshop.platform.jobseeker",
+      "tasks": {
+        "model": {
+          "modulePath": "/job-seeker-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/job-seeker-core"
+        }
+      }
+    },
+    "service-matching": {
+      "pathPrefix": "/platform/matching",
+      "packagePrefix": "com.jobshop.platform.matching",
+      "tasks": {
+        "model": {
+          "modulePath": "/matching-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/matching-core"
+        }
+      }
+    },
+    "service-notification": {
+      "pathPrefix": "/platform/notification",
+      "packagePrefix": "com.jobshop.platform.notification",
+      "tasks": {
+        "model": {
+          "modulePath": "/notification-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/notification-core"
+        }
+      }
+    },
+    "service-post": {
+      "pathPrefix": "/platform/post",
+      "packagePrefix": "com.jobshop.platform.post",
+      "tasks": {
+        "model": {
+          "modulePath": "/post-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/post-core"
+        }
+      }
+    },
+    "service-user": {
+      "pathPrefix": "/platform/user",
+      "packagePrefix": "com.jobshop.platform.user",
+      "tasks": {
+        "model": {
+          "modulePath": "/user-model",
+          "delete": {
+            "ifIsTargetModule": [],
+            "ifNotTargetModule": []
+          }
+        },
+        "core": {
+          "modulePath": "/user-core"
+        }
+      }
+    }
+  }
+}
