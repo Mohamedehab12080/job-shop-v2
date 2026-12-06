@@ -1,10 +1,10 @@
 # Library structure conventions (`lib/`)
 
-Defines how the shared infrastructure libraries (modeled on `D:\Projects\common lib` / `algoora.lib`) live directly inside the Job Shop repository under `lib/` instead of an external Maven/Nexus repository.
+Defines how the shared infrastructure libraries (`com.jobshop.lib`) live directly inside the Job Shop repository under `lib/` instead of an external Maven/Nexus repository.
 
-## 1. Included vs. Excluded Modules from `common lib`
+## 1. Included vs. Excluded Modules
 
-Job Shop embeds the core runtime, persistence, security, messaging, AI, and testing libraries in `lib/` and omits Algoora-internal DevOps/hardware adapters:
+Job Shop embeds the core runtime, persistence, security, messaging, AI, and testing libraries in `lib/` and omits internal DevOps/hardware adapters:
 
 | Library Folder (`lib/<name>`) | Prefix | Included in Job Shop | Role in Job Shop |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Job Shop embeds the core runtime, persistence, security, messaging, AI, and test
 | `ai-adapter` | `18` | Yes | `AIAdapterConfig`, `AIDomains(1801)`, `AIErrors`, `@ImportAIAdapter` — base contract used by `matching/adapter/ai-matching-adapter` |
 | `id-counter` | `13` | Optional | `ctr_*` structured ID generator (include if encoded IDs are added; otherwise standard `IDENTITY` PKs apply) |
 | `swagger`, `unit-test` | — | Yes | Shared OpenAPI config & unified JUnit/Mockito/Spring-Test starter |
-| `vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter` | `15`–`17` | Excluded | Algoora internal Git/ADO/GitHub/PDF/QR tooling — not required for Job Shop runtime |
+| `vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter` | `15`–`17` | Excluded | Internal Git/ADO/GitHub/PDF/QR tooling — not required for Job Shop runtime |
 
 ## 2. Folder & Package Rules (`common lib` Standard)
 

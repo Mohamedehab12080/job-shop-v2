@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static com.jobshop.lib.common.model.enums.AppHeaders.X_ALGOORA_SERVICE_AUTH;
+import static com.jobshop.lib.common.model.enums.AppHeaders.X_JOBSHOP_SERVICE_AUTH;
 import static com.jobshop.lib.rest.model.config.ServiceAPIScopes.INTERNAL_SERVICE;
 import static com.jobshop.lib.security.model.enums.SecurityErrors.*;
 import static com.jobshop.lib.session.model.enums.CommonRequestContextKeys.*;
@@ -102,7 +102,7 @@ public class AuthenticationRESTFilterService implements AuthenticationFilterServ
     public void filterServiceAuthentication(Object... args) {
         HttpServletRequest request = (HttpServletRequest) args[0];
 
-        String serviceAuth = request.getHeader(X_ALGOORA_SERVICE_AUTH.restHeader);
+        String serviceAuth = request.getHeader(X_JOBSHOP_SERVICE_AUTH.restHeader);
         if (serviceAuth == null || !serviceAuth.startsWith(BASIC_PREFIX))
             throw new BusinessException(BASIC_AUTH_INVALID);
 

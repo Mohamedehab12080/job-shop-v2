@@ -1,6 +1,6 @@
 # Module documentation (`.docs`)
 
-Adapted directly from PIMS [`module-docs.md`](D:\Projects\comments\.algoora\kodra\conventions\module-docs.md). Every business module in `platform/<module>/` documents what it does today (and its target mapping / open concerns) inside `platform/<module>/.docs/`.
+Every business module in `platform/<module>/` documents what it does today (and its architecture mapping / open concerns) inside `platform/<module>/.docs/`.
 
 ## 1. Structure
 

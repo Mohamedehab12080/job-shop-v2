@@ -1,6 +1,6 @@
 # Database conventions
 
-Aligned with `D:\Projects\common lib\.algoora\kodra\concerns\liquibase.md` and `D:\Projects\comments\.algoora\kodra\conventions\database.md`.
+Aligned with the project Liquibase and persistence standards for MySQL 8 and H2 validation.
 
 ## 1. Schema
 

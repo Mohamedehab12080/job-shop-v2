@@ -1,12 +1,8 @@
 @echo off
-REM Windows equivalent of generate.sh. Keeps the window open after the run - on
-REM success AND on error - so the output (and any error) stays visible.
 setlocal
-cd /d "%~dp0"
-
-call algoora swagger generate -Mlib-user-adapter --debug
+set "ROOT_DIR=%~dp0..\..\.."
+call "%ROOT_DIR%\scripts\generate-swagger.bat" "%~dp0.." "user-adapter-model" "com.jobshop.lib.user.adapter" "com/jobshop/lib/user/adapter"
 set "code=%errorlevel%"
-
 echo.
 if "%code%"=="0" (
     echo Generation completed successfully.
@@ -14,5 +10,5 @@ if "%code%"=="0" (
     echo Generation FAILED ^(exit code %code%^) - see the errors above.
 )
 echo.
-pause
+if not defined CI pause
 exit /b %code%

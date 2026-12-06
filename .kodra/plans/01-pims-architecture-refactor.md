@@ -10,7 +10,7 @@
 
 1. **In-Repo `lib/` (No External Nexus):**
    - Core modules from `D:\Projects\common lib` live inside `lib/` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, plus `_test/user-adapter-mock` and `_test/security-adapter-mock`).
-   - Excluded Algoora DevOps-specific tools (`vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter`); `id-counter` remains optional.
+   - Excluded unnecessary DevOps tooling (`vcs-adapter`, `vcs-host-adapter`, `task-tracker-adapter`, `doc-generator-adapter`, `barcode-adapter`); `id-counter` remains optional.
    - Prefixes `10`–`20` reserved for `lib/`; prefixes `21`–`29` assigned to Job Shop's 9 `platform/` modules (`user` `21`, `catalog` `22`, `company` `23`, `job-seeker` `24`, `post` `25`, `application` `26`, `matching` `27`, `notification` `28`, `file` `29`).
 2. **Selected Toolchain Baseline — Option A (`Java 17 + Spring Boot 3.4.5 + Jackson 2`):**
    - Approved by developer on 2026-12-03 to match local JDK 17 (`17.0.12`) while preserving all `lib/` features (`ThreadLocal` + SLF4J `MDC`, JWT `<hidden>` log masking, `SecurityErrorResponses` `401 JWT_TOKEN-0005` / `403 JWT_TOKEN-0006` + filter-chain CORS, `RESTGlobalExceptionHandler`, `AbstractQueryBuilderV2`, `usr_user` mapping).

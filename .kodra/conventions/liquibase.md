@@ -1,6 +1,6 @@
 # Liquibase conventions
 
-Adopted from `D:\Projects\common lib\.algoora\kodra\conventions\liquibase.md` and `concerns/liquibase.md`. Replaces `spring.jpa.hibernate.ddl-auto=update`.
+Standard Liquibase schema governance replacing `spring.jpa.hibernate.ddl-auto=update`.
 
 ## 1. Layout
 

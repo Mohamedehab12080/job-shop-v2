@@ -1,10 +1,8 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-
-CALL algoora swagger generate -Mservice-matching --debug
+set "ROOT_DIR=%~dp0..\..\.."
+call "%ROOT_DIR%\scripts\generate-swagger.bat" "%~dp0.." "matching-model" "com.jobshop.platform.matching" "com/jobshop/platform/matching" "matching-core"
 set "code=%errorlevel%"
-
 echo.
 if "%code%"=="0" (
     echo Generation completed successfully.
@@ -12,5 +10,5 @@ if "%code%"=="0" (
     echo Generation FAILED ^(exit code %code%^) - see the errors above.
 )
 echo.
-pause
+if not defined CI pause
 exit /b %code%

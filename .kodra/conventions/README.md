@@ -1,6 +1,6 @@
 # Job Shop backend conventions
 
-Engineering conventions adapted from PIMS (`D:\Projects\comments\.algoora\kodra`) and the shared library (`D:\Projects\common lib\.algoora\kodra`), aligned with the Job Shop Graduation Project Thesis (`Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf`). New modules, in-repo `lib/` packages, and refactored code follow these rules; gaps in the current legacy code are recorded in [`platform/<module>/.docs/review/`](../../platform/.docs/README.md) and [`.kodra/concerns/`](../concerns/README.md).
+Engineering conventions aligned with the in-repo shared library (`lib/`) and the Job Shop Graduation Project Thesis (`Documents/Job_Shop_Graduation_Project_Thesis_EELU.pdf`). New modules, in-repo `lib/` packages, and refactored code follow these rules; gaps in the current legacy code are recorded in [`platform/<module>/.docs/review/`](../../platform/.docs/README.md) and [`.kodra/concerns/`](../concerns/README.md).
 
 ## Conventions
 

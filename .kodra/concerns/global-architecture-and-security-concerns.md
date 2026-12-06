@@ -60,6 +60,6 @@ Cross-cutting findings observed during the full scan of `D:\BOB Projects\Graduat
 ## 9. [Resolved] `common lib` Liquibase and pagination caveats to resolve during `lib/` port
 - **Severity:** Medium | **Confidence:** High
 - **Targets:**
-  - `D:\Projects\common lib\.algoora\kodra\concerns\liquibase.md` (#1 `catalog`, #2 master ordering, #7 reserved `user` table)
+  - Liquibase constraints (#1 `catalog`, #2 master ordering, #7 reserved `user` table)
   - `D:\Projects\comments\platform\.docs\README.md:175` (`PaginationInfo.noPagination()` 25-row cap)
 - **Resolution:** `SyncedUser` in `lib/user-adapter` maps to `usr_user` without hardcoded `@Table(catalog = ...)`; `PaginationInfo.noPagination()` was fixed to clear default `pageNum`/`pageSize` and return unbounded lookups, verified by `SqlDbAdapterPaginationAndSortingTest`.

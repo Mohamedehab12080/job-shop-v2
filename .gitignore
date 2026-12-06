@@ -42,7 +42,6 @@ jobshop/_liquibase/data/
 *_merged_spec.yaml
 .openapi-generator/
 **/src/main/java/openapi-generator/
-.algoora/config.yaml
 hs_err_pid*.log
 replay_pid*.log
 ai-service/.venv/

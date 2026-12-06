@@ -40,7 +40,7 @@
         <surefire.argLine>-Xms32m -Xmx256m -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -Xss256k -Djdk.net.URLClassPath.disableClassPathURLCheck=true -Xshare:off</surefire.argLine>
 
         <!-- Swagger / OpenAPI Codegen Attributes (Boot 3.4 / Jackson 2) -->
-        <swagger.yml.folder.path>../_swagger</swagger.yml.folder.path>
+        <swagger.yml.folder.path>${project.basedir}/../_swagger</swagger.yml.folder.path>
         <swagger.package.path.prefix/>
         <impsort.includes.path/>
         <formatter.includes.path/>
@@ -438,7 +438,7 @@
         <profile>
             <id>service-swagger-models</id>
             <properties>
-                <swagger.yml.folder.path>../_swagger</swagger.yml.folder.path>
+                <swagger.yml.folder.path>${project.basedir}/../_swagger</swagger.yml.folder.path>
                 <impsort.includes.path>**/model/generated/*.java</impsort.includes.path>
                 <formatter.includes.path>**/model/generated/*.java</formatter.includes.path>
             </properties>
@@ -472,7 +472,7 @@
         <profile>
             <id>service-swagger-controllers</id>
             <properties>
-                <swagger.yml.folder.path>../_swagger</swagger.yml.folder.path>
+                <swagger.yml.folder.path>${project.basedir}/../_swagger</swagger.yml.folder.path>
                 <impsort.includes.path>**/controller/generated/*.java</impsort.includes.path>
                 <formatter.includes.path>**/controller/generated/*.java</formatter.includes.path>
             </properties>
