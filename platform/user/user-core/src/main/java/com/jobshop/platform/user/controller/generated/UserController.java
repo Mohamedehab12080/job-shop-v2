@@ -8,6 +8,7 @@ package com.jobshop.platform.user.controller.generated;
 import com.jobshop.lib.common.model.vto.ErrorVTO;
 import com.jobshop.platform.user.model.generated.FollowToggleVTO;
 import com.jobshop.platform.user.model.generated.UpdateContactsRequest;
+import com.jobshop.platform.user.model.generated.UpdateUserProfileRequest;
 import com.jobshop.platform.user.model.generated.UserProfileVTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -165,5 +166,24 @@ public interface UserController {
 
     ResponseEntity<UserProfileVTO> _updateContacts(
             @Parameter(name = "UpdateContactsRequest", description = "", required = true) @Valid @RequestBody UpdateContactsRequest updateContactsRequest);
+
+    /**
+     * PUT /api/v1/users/me : Update authenticated caller account profile without overwriting omitted fields
+     *
+     * @param updateUserProfileRequest
+     *            (required)
+     *
+     * @return OK (status code 200) or Bad Request (status code 400)
+     */
+    @Operation(operationId = "updateCurrentUser", summary = "Update authenticated caller account profile without overwriting omitted fields", tags = {
+            "User" }, responses = { @ApiResponse(responseCode = "200", description = "OK", content = {
+                    @Content(mediaType = "application/json", schema = @Schema(implementation = UserProfileVTO.class)) }),
+                    @ApiResponse(responseCode = "400", description = "Bad Request", content = {
+                            @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorVTO.class)) }) })
+    @RequestMapping(method = RequestMethod.PUT, value = "/api/v1/users/me", produces = {
+            "application/json" }, consumes = { "application/json" })
+
+    ResponseEntity<UserProfileVTO> _updateCurrentUser(
+            @Parameter(name = "UpdateUserProfileRequest", description = "", required = true) @Valid @RequestBody UpdateUserProfileRequest updateUserProfileRequest);
 
 }

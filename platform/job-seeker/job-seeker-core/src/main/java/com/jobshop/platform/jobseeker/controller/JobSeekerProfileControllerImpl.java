@@ -66,4 +66,10 @@ public class JobSeekerProfileControllerImpl implements JobSeekerProfileControlle
     public ResponseEntity<JobSeekerStatusVTO> _deleteMyCv(Long cvId) {
         return ResponseEntity.ok(cvService.deleteMyCv(cvId));
     }
+
+    @Override
+    @Secured({SecurityAPIScopes.SC_MANAGE_SEEKER_PROFILE})
+    public ResponseEntity<JobSeekerCvVTO> _analyzeMyCv(Long cvId) {
+        return ResponseEntity.ok(cvService.analyzeMyCv(cvId));
+    }
 }

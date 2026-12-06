@@ -6,20 +6,13 @@ import com.jobshop.lib.user.adapter.model.entity.CreationAudit;
 import com.jobshop.lib.user.adapter.model.entity.ModificationAudit;
 import com.jobshop.lib.user.adapter.model.interfaces.CreationAudited;
 import com.jobshop.lib.user.adapter.model.interfaces.ModificationAudited;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "js_job_seeker_cv")
@@ -48,6 +41,18 @@ public class JobSeekerCv implements CreationAudited, ModificationAudited {
 
     @Column(name = "file_fid", nullable = false, length = 30)
     private String fileFid;
+
+    @Column(name = "ats_score")
+    private Integer atsScore;
+
+    @Column(name = "ats_grade", length = 30)
+    private String atsGrade;
+
+    @Column(name = "analysis_json", length = 4000)
+    private String analysisJson;
+
+    @Column(name = "analyzed_on")
+    private LocalDateTime analyzedOn;
 
     @Embedded
     @Builder.Default

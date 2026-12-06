@@ -169,36 +169,50 @@ class JobSeekerModuleIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userName").value("Alice Dev"));
 
-        // 5. Seeker A saves skills & qualifications
+        // 5. Seeker A saves skills (1-10 level & mapped category) & qualifications
         MvcResult invRes = mockMvc.perform(put("/api/v1/job-seekers/me/skills-qualifications")
                         .header("Authorization", "Bearer " + seekerAJwt)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(SaveSkillsQualificationsRequest.builder()
-                                .skills(List.of(SkillItemRequest.builder().skillId(skillId).skillDegree("ADVANCED").build()))
+                                .skills(List.of(SkillItemRequest.builder().skillId(skillId).skillLevel(8).build()))
                                 .qualifications(List.of(QualificationItemRequest.builder().qualificationId(qualId).qualificationDegree("EXCELLENT").build()))
                                 .build())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.skills[0].skillTitleEn").value("Kotlin"))
+                .andExpect(jsonPath("$.skills[0].skillLevel").value(8))
+                .andExpect(jsonPath("$.skills[0].skillCategory").value("Advanced"))
                 .andExpect(jsonPath("$.qualifications[0].qualificationTitleEn").value("B.Sc. Computer Science"))
                 .andReturn();
         JsonNode invNode = objectMapper.readTree(invRes.getResponse().getContentAsString());
         long skillEntryId = invNode.get("skills").get(0).get("id").asLong();
         long qualEntryId = invNode.get("qualifications").get(0).get("id").asLong();
 
-        // 6. Seeker A uploads unified CV
+        // 6. Seeker A uploads unified CV & triggers ATS extraction/score analysis
+        String resumeText = "Alice Developer\nalice@example.com | +20 100 555 0100 | https://github.com/alice\n"
+                + "Summary\nSoftware engineer with 3 years experience in Java and Docker.\n"
+                + "Experience\nBuilt REST services improving throughput by 40%.\n"
+                + "Education\nB.Sc. Computer Science\nSkills\nJava, Docker, SQL, Spring Boot, React\n";
         MvcResult cvRes = mockMvc.perform(post("/api/v1/job-seekers/me/cvs")
                         .header("Authorization", "Bearer " + seekerAJwt)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(UploadCvRequest.builder()
                                 .fileName("alice_cv.pdf")
                                 .contentType("application/pdf")
-                                .contentBase64(Base64.getEncoder().encodeToString("%PDF-1.4".getBytes(StandardCharsets.UTF_8)))
+                                .contentBase64(Base64.getEncoder().encodeToString(resumeText.getBytes(StandardCharsets.UTF_8)))
                                 .build())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.fileName").value("alice_cv.pdf"))
                 .andExpect(jsonPath("$.fileFid").isString())
+                .andExpect(jsonPath("$.atsScore").isNumber())
+                .andExpect(jsonPath("$.atsGrade").isString())
                 .andReturn();
         long cvId = objectMapper.readTree(cvRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(post("/api/v1/job-seekers/me/cvs/" + cvId + "/analyze")
+                        .header("Authorization", "Bearer " + seekerAJwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.atsScore").isNumber())
+                .andExpect(jsonPath("$.analysis.extractedData.email").value("alice@example.com"));
 
         // 7. Seeker B CANNOT delete Seeker A's skill or CV (403)
         mockMvc.perform(delete("/api/v1/job-seekers/me/skills/" + skillEntryId)

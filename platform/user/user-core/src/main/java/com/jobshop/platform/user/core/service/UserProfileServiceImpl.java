@@ -6,12 +6,14 @@ import com.jobshop.lib.sql.db.adapter.model.dto.PaginationInfo;
 import com.jobshop.lib.user.adapter.api.service.SyncedUserAdapterService;
 import com.jobshop.platform.user.api.repository.FollowRepository;
 import com.jobshop.platform.user.api.repository.UserRepository;
+import com.jobshop.platform.user.api.service.UserAccountService;
 import com.jobshop.platform.user.api.service.UserProfileService;
 import com.jobshop.platform.user.core.mapper.UserMapper;
 import com.jobshop.platform.user.model.entity.User;
 import com.jobshop.platform.user.model.enums.UserErrors;
 import com.jobshop.platform.user.model.filter.UserSearchFilter;
 import com.jobshop.platform.user.model.generated.UpdateContactsRequest;
+import com.jobshop.platform.user.model.generated.UpdateUserProfileRequest;
 import com.jobshop.platform.user.model.generated.UserProfileVTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,7 @@ public class UserProfileServiceImpl implements UserProfileService {
     private final UserRepository userRepository;
     private final FollowRepository followRepository;
     private final SyncedUserAdapterService syncedUserAdapterService;
+    private final UserAccountService userAccountService;
     private final UserMapper userMapper;
 
     @Override
@@ -35,6 +38,23 @@ public class UserProfileServiceImpl implements UserProfileService {
         Long currentUserId = syncedUserAdapterService.getCurrentUserId();
         User currentUser = getUserValidated(currentUserId);
         return enrich(currentUser, currentUserId);
+    }
+
+    @Override
+    @Transactional
+    public UserProfileVTO updateCurrentUserProfile(UpdateUserProfileRequest request) {
+        Long currentUserId = syncedUserAdapterService.getCurrentUserId();
+        User updated = userAccountService.updateUserAccount(
+                currentUserId,
+                request.getUserName(),
+                request.getFirstName(),
+                request.getLastName(),
+                request.getAddress(),
+                request.getGender(),
+                request.getPicture(),
+                request.getContacts()
+        );
+        return enrich(updated, currentUserId);
     }
 
     @Override

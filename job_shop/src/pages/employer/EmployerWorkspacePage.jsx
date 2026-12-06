@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { getUserProfile } from "../../store/Auth/Action";
 import {
   Box,
   Button,
@@ -21,6 +22,7 @@ import PostComposerDialog from "../../components/posts/PostComposerDialog";
 
 export default function EmployerWorkspacePage() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
   const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(true);
@@ -34,13 +36,10 @@ export default function EmployerWorkspacePage() {
     async function load() {
       setLoading(true);
       try {
-        const me = await userApi.getCurrentUser();
-        const empId = me?.employerId || auth.user?.employerId;
-        if (empId) {
-          const [prof, psts] = await Promise.all([
-            companyApi.getEmployerProfile(empId),
-            postApi.getEmployerPosts(empId),
-          ]);
+        const prof = await companyApi.getMyEmployerProfile().catch(() => null);
+        if (!active) return;
+        if (prof?.id) {
+          const psts = await postApi.getEmployerPosts(prof.id).catch(() => []);
           if (!active) return;
           setEmployer(prof);
           setPosts(Array.isArray(psts) ? psts : []);
@@ -51,6 +50,8 @@ export default function EmployerWorkspacePage() {
             department: prof.department || "",
           });
         } else {
+          const me = await userApi.getCurrentUser();
+          if (!active) return;
           setForm({
             userName: me?.userName || "",
             address: me?.address || "",
@@ -68,13 +69,20 @@ export default function EmployerWorkspacePage() {
     return () => {
       active = false;
     };
-  }, [auth.user?.employerId, showError]);
+  }, [auth.userId, showError]);
 
   const handleSave = async (e) => {
     e.preventDefault();
     try {
       const updated = await companyApi.updateMyEmployerProfile(form);
       setEmployer(updated);
+      setForm({
+        userName: updated.userName || "",
+        address: updated.address || "",
+        title: updated.title || "",
+        department: updated.department || "",
+      });
+      dispatch(getUserProfile());
       showSuccess("Employer profile updated.");
     } catch (err) {
       showError(err?.message || "Could not update profile.");

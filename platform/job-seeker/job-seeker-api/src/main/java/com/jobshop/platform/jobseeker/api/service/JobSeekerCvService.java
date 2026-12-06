@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface JobSeekerCvService {
     JobSeekerCvVTO uploadMyCv(UploadCvRequest request);
 
+    JobSeekerCvVTO analyzeMyCv(Long cvId);
+
     List<JobSeekerCvVTO> getJobSeekerCvs(Long jobSeekerId);
 
     JobSeekerStatusVTO deleteMyCv(Long cvId);

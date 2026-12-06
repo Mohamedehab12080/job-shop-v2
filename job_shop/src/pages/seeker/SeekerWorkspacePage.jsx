@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Alert,
   Autocomplete,
@@ -8,8 +8,11 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Collapse,
   Grid,
   IconButton,
+  LinearProgress,
+  MenuItem,
   Paper,
   Stack,
   Tab,
@@ -17,8 +20,9 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Add, CloudUpload, Delete, Download } from "@mui/icons-material";
+import { Add, AutoAwesome, CloudUpload, Delete, Download, ExpandMore } from "@mui/icons-material";
 import { FILE_DOMAINS, catalogApi, fileApi, jobSeekerApi } from "../../api";
+import { getUserProfile } from "../../store/Auth/Action";
 import { useToast } from "../../context/ToastContext";
 import { formatFileSize, validateFileForDomain } from "../../utils/fileHelpers";
 import PageHeader from "../../components/common/PageHeader";
@@ -28,8 +32,43 @@ import AuthenticatedFileImage from "../../components/common/AuthenticatedFileIma
 const catalogLabel = (x) =>
   x?.title?.titleEn || x?.title?.titleAr || x?.titleEn || `#${x?.id}`;
 
+const SKILL_LEVEL_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+function mapSkillCategory(level) {
+  const n = Number(level);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  if (n <= 3) return "Beginner";
+  if (n <= 7) return "Intermediate";
+  return "Advanced";
+}
+
+function atsGradeColor(grade) {
+  if (grade === "EXCELLENT") return "success";
+  if (grade === "GOOD") return "info";
+  if (grade === "FAIR") return "warning";
+  return "error";
+}
+
+function mapProfileToForm(prof) {
+  return {
+    userName: prof?.userName || "",
+    headline: prof?.headline || "",
+    summary: prof?.summary || "",
+    education: prof?.education || "",
+    employmentState: prof?.employmentState || "",
+    experience: prof?.experience || "",
+    address: prof?.address || "",
+    birthDate: prof?.birthDate ? String(prof.birthDate).slice(0, 10) : "",
+    linkedinUrl: prof?.linkedinUrl || "",
+    githubUrl: prof?.githubUrl || "",
+    portfolioUrl: prof?.portfolioUrl || "",
+    description: prof?.description || "",
+  };
+}
+
 export default function SeekerWorkspacePage() {
   const { jobSeekerId } = useParams();
+  const dispatch = useDispatch();
   const auth = useSelector((state) => state.auth);
   const { showSuccess, showError } = useToast();
 
@@ -43,24 +82,14 @@ export default function SeekerWorkspacePage() {
   const [allSkills, setAllSkills] = useState([]);
   const [allQuals, setAllQuals] = useState([]);
   const [selectedSkill, setSelectedSkill] = useState(null);
-  const [skillDegree, setSkillDegree] = useState("INTERMEDIATE");
+  const [skillLevel, setSkillLevel] = useState(5);
   const [selectedQual, setSelectedQual] = useState(null);
   const [qualDegree, setQualDegree] = useState("BACHELORS");
   const [uploadingCv, setUploadingCv] = useState(false);
+  const [analyzingCvId, setAnalyzingCvId] = useState(null);
+  const [expandedCvId, setExpandedCvId] = useState(null);
 
-  const [form, setForm] = useState({
-    userName: "",
-    headline: "",
-    summary: "",
-    education: "",
-    employmentState: "",
-    experience: "",
-    address: "",
-    linkedinUrl: "",
-    githubUrl: "",
-    portfolioUrl: "",
-    description: "",
-  });
+  const [form, setForm] = useState(() => mapProfileToForm(null));
 
   const isOwn = !jobSeekerId;
 
@@ -72,19 +101,7 @@ export default function SeekerWorkspacePage() {
         ? await jobSeekerApi.getProfileById(jobSeekerId)
         : await jobSeekerApi.getMyProfile();
       setProfile(prof);
-      setForm({
-        userName: prof.userName || "",
-        headline: prof.headline || "",
-        summary: prof.summary || "",
-        education: prof.education || "",
-        employmentState: prof.employmentState || "",
-        experience: prof.experience || "",
-        address: prof.address || "",
-        linkedinUrl: prof.linkedinUrl || "",
-        githubUrl: prof.githubUrl || "",
-        portfolioUrl: prof.portfolioUrl || "",
-        description: prof.description || "",
-      });
+      setForm(mapProfileToForm(prof));
 
       const seekerTargetId = jobSeekerId || prof.id;
       const [inv, cvList, skCatalog, qlCatalog] = await Promise.all([
@@ -97,7 +114,9 @@ export default function SeekerWorkspacePage() {
       ]);
 
       setInventory(inv || { skills: [], qualifications: [] });
-      setCvs(Array.isArray(cvList) ? cvList : []);
+      const loadedCvs = Array.isArray(cvList) ? cvList : [];
+      setCvs(loadedCvs);
+      if (loadedCvs[0]?.id) setExpandedCvId((prev) => prev || loadedCvs[0].id);
       setAllSkills(Array.isArray(skCatalog) ? skCatalog : []);
       setAllQuals(Array.isArray(qlCatalog) ? qlCatalog : []);
     } catch (err) {
@@ -114,8 +133,14 @@ export default function SeekerWorkspacePage() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     try {
-      const updated = await jobSeekerApi.updateMyProfile(form);
+      const payload = {
+        ...form,
+        birthDate: form.birthDate ? form.birthDate : undefined,
+      };
+      const updated = await jobSeekerApi.updateMyProfile(payload);
       setProfile(updated);
+      setForm(mapProfileToForm(updated));
+      dispatch(getUserProfile());
       showSuccess("Seeker profile saved.");
     } catch (err) {
       showError(err?.message || "Could not update profile.");
@@ -135,6 +160,7 @@ export default function SeekerWorkspacePage() {
       if (uploaded?.fid) {
         const updated = await jobSeekerApi.updateMyPicture(uploaded.fid);
         setProfile(updated);
+        dispatch(getUserProfile());
         showSuccess("Profile photo updated.");
       }
     } catch (err) {
@@ -144,12 +170,17 @@ export default function SeekerWorkspacePage() {
 
   const handleAddSkill = async () => {
     if (!selectedSkill?.id) return;
+    const numericLevel = Math.max(1, Math.min(10, Number(skillLevel) || 5));
     const existing = (inventory.skills || [])
       .filter((s) => s.skillId !== selectedSkill.id)
-      .map((s) => ({ skillId: s.skillId, skillDegree: s.skillDegree }));
+      .map((s) => ({
+        skillId: s.skillId,
+        skillLevel: s.skillLevel || undefined,
+        skillDegree: s.skillDegree,
+      }));
     try {
       const updated = await jobSeekerApi.saveMySkillsAndQualifications({
-        skills: [...existing, { skillId: selectedSkill.id, skillDegree }],
+        skills: [...existing, { skillId: selectedSkill.id, skillLevel: numericLevel }],
       });
       setInventory(updated);
       setSelectedSkill(null);
@@ -176,12 +207,12 @@ export default function SeekerWorkspacePage() {
     }
   };
 
-  const handleDeleteSkill = async (skillId) => {
+  const handleDeleteSkill = async (entryId) => {
     try {
-      await jobSeekerApi.deleteMySkill(skillId);
+      await jobSeekerApi.deleteMySkill(entryId);
       setInventory((prev) => ({
         ...prev,
-        skills: (prev.skills || []).filter((s) => s.skillId !== skillId),
+        skills: (prev.skills || []).filter((s) => s.id !== entryId),
       }));
       showSuccess("Skill removed.");
     } catch (err) {
@@ -189,12 +220,12 @@ export default function SeekerWorkspacePage() {
     }
   };
 
-  const handleDeleteQual = async (qualId) => {
+  const handleDeleteQual = async (entryId) => {
     try {
-      await jobSeekerApi.deleteMyQualification(qualId);
+      await jobSeekerApi.deleteMyQualification(entryId);
       setInventory((prev) => ({
         ...prev,
-        qualifications: (prev.qualifications || []).filter((q) => q.qualificationId !== qualId),
+        qualifications: (prev.qualifications || []).filter((q) => q.id !== entryId),
       }));
       showSuccess("Qualification removed.");
     } catch (err) {
@@ -220,11 +251,30 @@ export default function SeekerWorkspacePage() {
         contentType: file.type || "application/pdf",
       });
       setCvs((prev) => [savedCv, ...prev]);
-      showSuccess(`CV "${file.name}" uploaded.`);
+      if (savedCv?.id) setExpandedCvId(savedCv.id);
+      showSuccess(
+        savedCv?.atsScore != null
+          ? `CV "${file.name}" uploaded — ATS Score: ${savedCv.atsScore}/100.`
+          : `CV "${file.name}" uploaded.`
+      );
     } catch (err) {
       showError(err?.message || "CV upload failed.");
     } finally {
       setUploadingCv(false);
+    }
+  };
+
+  const handleAnalyzeCv = async (cvId) => {
+    setAnalyzingCvId(cvId);
+    try {
+      const analyzed = await jobSeekerApi.analyzeMyCv(cvId);
+      setCvs((prev) => prev.map((c) => (c.id === cvId ? analyzed : c)));
+      setExpandedCvId(cvId);
+      showSuccess(`ATS Validation Score: ${analyzed?.atsScore ?? 0}/100 (${analyzed?.atsGrade || "CHECKED"}).`);
+    } catch (err) {
+      showError(err?.message || "Could not analyze CV.");
+    } finally {
+      setAnalyzingCvId(null);
     }
   };
 
@@ -293,6 +343,38 @@ export default function SeekerWorkspacePage() {
 
           <form onSubmit={handleSaveProfile}>
             <Grid container spacing={2}>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Display Username"
+                  disabled={!isOwn}
+                  value={form.userName}
+                  onChange={(e) => setForm((p) => ({ ...p, userName: e.target.value }))}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Location / Address"
+                  disabled={!isOwn}
+                  value={form.address}
+                  onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="date"
+                  label="Birth Date"
+                  InputLabelProps={{ shrink: true }}
+                  disabled={!isOwn}
+                  value={form.birthDate}
+                  onChange={(e) => setForm((p) => ({ ...p, birthDate: e.target.value }))}
+                />
+              </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -367,6 +449,17 @@ export default function SeekerWorkspacePage() {
                 <TextField
                   fullWidth
                   multiline
+                  rows={2}
+                  label="Bio / About"
+                  disabled={!isOwn}
+                  value={form.description}
+                  onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  multiline
                   rows={3}
                   label="Professional Summary"
                   disabled={!isOwn}
@@ -405,12 +498,19 @@ export default function SeekerWorkspacePage() {
                     renderInput={(p) => <TextField {...p} label="Add Skill" />}
                   />
                   <TextField
+                    select
                     size="small"
-                    label="Level"
-                    value={skillDegree}
-                    onChange={(e) => setSkillDegree(e.target.value)}
-                    sx={{ width: 140 }}
-                  />
+                    label="Level (1-10)"
+                    value={skillLevel}
+                    onChange={(e) => setSkillLevel(Number(e.target.value))}
+                    sx={{ width: 175 }}
+                  >
+                    {SKILL_LEVEL_OPTIONS.map((lvl) => (
+                      <MenuItem key={lvl} value={lvl}>
+                        {lvl}/10 · {mapSkillCategory(lvl)}
+                      </MenuItem>
+                    ))}
+                  </TextField>
                   <Button variant="contained" onClick={handleAddSkill} disabled={!selectedSkill}>
                     <Add />
                   </Button>
@@ -418,13 +518,19 @@ export default function SeekerWorkspacePage() {
               ) : null}
 
               <Stack direction="row" flexWrap="wrap" gap={1}>
-                {(inventory.skills || []).map((s) => (
-                  <Chip
-                    key={s.skillId}
-                    label={`${s.skillTitleEn || s.skillTitleAr} (${s.skillDegree || "Listed"})`}
-                    onDelete={isOwn ? () => handleDeleteSkill(s.skillId) : undefined}
-                  />
-                ))}
+                {(inventory.skills || []).map((s) => {
+                  const cat = s.skillCategory || mapSkillCategory(s.skillLevel);
+                  const badge = s.skillLevel
+                    ? `${s.skillLevel}/10 · ${cat}`
+                    : s.skillDegree || "Listed";
+                  return (
+                    <Chip
+                      key={s.id || s.skillId}
+                      label={`${s.skillTitleEn || s.skillTitleAr} (${badge})`}
+                      onDelete={isOwn ? () => handleDeleteSkill(s.id) : undefined}
+                    />
+                  );
+                })}
               </Stack>
             </Paper>
           </Grid>
@@ -461,9 +567,9 @@ export default function SeekerWorkspacePage() {
               <Stack direction="row" flexWrap="wrap" gap={1}>
                 {(inventory.qualifications || []).map((q) => (
                   <Chip
-                    key={q.qualificationId}
+                    key={q.id || q.qualificationId}
                     label={`${q.qualificationTitleEn || q.qualificationTitleAr} (${q.qualificationDegree || "Earned"})`}
-                    onDelete={isOwn ? () => handleDeleteQual(q.qualificationId) : undefined}
+                    onDelete={isOwn ? () => handleDeleteQual(q.id) : undefined}
                   />
                 ))}
               </Stack>
@@ -502,41 +608,193 @@ export default function SeekerWorkspacePage() {
               description="Upload a PDF or Word resume so employers can review your snapshot when you apply."
             />
           ) : (
-            <Stack spacing={1.5}>
-              {cvs.map((cv) => (
-                <Paper key={cv.id} variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Box>
-                      <Typography fontWeight={700}>{cv.fileName}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        FID: {cv.fileFid} · {formatFileSize(cv.fileSize)}
-                      </Typography>
-                    </Box>
-                    <Stack direction="row" spacing={1}>
-                      {cv.fileFid ? (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<Download />}
-                          onClick={() => fileApi.triggerBrowserDownload(cv.fileFid, cv.fileName)}
-                        >
-                          Download
-                        </Button>
-                      ) : null}
-                      {isOwn ? (
-                        <IconButton
-                          size="small"
-                          color="error"
-                          aria-label="Delete CV"
-                          onClick={() => handleDeleteCv(cv.id)}
-                        >
-                          <Delete fontSize="small" />
-                        </IconButton>
-                      ) : null}
+            <Stack spacing={2}>
+              {cvs.map((cv) => {
+                const analysis = cv.analysis || null;
+                const extracted = analysis?.extractedData || null;
+                const breakdown = analysis?.breakdown || null;
+                const hasScore = cv.atsScore != null;
+                const isExpanded = expandedCvId === cv.id;
+                return (
+                  <Paper key={cv.id} variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
+                    <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} spacing={1.5}>
+                      <Box sx={{ flex: 1 }}>
+                        <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
+                          <Typography fontWeight={700}>{cv.fileName}</Typography>
+                          {hasScore ? (
+                            <Chip
+                              size="small"
+                              color={atsGradeColor(cv.atsGrade)}
+                              label={`ATS Score: ${cv.atsScore}/100 · ${cv.atsGrade || ""}`}
+                            />
+                          ) : (
+                            <Chip size="small" variant="outlined" label="ATS Not Checked" />
+                          )}
+                        </Stack>
+                        <Typography variant="caption" color="text.secondary">
+                          FID: {cv.fileFid} · {formatFileSize(cv.fileSize)}
+                          {extracted?.wordCount ? ` · ${extracted.wordCount} words` : ""}
+                        </Typography>
+                        {hasScore ? (
+                          <LinearProgress
+                            variant="determinate"
+                            value={Math.max(0, Math.min(100, cv.atsScore))}
+                            color={atsGradeColor(cv.atsGrade)}
+                            sx={{ mt: 1, height: 6, borderRadius: 3, maxWidth: 320 }}
+                          />
+                        ) : null}
+                      </Box>
+
+                      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                        {isOwn ? (
+                          <Button
+                            size="small"
+                            variant="contained"
+                            color="secondary"
+                            startIcon={<AutoAwesome />}
+                            disabled={analyzingCvId === cv.id}
+                            onClick={() => handleAnalyzeCv(cv.id)}
+                          >
+                            {analyzingCvId === cv.id ? "Analyzing..." : hasScore ? "Re-analyze ATS" : "Check ATS Score"}
+                          </Button>
+                        ) : null}
+                        {analysis ? (
+                          <Button
+                            size="small"
+                            variant="text"
+                            endIcon={
+                              <ExpandMore
+                                sx={{
+                                  transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                                  transition: "0.2s",
+                                }}
+                              />
+                            }
+                            onClick={() => setExpandedCvId(isExpanded ? null : cv.id)}
+                          >
+                            {isExpanded ? "Hide Report" : "ATS Report"}
+                          </Button>
+                        ) : null}
+                        {cv.fileFid ? (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<Download />}
+                            onClick={() => fileApi.triggerBrowserDownload(cv.fileFid, cv.fileName)}
+                          >
+                            Download
+                          </Button>
+                        ) : null}
+                        {isOwn ? (
+                          <IconButton
+                            size="small"
+                            color="error"
+                            aria-label="Delete CV"
+                            onClick={() => handleDeleteCv(cv.id)}
+                          >
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        ) : null}
+                      </Stack>
                     </Stack>
-                  </Stack>
-                </Paper>
-              ))}
+
+                    {analysis ? (
+                      <Collapse in={isExpanded} unmountOnExit>
+                        <Box sx={{ mt: 2.5, pt: 2, borderTop: "1px solid", borderColor: "divider" }}>
+                          <Grid container spacing={2}>
+                            <Grid item xs={12} md={6}>
+                              <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                                Extracted CV Details
+                              </Typography>
+                              <Stack spacing={0.5} sx={{ mb: 1.5 }}>
+                                {extracted?.fullName ? (
+                                  <Typography variant="body2"><strong>Candidate:</strong> {extracted.fullName}</Typography>
+                                ) : null}
+                                {extracted?.email ? (
+                                  <Typography variant="body2"><strong>Email:</strong> {extracted.email}</Typography>
+                                ) : null}
+                                {extracted?.phone ? (
+                                  <Typography variant="body2"><strong>Phone:</strong> {extracted.phone}</Typography>
+                                ) : null}
+                                {extracted?.yearsOfExperience != null ? (
+                                  <Typography variant="body2"><strong>Estimated Experience:</strong> {extracted.yearsOfExperience} yrs</Typography>
+                                ) : null}
+                                {extracted?.educationSummary ? (
+                                  <Typography variant="body2"><strong>Education:</strong> {extracted.educationSummary}</Typography>
+                                ) : null}
+                                {(extracted?.detectedSections || []).length > 0 ? (
+                                  <Typography variant="body2">
+                                    <strong>Detected Sections:</strong> {extracted.detectedSections.join(", ")}
+                                  </Typography>
+                                ) : null}
+                              </Stack>
+                              {(extracted?.extractedSkills || []).length > 0 ? (
+                                <Box>
+                                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                                    Extracted Skills ({extracted.extractedSkills.length}):
+                                  </Typography>
+                                  <Stack direction="row" flexWrap="wrap" gap={0.5}>
+                                    {extracted.extractedSkills.map((sk) => (
+                                      <Chip key={sk} size="small" label={sk} variant="outlined" color="primary" />
+                                    ))}
+                                  </Stack>
+                                </Box>
+                              ) : null}
+                            </Grid>
+
+                            <Grid item xs={12} md={6}>
+                              <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                                ATS Validation Breakdown
+                              </Typography>
+                              {breakdown ? (
+                                <Stack spacing={0.75} sx={{ mb: 1.5 }}>
+                                  {[
+                                    ["Contact & Links", breakdown.contactScore, breakdown.contactMax],
+                                    ["Core Resume Sections", breakdown.sectionsScore, breakdown.sectionsMax],
+                                    ["Impact & Action Verbs", breakdown.impactScore, breakdown.impactMax],
+                                    ["Skills Density", breakdown.skillsScore, breakdown.skillsMax],
+                                    ["Formatting Compliance", breakdown.formattingScore, breakdown.formattingMax],
+                                  ].map(([label, val, max]) => (
+                                    <Box key={label}>
+                                      <Stack direction="row" justifyContent="space-between">
+                                        <Typography variant="caption">{label}</Typography>
+                                        <Typography variant="caption" fontWeight={700}>{val ?? 0}/{max ?? 0}</Typography>
+                                      </Stack>
+                                      <LinearProgress
+                                        variant="determinate"
+                                        value={max ? Math.min(100, ((val || 0) / max) * 100) : 0}
+                                        sx={{ height: 5, borderRadius: 2 }}
+                                      />
+                                    </Box>
+                                  ))}
+                                </Stack>
+                              ) : null}
+
+                              {(analysis.warnings || []).map((w, idx) => (
+                                <Alert key={`w-${idx}`} severity="warning" sx={{ mb: 1, py: 0 }}>
+                                  {w}
+                                </Alert>
+                              ))}
+                              {(analysis.suggestions || []).length > 0 ? (
+                                <Box>
+                                  <Typography variant="caption" fontWeight={700} display="block">
+                                    ATS Recommendations:
+                                  </Typography>
+                                  <ul className="mt-1 list-disc pl-5 text-xs text-slate-600">
+                                    {analysis.suggestions.map((sg, idx) => (
+                                      <li key={`s-${idx}`}>{sg}</li>
+                                    ))}
+                                  </ul>
+                                </Box>
+                              ) : null}
+                            </Grid>
+                          </Grid>
+                        </Box>
+                      </Collapse>
+                    ) : null}
+                  </Paper>
+                );
+              })}
             </Stack>
           )}
         </Box>

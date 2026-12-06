@@ -57,6 +57,12 @@ public class EmployerControllerImpl implements EmployerController {
     }
 
     @Override
+    @Secured({SecurityAPIScopes.SC_EMPLOYER_SELF})
+    public ResponseEntity<EmployerVTO> _getMyEmployerProfile() {
+        return ResponseEntity.ok(employerService.getMyEmployerProfile());
+    }
+
+    @Override
     @Secured({SecurityAPIScopes.SC_PROVISION_EMPLOYER})
     public ResponseEntity<EmployerVTO> _provisionEmployer(ProvisionEmployerRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(employerService.provisionEmployer(request));

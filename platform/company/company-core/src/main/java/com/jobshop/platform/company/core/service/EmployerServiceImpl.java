@@ -183,6 +183,14 @@ public class EmployerServiceImpl implements EmployerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public EmployerVTO getMyEmployerProfile() {
+        Long callerUserId = syncedUserAdapterService.getCurrentUserId();
+        Employer employer = getEmployerByUserIdValidated(callerUserId);
+        return getEmployerProfile(employer.getId());
+    }
+
+    @Override
     @Transactional
     public EmployerVTO updateMyEmployerProfile(UpdateEmployerProfileRequest request) {
         Long callerUserId = syncedUserAdapterService.getCurrentUserId();

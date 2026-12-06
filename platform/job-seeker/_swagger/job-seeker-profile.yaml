@@ -141,3 +141,23 @@ paths:
                 $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerStatusVTO'
         '403':
           $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
+  /api/v1/job-seekers/me/cvs/{cvId}/analyze:
+    post:
+      tags:
+        - JobSeekerProfile
+      summary: Extract structured resume data and compute ATS validation score for an owned CV
+      operationId: analyzeMyCv
+      parameters:
+        - $ref: './job-seeker-common.yaml#/components/parameters/PPCvId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './job-seeker-common.yaml#/components/schemas/JobSeekerCvVTO'
+        '403':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'

@@ -71,20 +71,50 @@ public class UserAccountServiceImpl implements UserAccountService {
             String picture,
             List<String> contacts
     ) {
+        return updateUserAccount(userId, userName, null, null, address, null, picture, contacts);
+    }
+
+    @Override
+    @Transactional
+    public User updateUserAccount(
+            Long userId,
+            String userName,
+            String firstName,
+            String lastName,
+            String address,
+            String gender,
+            String picture,
+            List<String> contacts
+    ) {
         User user = getUserValidated(userId);
         if (userName != null && !userName.isBlank()) {
-            String trimmed = userName.trim();
-            user.setUserName(trimmed);
-            user.setFirstName(trimmed);
+            user.setUserName(userName.trim());
+        }
+        if (firstName != null) {
+            String trimmed = firstName.trim();
+            if (!trimmed.isEmpty()) {
+                user.setFirstName(trimmed);
+            }
+        }
+        if (lastName != null) {
+            String trimmed = lastName.trim();
+            user.setLastName(trimmed.isEmpty() ? null : trimmed);
         }
         if (address != null) {
             String trimmedAddress = address.trim();
             user.setAddress(trimmedAddress.isEmpty() ? null : trimmedAddress);
-            locationService.ensureLocationExists(trimmedAddress);
+            if (!trimmedAddress.isEmpty()) {
+                locationService.ensureLocationExists(trimmedAddress);
+            }
+        }
+        if (gender != null && !gender.isBlank()) {
+            user.setGender(gender.trim());
         }
         if (picture != null) {
             String trimmedPicture = picture.trim();
-            user.setPicture(trimmedPicture.isEmpty() ? null : trimmedPicture);
+            if (!trimmedPicture.isEmpty()) {
+                user.setPicture(trimmedPicture);
+            }
         }
         if (contacts != null) {
             user.getContacts().clear();

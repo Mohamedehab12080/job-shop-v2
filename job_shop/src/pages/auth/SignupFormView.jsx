@@ -19,7 +19,7 @@ import {
   Typography,
 } from "@mui/material";
 import { CloudUpload } from "@mui/icons-material";
-import { FILE_DOMAINS, fileApi, jobSeekerApi, userApi } from "../../api";
+import { FILE_DOMAINS, companyApi, fileApi, jobSeekerApi, userApi } from "../../api";
 import {
   getUserProfile,
   registerCompanyUser,
@@ -99,13 +99,29 @@ export default function SignupFormView({ onSuccess }) {
         return;
       }
 
+      // Persist companyName on CompanyAdmin record immediately when signing up as company.
+      if (values.accountType === "company" && values.companyName.trim()) {
+        try {
+          await companyApi.updateMyCompany({
+            companyName: values.companyName.trim(),
+            address: values.address.trim() || undefined,
+          });
+        } catch {
+          // CompanyHub auto-provisions lazily if this best-effort update fails
+        }
+      }
+
       // Upload avatar only after signup returns an authenticated JWT session.
       if (pendingAvatar) {
         setUploadingAvatar(true);
         try {
           const uploaded = await fileApi.uploadFile(FILE_DOMAINS.USER_AVATAR, pendingAvatar);
-          if (uploaded?.fid && values.accountType === "jobSeeker") {
-            await jobSeekerApi.updateMyPicture(uploaded.fid);
+          if (uploaded?.fid) {
+            if (values.accountType === "jobSeeker") {
+              await jobSeekerApi.updateMyPicture(uploaded.fid);
+            } else {
+              await userApi.updateCurrentUser({ picture: uploaded.fid });
+            }
             await dispatch(getUserProfile());
           }
         } catch (err) {

@@ -11,7 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import { CloudUpload } from "@mui/icons-material";
-import { FILE_DOMAINS, catalogApi, companyApi, fileApi, postApi, userApi } from "../../api";
+import { FILE_DOMAINS, catalogApi, companyApi, fileApi, postApi } from "../../api";
 import { useToast } from "../../context/ToastContext";
 import { validateFileForDomain } from "../../utils/fileHelpers";
 import { ROLES, isAdminRole, normalizeRole } from "../../utils/rbac";
@@ -91,10 +91,9 @@ export default function PostComposerDialog({ open, editingPost = null, onClose, 
           const flds = await companyApi.getCompanyFields(comp.id);
           setCompanyFields(Array.isArray(flds) ? flds : []);
         } else if (role === ROLES.EMPLOYER) {
-          const me = await userApi.getCurrentUser();
-          const empId = me?.employerId || auth.user?.employerId;
-          if (empId) {
-            const ef = await companyApi.getEmployerFields(empId);
+          const emp = await companyApi.getMyEmployerProfile();
+          if (emp?.id) {
+            const ef = await companyApi.getEmployerFields(emp.id);
             setCompanyFields(
               (Array.isArray(ef) ? ef : []).map((f) => ({
                 id: f.companyFieldId,
@@ -104,13 +103,17 @@ export default function PostComposerDialog({ open, editingPost = null, onClose, 
             );
           }
         }
+        if (editingPost?.companyFieldId) {
+          const jobs = await companyApi.getCompanyFieldJobs(editingPost.companyFieldId).catch(() => []);
+          setTemplates(Array.isArray(jobs) ? jobs : []);
+        }
       } catch {
         // leave options empty gracefully
       }
     }
 
     loadOptions();
-  }, [open, editingPost, role, auth.user?.employerId]);
+  }, [open, editingPost, role]);
 
   const handleFieldSelect = async (companyFieldId) => {
     setForm((p) => ({ ...p, companyFieldId, jobTemplateId: "" }));

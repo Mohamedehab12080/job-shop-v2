@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { getUserProfile } from "../../store/Auth/Action";
 import {
   Autocomplete,
   Box,
@@ -32,6 +34,7 @@ const labelOf = (item) =>
 
 export default function CompanyDashboardPage() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { showSuccess, showError } = useToast();
   const [tab, setTab] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -92,8 +95,8 @@ export default function CompanyDashboardPage() {
         description: myComp.description || "",
         website: myComp.website || "",
         industry: myComp.industry || "",
-        headquarters: myComp.headquarters || "",
-        address: myComp.address || "",
+        headquarters: myComp.headquarters || myComp.address || "",
+        address: myComp.address || myComp.headquarters || "",
       });
 
       const [flds, emps, availFlds, sk, ql, tpl] = await Promise.all([
@@ -126,6 +129,15 @@ export default function CompanyDashboardPage() {
     try {
       const updated = await companyApi.updateMyCompany(profileForm);
       setCompany(updated);
+      setProfileForm({
+        companyName: updated.companyName || "",
+        description: updated.description || "",
+        website: updated.website || "",
+        industry: updated.industry || "",
+        headquarters: updated.headquarters || updated.address || "",
+        address: updated.address || updated.headquarters || "",
+      });
+      dispatch(getUserProfile());
       showSuccess("Company profile saved.");
     } catch (err) {
       showError(err?.message || "Could not update company profile.");

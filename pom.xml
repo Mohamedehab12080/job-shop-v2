@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>jobshop-backend</name>
-    <description>Job Shop PIMS-aligned modular monolith + in-repo shared library suite</description>
+    <description>Job Shop modular monolith + in-repo shared library suite</description>
 
     <properties>
         <java.version>17</java.version>

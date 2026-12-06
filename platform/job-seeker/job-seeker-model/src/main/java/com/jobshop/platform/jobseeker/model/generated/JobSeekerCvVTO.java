@@ -7,9 +7,11 @@ import jakarta.annotation.Generated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.Objects;
 import org.hibernate.validator.constraints.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * JobSeekerCvVTO
@@ -36,6 +38,15 @@ public class JobSeekerCvVTO implements Serializable {
     private Long fileSize;
 
     private Boolean isActive;
+
+    private Integer atsScore;
+
+    private String atsGrade;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDateTime analyzedOn;
+
+    private CvAnalysisVTO analysis;
 
     private CreationVTO creation;
 
@@ -186,6 +197,90 @@ public class JobSeekerCvVTO implements Serializable {
         this.isActive = isActive;
     }
 
+    public JobSeekerCvVTO atsScore(Integer atsScore) {
+        this.atsScore = atsScore;
+        return this;
+    }
+
+    /**
+     * Get atsScore
+     *
+     * @return atsScore
+     */
+
+    @Schema(name = "atsScore", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("atsScore")
+    public Integer getAtsScore() {
+        return atsScore;
+    }
+
+    public void setAtsScore(Integer atsScore) {
+        this.atsScore = atsScore;
+    }
+
+    public JobSeekerCvVTO atsGrade(String atsGrade) {
+        this.atsGrade = atsGrade;
+        return this;
+    }
+
+    /**
+     * Get atsGrade
+     *
+     * @return atsGrade
+     */
+
+    @Schema(name = "atsGrade", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("atsGrade")
+    public String getAtsGrade() {
+        return atsGrade;
+    }
+
+    public void setAtsGrade(String atsGrade) {
+        this.atsGrade = atsGrade;
+    }
+
+    public JobSeekerCvVTO analyzedOn(LocalDateTime analyzedOn) {
+        this.analyzedOn = analyzedOn;
+        return this;
+    }
+
+    /**
+     * Get analyzedOn
+     *
+     * @return analyzedOn
+     */
+    @Valid
+    @Schema(name = "analyzedOn", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("analyzedOn")
+    public LocalDateTime getAnalyzedOn() {
+        return analyzedOn;
+    }
+
+    public void setAnalyzedOn(LocalDateTime analyzedOn) {
+        this.analyzedOn = analyzedOn;
+    }
+
+    public JobSeekerCvVTO analysis(CvAnalysisVTO analysis) {
+        this.analysis = analysis;
+        return this;
+    }
+
+    /**
+     * Get analysis
+     *
+     * @return analysis
+     */
+    @Valid
+    @Schema(name = "analysis", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("analysis")
+    public CvAnalysisVTO getAnalysis() {
+        return analysis;
+    }
+
+    public void setAnalysis(CvAnalysisVTO analysis) {
+        this.analysis = analysis;
+    }
+
     public JobSeekerCvVTO creation(CreationVTO creation) {
         this.creation = creation;
         return this;
@@ -223,12 +318,17 @@ public class JobSeekerCvVTO implements Serializable {
                 && Objects.equals(this.contentType, jobSeekerCvVTO.contentType)
                 && Objects.equals(this.fileSize, jobSeekerCvVTO.fileSize)
                 && Objects.equals(this.isActive, jobSeekerCvVTO.isActive)
+                && Objects.equals(this.atsScore, jobSeekerCvVTO.atsScore)
+                && Objects.equals(this.atsGrade, jobSeekerCvVTO.atsGrade)
+                && Objects.equals(this.analyzedOn, jobSeekerCvVTO.analyzedOn)
+                && Objects.equals(this.analysis, jobSeekerCvVTO.analysis)
                 && Objects.equals(this.creation, jobSeekerCvVTO.creation);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, jobSeekerId, fileName, fileFid, contentType, fileSize, isActive, creation);
+        return Objects.hash(id, jobSeekerId, fileName, fileFid, contentType, fileSize, isActive, atsScore, atsGrade,
+                analyzedOn, analysis, creation);
     }
 
     @Override
@@ -242,6 +342,10 @@ public class JobSeekerCvVTO implements Serializable {
         sb.append("    contentType: ").append(toIndentedString(contentType)).append("\n");
         sb.append("    fileSize: ").append(toIndentedString(fileSize)).append("\n");
         sb.append("    isActive: ").append(toIndentedString(isActive)).append("\n");
+        sb.append("    atsScore: ").append(toIndentedString(atsScore)).append("\n");
+        sb.append("    atsGrade: ").append(toIndentedString(atsGrade)).append("\n");
+        sb.append("    analyzedOn: ").append(toIndentedString(analyzedOn)).append("\n");
+        sb.append("    analysis: ").append(toIndentedString(analysis)).append("\n");
         sb.append("    creation: ").append(toIndentedString(creation)).append("\n");
         sb.append("}");
         return sb.toString();

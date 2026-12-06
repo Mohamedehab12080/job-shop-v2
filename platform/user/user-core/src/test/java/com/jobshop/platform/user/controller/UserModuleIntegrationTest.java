@@ -18,6 +18,7 @@ import com.jobshop.platform.user.model.generated.SigninRequest;
 import com.jobshop.platform.user.model.generated.SignupCompanyRequest;
 import com.jobshop.platform.user.model.generated.SignupJobSeekerRequest;
 import com.jobshop.platform.user.model.generated.UpdateContactsRequest;
+import com.jobshop.platform.user.model.generated.UpdateUserProfileRequest;
 import com.jobshop.platform.user.model.entity.User;
 import com.jobshop.platform.user.model.enums.UserEvents;
 import com.jobshop.platform.user.model.event.data.PasswordResetEventData;
@@ -168,6 +169,20 @@ class UserModuleIntegrationTest {
                                 .contacts(List.of("01001234567", " 01001234567 ", "github.com/sara"))
                                 .build())))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contacts.length()").value(2));
+
+        // 8b. Update selective account profile fields without wiping pre-inserted address/firstName/contacts
+        mockMvc.perform(put("/api/v1/users/me")
+                        .header("Authorization", "Bearer " + seekerJwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(UpdateUserProfileRequest.builder()
+                                .lastName("Hassan")
+                                .build())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userName").value("Sara Candidate"))
+                .andExpect(jsonPath("$.firstName").value("Sara Candidate"))
+                .andExpect(jsonPath("$.lastName").value("Hassan"))
+                .andExpect(jsonPath("$.address").value("Alexandria, Egypt"))
                 .andExpect(jsonPath("$.contacts.length()").value(2));
 
         // 9. Self-follow rejected (FOLLOW-0001), following company toggles cleanly

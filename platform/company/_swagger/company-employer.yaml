@@ -149,6 +149,21 @@ paths:
           $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
 
   /api/v1/employers/me:
+    get:
+      tags:
+        - Employer
+      summary: Get authenticated employer own profile
+      operationId: getMyEmployerProfile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './company-common.yaml#/components/schemas/EmployerVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
     put:
       tags:
         - Employer

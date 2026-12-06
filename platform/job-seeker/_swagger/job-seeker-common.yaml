@@ -158,6 +158,11 @@ components:
         skillId:
           type: integer
           format: int64
+        skillLevel:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: "Proficiency score from 1 to 10 (1-3 Beginner, 4-7 Intermediate, 8-10 Advanced)"
         skillDegree:
           type: string
           maxLength: 50
@@ -199,6 +204,13 @@ components:
           type: string
         skillTitleAr:
           type: string
+        skillLevel:
+          type: integer
+          minimum: 1
+          maximum: 10
+        skillCategory:
+          type: string
+          description: "Human-readable level category mapped from skillLevel: Beginner, Intermediate, or Advanced"
         skillDegree:
           type: string
 
@@ -254,6 +266,91 @@ components:
           type: string
           description: "Optional Base64 file bytes if not supplying an already-uploaded FID; persisted into platform/file storage (not DB BLOB)"
 
+    CvAtsBreakdownVTO:
+      type: object
+      properties:
+        contactScore:
+          type: integer
+        contactMax:
+          type: integer
+        sectionsScore:
+          type: integer
+        sectionsMax:
+          type: integer
+        impactScore:
+          type: integer
+        impactMax:
+          type: integer
+        skillsScore:
+          type: integer
+        skillsMax:
+          type: integer
+        formattingScore:
+          type: integer
+        formattingMax:
+          type: integer
+
+    CvExtractedDataVTO:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        links:
+          type: array
+          items:
+            type: string
+        detectedSections:
+          type: array
+          items:
+            type: string
+        extractedSkills:
+          type: array
+          items:
+            type: string
+        yearsOfExperience:
+          type: number
+          format: double
+        educationSummary:
+          type: string
+        experienceSummary:
+          type: string
+        wordCount:
+          type: integer
+
+    CvAnalysisVTO:
+      type: object
+      properties:
+        cvId:
+          type: integer
+          format: int64
+        atsScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        atsGrade:
+          type: string
+        source:
+          type: string
+        extractedData:
+          $ref: '#/components/schemas/CvExtractedDataVTO'
+        breakdown:
+          $ref: '#/components/schemas/CvAtsBreakdownVTO'
+        warnings:
+          type: array
+          items:
+            type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+        analyzedOn:
+          type: string
+          format: date-time
+
     JobSeekerCvVTO:
       type: object
       properties:
@@ -274,5 +371,14 @@ components:
           format: int64
         isActive:
           type: boolean
+        atsScore:
+          type: integer
+        atsGrade:
+          type: string
+        analyzedOn:
+          type: string
+          format: date-time
+        analysis:
+          $ref: '#/components/schemas/CvAnalysisVTO'
         creation:
           $ref: '../../../lib/user-adapter/_swagger/user-adapter.yaml#/components/schemas/CreationVTO'

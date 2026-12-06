@@ -56,6 +56,8 @@ public class JobSeekerInventoryServiceImpl implements JobSeekerInventoryService 
             catalogSkillService.getSkillsValidated(requestedSkillIds);
 
             for (SkillItemRequest item : request.getSkills()) {
+                Integer resolvedLevel = SkillLevelHelper.resolveLevel(item.getSkillLevel(), item.getSkillDegree());
+                String formattedDegree = SkillLevelHelper.formatDisplayDegree(resolvedLevel, item.getSkillDegree());
                 Optional<JobSeekerSkill> existing = skillEntryRepository
                         .selectByJobSeekerIdAndSkillId(seeker.getId(), item.getSkillId());
                 if (existing.isPresent()) {
@@ -63,13 +65,15 @@ public class JobSeekerInventoryServiceImpl implements JobSeekerInventoryService 
                     if (Boolean.TRUE.equals(entry.getSoftDeletion().getIsDeleted())) {
                         entry.getSoftDeletion().setIsDeleted(false);
                     }
-                    entry.setSkillDegree(trimOrNull(item.getSkillDegree()));
+                    entry.setSkillLevel(resolvedLevel);
+                    entry.setSkillDegree(formattedDegree);
                     skillEntryRepository.update(entry);
                 } else {
                     skillEntryRepository.insert(JobSeekerSkill.builder()
                             .jobSeeker(seeker)
                             .skillId(item.getSkillId())
-                            .skillDegree(trimOrNull(item.getSkillDegree()))
+                            .skillLevel(resolvedLevel)
+                            .skillDegree(formattedDegree)
                             .build());
                 }
             }
