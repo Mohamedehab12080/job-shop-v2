@@ -8,8 +8,8 @@ services:
     mem_limit: 768m
     environment:
       MYSQL_DATABASE: ${DB_NAME:-jobshop}
-      MYSQL_USER: ${DB_USERNAME:-jobshop}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-jobshop_pass}
+      MYSQL_USER: ${DB_USERNAME:-root}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-25251436}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-25251436}
     ports:
       - "${DB_PORT:-3306}:3306"
