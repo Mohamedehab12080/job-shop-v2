@@ -9,6 +9,7 @@ import com.jobshop.platform.jobseeker.model.generated.JobSeekerSkillVTO;
 import com.jobshop.platform.matching.api.client.AiMatchingClient;
 import com.jobshop.platform.matching.api.repository.MatchAuditRepository;
 import com.jobshop.platform.matching.core.mapper.MatchingMapper;
+import com.jobshop.platform.matching.model.dto.AiMatchItemDTO;
 import com.jobshop.platform.matching.model.dto.AiRecommendationDTO;
 import com.jobshop.platform.matching.model.dto.MatchEvaluation;
 import com.jobshop.platform.matching.model.generated.MatchingRecommendationVTO;
@@ -135,6 +136,40 @@ class MatchingServiceUnitTest {
         assertEquals(10L, rec.getRecommendedPosts().get(0).getPostId());
         assertEquals("DETERMINISTIC_FALLBACK", rec.getRecommendedPosts().get(0).getSource());
         assertEquals(50, rec.getRecommendedPosts().get(0).getMatchPercentage());
+    }
+
+    @Test
+    void recommendBySkillsExcludesStaleUnpersistedAiPostIdsAndFallsBackToLiveDbPosts() {
+        when(aiMatchingClient.recommend(any(), anyInt(), anyDouble())).thenReturn(
+                AiRecommendationDTO.builder()
+                        .fallbackUsed(false)
+                        .recommendedPosts(List.of(
+                                AiMatchItemDTO.builder().postId("999").jobTitle("Phantom CSV Post").hybridScore(0.90).build()
+                        ))
+                        .recommendedCareers(List.of(
+                                AiMatchItemDTO.builder().jobTitle("Backend Developer").hybridScore(0.82).matchedSkills(List.of("Java")).missingSkills(List.of()).build()
+                        ))
+                        .rfPredictedTitles(List.of())
+                        .build()
+        );
+        when(postService.getPostsByIds(List.of(999L))).thenReturn(Collections.emptyList());
+        when(postService.searchPosts(any(PostSearchRequest.class))).thenReturn(
+                PostSearchPageVTO.builder()
+                        .content(List.of(
+                                PostVTO.builder().id(42L).title("Real DB Java Role").skills(List.of("Java")).qualifications(List.of()).build()
+                        ))
+                        .totalElements(1L)
+                        .build()
+        );
+
+        MatchingRecommendationVTO rec = matchingService.recommendBySkills(
+                RecommendationRequest.builder().skills(List.of("Java")).topK(10).threshold(0.2).build()
+        );
+
+        assertFalse(rec.getFallbackUsed());
+        assertEquals(1, rec.getRecommendedPosts().size());
+        assertEquals(42L, rec.getRecommendedPosts().get(0).getPostId());
+        assertEquals(1, rec.getRecommendedCareers().size());
     }
 
     @Test

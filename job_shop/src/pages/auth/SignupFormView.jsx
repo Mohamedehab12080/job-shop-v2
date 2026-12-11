@@ -9,7 +9,6 @@ import {
   FormControl,
   FormControlLabel,
   FormLabel,
-  Grid,
   Radio,
   RadioGroup,
   Stack,
@@ -162,53 +161,45 @@ export default function SignupFormView({ onSuccess }) {
           <ToggleButton value="company">Company Admin</ToggleButton>
         </ToggleButtonGroup>
 
-        <Grid container spacing={1.5}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Username"
-              name="userName"
-              value={formik.values.userName}
-              onChange={formik.handleChange}
-              error={Boolean(formik.touched.userName && formik.errors.userName)}
-              helperText={formik.touched.userName && formik.errors.userName}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Email"
-              name="email"
-              type="email"
-              value={formik.values.email}
-              onChange={formik.handleChange}
-              error={Boolean(formik.touched.email && formik.errors.email)}
-              helperText={formik.touched.email && formik.errors.email}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="First Name"
-              name="firstName"
-              value={formik.values.firstName}
-              onChange={formik.handleChange}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Last Name"
-              name="lastName"
-              value={formik.values.lastName}
-              onChange={formik.handleChange}
-            />
-          </Grid>
-        </Grid>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Username"
+            name="userName"
+            value={formik.values.userName}
+            onChange={formik.handleChange}
+            error={Boolean(formik.touched.userName && formik.errors.userName)}
+            helperText={formik.touched.userName && formik.errors.userName}
+          />
+          <TextField
+            fullWidth
+            size="small"
+            label="Email"
+            name="email"
+            type="email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            error={Boolean(formik.touched.email && formik.errors.email)}
+            helperText={formik.touched.email && formik.errors.email}
+          />
+          <TextField
+            fullWidth
+            size="small"
+            label="First Name"
+            name="firstName"
+            value={formik.values.firstName}
+            onChange={formik.handleChange}
+          />
+          <TextField
+            fullWidth
+            size="small"
+            label="Last Name"
+            name="lastName"
+            value={formik.values.lastName}
+            onChange={formik.handleChange}
+          />
+        </Box>
 
         {formik.values.accountType === "company" ? (
           <TextField
@@ -245,28 +236,24 @@ export default function SignupFormView({ onSuccess }) {
           )}
         />
 
-        <Grid container spacing={1.5}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Phone (optional)"
-              name="phone"
-              value={formik.values.phone}
-              onChange={formik.handleChange}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="LinkedIn URL (optional)"
-              name="linkedin"
-              value={formik.values.linkedin}
-              onChange={formik.handleChange}
-            />
-          </Grid>
-        </Grid>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Phone (optional)"
+            name="phone"
+            value={formik.values.phone}
+            onChange={formik.handleChange}
+          />
+          <TextField
+            fullWidth
+            size="small"
+            label="LinkedIn URL (optional)"
+            name="linkedin"
+            value={formik.values.linkedin}
+            onChange={formik.handleChange}
+          />
+        </Box>
 
         {formik.values.accountType === "jobSeeker" ? (
           <FormControl>

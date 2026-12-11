@@ -89,7 +89,7 @@ export default function PostFeedPage({ searchMode = false }) {
         subtitle={
           isSeekerFeed
             ? "Ranked in real time by compatibility ratio and Hybrid AI relevance."
-            : "Filter structured 3NF opportunities across companies, locations, and career fields."
+            : "Search open roles across companies, locations, and career fields."
         }
         actions={
           canPublish ? (

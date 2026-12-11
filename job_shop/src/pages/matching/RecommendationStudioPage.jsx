@@ -7,7 +7,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  Grid,
   Paper,
   Slider,
   Stack,
@@ -97,8 +96,8 @@ export default function RecommendationStudioPage() {
               )}
             />
 
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 3 }}>
+              <Box sx={{ px: 1 }}>
                 <Typography variant="caption" fontWeight={700}>
                   Top Results (topK): {topK}
                 </Typography>
@@ -109,8 +108,8 @@ export default function RecommendationStudioPage() {
                   step={1}
                   onChange={(_, v) => setTopK(v)}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6}>
+              </Box>
+              <Box sx={{ px: 1 }}>
                 <Typography variant="caption" fontWeight={700}>
                   Score Threshold: {Math.round(threshold * 100)}%
                 </Typography>
@@ -121,8 +120,8 @@ export default function RecommendationStudioPage() {
                   step={0.05}
                   onChange={(_, v) => setThreshold(v)}
                 />
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
 
             <Button
               type="submit"
@@ -170,36 +169,34 @@ export default function RecommendationStudioPage() {
               <Typography variant="h6" fontWeight={700} gutterBottom>
                 AI Career Track Breakdown
               </Typography>
-              <Grid container spacing={2}>
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
                 {result.recommendedCareers.map((c, idx) => (
-                  <Grid item xs={12} md={6} key={`${c.jobTitle}-${idx}`}>
-                    <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3, height: "100%" }}>
-                      <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight={700}>{c.jobTitle}</Typography>
-                        <Chip
-                          size="small"
-                          color="primary"
-                          label={`Hybrid ${Math.round((c.hybridScore || 0) * 100)}%`}
-                        />
-                      </Stack>
-                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, mb: 1.5 }}>
-                        Coverage: {Math.round((c.skillCoverage || 0) * 100)}% · Similarity: {Math.round((c.similarityScore || 0) * 100)}%
-                      </Typography>
-                      <SkillChipList items={c.matchedSkills || []} matched />
-                      {c.missingSkills?.length > 0 ? (
-                        <Box sx={{ mt: 1 }}>
-                          <Typography variant="caption" color="warning.main" fontWeight={700}>
-                            Recommended skills to learn:
-                          </Typography>
-                          <Box sx={{ mt: 0.5 }}>
-                            <SkillChipList items={c.missingSkills} missing />
-                          </Box>
+                  <Paper key={`${c.jobTitle}-${idx}`} variant="outlined" sx={{ p: 2.5, borderRadius: 3, height: "100%" }}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                      <Typography fontWeight={700}>{c.jobTitle}</Typography>
+                      <Chip
+                        size="small"
+                        color="primary"
+                        label={`Hybrid ${Math.round((c.hybridScore || 0) * 100)}%`}
+                      />
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, mb: 1.5 }}>
+                      Coverage: {Math.round((c.skillCoverage || 0) * 100)}% · Similarity: {Math.round((c.similarityScore || 0) * 100)}%
+                    </Typography>
+                    <SkillChipList items={c.matchedSkills || []} matched />
+                    {c.missingSkills?.length > 0 ? (
+                      <Box sx={{ mt: 1 }}>
+                        <Typography variant="caption" color="warning.main" fontWeight={700}>
+                          Recommended skills to learn:
+                        </Typography>
+                        <Box sx={{ mt: 0.5 }}>
+                          <SkillChipList items={c.missingSkills} missing />
                         </Box>
-                      ) : null}
-                    </Paper>
-                  </Grid>
+                      </Box>
+                    ) : null}
+                  </Paper>
                 ))}
-              </Grid>
+              </Box>
             </Box>
           ) : null}
 
@@ -207,29 +204,37 @@ export default function RecommendationStudioPage() {
             <Typography variant="h6" fontWeight={700} gutterBottom>
               Matching Live Job Posts ({result.recommendedPosts?.length || 0})
             </Typography>
-            <Stack spacing={1.5}>
-              {(result.recommendedPosts || []).map((post) => (
-                <Paper key={post.postId} variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Box>
-                      <Typography fontWeight={700}>{post.title}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {[post.companyName, post.location].filter(Boolean).join(" · ")}
-                      </Typography>
-                    </Box>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <StatusBadge
-                        status={post.eligible ? "ELIGIBLE" : "INELIGIBLE"}
-                        label={`${Math.round(post.matchPercentage ?? 0)}% Match`}
-                      />
-                      <Button size="small" variant="contained" onClick={() => navigate(`/posts/${post.postId}`)}>
-                        Inspect
-                      </Button>
+            {(result.recommendedPosts || []).length === 0 ? (
+              <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
+                <Typography variant="body2" color="text.secondary">
+                  No live company openings match these skills right now. Use the Career Track breakdown above or check Search Jobs later.
+                </Typography>
+              </Paper>
+            ) : (
+              <Stack spacing={1.5}>
+                {result.recommendedPosts.map((post) => (
+                  <Paper key={post.postId} variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                      <Box>
+                        <Typography fontWeight={700}>{post.title}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {[post.companyName, post.location].filter(Boolean).join(" · ")}
+                        </Typography>
+                      </Box>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <StatusBadge
+                          status={post.eligible ? "ELIGIBLE" : "INELIGIBLE"}
+                          label={`${Math.round(post.matchPercentage ?? 0)}% Match`}
+                        />
+                        <Button size="small" variant="contained" onClick={() => navigate(`/posts/${post.postId}`)}>
+                          Inspect
+                        </Button>
+                      </Stack>
                     </Stack>
-                  </Stack>
-                </Paper>
-              ))}
-            </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+            )}
           </Box>
         </Stack>
       ) : null}

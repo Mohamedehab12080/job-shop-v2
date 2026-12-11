@@ -147,15 +147,16 @@ public class MatchingServiceImpl implements MatchingService {
         for (AiMatchItemDTO item : safeList(aiResponse.getRecommendedPosts())) {
             Long parsedId = parseNumericId(item.getPostId());
             PostVTO hydrated = parsedId != null ? hydratedPosts.get(parsedId) : null;
-            String source = item.getMatchSource() != null ? item.getMatchSource() : "HYBRID";
             if (hydrated != null) {
+                String source = item.getMatchSource() != null ? item.getMatchSource() : "HYBRID";
                 recommendedPosts.add(mapper.toMatchedPostVTO(
                         evaluateMatch(syntheticInventory, hydrated, DEFAULT_FEED_MIN_RATIO),
                         source
                 ));
-            } else {
-                recommendedPosts.add(mapper.toMatchedPostFromAiItem(item, parsedId));
             }
+        }
+        if (recommendedPosts.isEmpty()) {
+            recommendedPosts = buildDeterministicFallback(syntheticInventory, threshold, topK);
         }
 
         List<CareerRecommendationVTO> careers = safeList(aiResponse.getRecommendedCareers()).stream()

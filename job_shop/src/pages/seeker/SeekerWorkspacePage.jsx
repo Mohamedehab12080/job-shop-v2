@@ -584,7 +584,7 @@ export default function SeekerWorkspacePage() {
             <Paper variant="outlined" sx={{ p: 2.5, mb: 3, borderRadius: 3 }}>
               <Stack direction={{ xs: "column", sm: "row" }} alignItems="center" justifyContent="space-between" spacing={2}>
                 <Box>
-                  <Typography fontWeight={700}>Upload Disk-Backed CV (Domain 2403)</Typography>
+                  <Typography fontWeight={700}>Upload Resume / CV</Typography>
                   <Typography variant="caption" color="text.secondary">
                     Accepted formats: PDF, DOC, DOCX up to 15 MB. Attached cleanly as snapshot when applying.
                   </Typography>
