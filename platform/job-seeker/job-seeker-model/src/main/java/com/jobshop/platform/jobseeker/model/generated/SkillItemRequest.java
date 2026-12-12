@@ -23,6 +23,8 @@ public class SkillItemRequest implements Serializable {
 
     private Long skillId;
 
+    private Integer skillLevel;
+
     private String skillDegree;
 
     public SkillItemRequest skillId(Long skillId) {
@@ -44,6 +46,28 @@ public class SkillItemRequest implements Serializable {
 
     public void setSkillId(Long skillId) {
         this.skillId = skillId;
+    }
+
+    public SkillItemRequest skillLevel(Integer skillLevel) {
+        this.skillLevel = skillLevel;
+        return this;
+    }
+
+    /**
+     * Proficiency score from 1 to 10 (1-3 Beginner, 4-7 Intermediate, 8-10 Advanced) minimum: 1 maximum: 10
+     *
+     * @return skillLevel
+     */
+    @Min(1)
+    @Max(10)
+    @Schema(name = "skillLevel", description = "Proficiency score from 1 to 10 (1-3 Beginner, 4-7 Intermediate, 8-10 Advanced)", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    @JsonProperty("skillLevel")
+    public Integer getSkillLevel() {
+        return skillLevel;
+    }
+
+    public void setSkillLevel(Integer skillLevel) {
+        this.skillLevel = skillLevel;
     }
 
     public SkillItemRequest skillDegree(String skillDegree) {
@@ -77,12 +101,13 @@ public class SkillItemRequest implements Serializable {
         }
         SkillItemRequest skillItemRequest = (SkillItemRequest) o;
         return Objects.equals(this.skillId, skillItemRequest.skillId)
+                && Objects.equals(this.skillLevel, skillItemRequest.skillLevel)
                 && Objects.equals(this.skillDegree, skillItemRequest.skillDegree);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(skillId, skillDegree);
+        return Objects.hash(skillId, skillLevel, skillDegree);
     }
 
     @Override
@@ -90,6 +115,7 @@ public class SkillItemRequest implements Serializable {
         StringBuilder sb = new StringBuilder();
         sb.append("class SkillItemRequest {\n");
         sb.append("    skillId: ").append(toIndentedString(skillId)).append("\n");
+        sb.append("    skillLevel: ").append(toIndentedString(skillLevel)).append("\n");
         sb.append("    skillDegree: ").append(toIndentedString(skillDegree)).append("\n");
         sb.append("}");
         return sb.toString();

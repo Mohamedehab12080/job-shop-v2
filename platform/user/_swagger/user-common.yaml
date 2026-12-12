@@ -169,6 +169,33 @@ components:
           items:
             type: string
 
+    UpdateUserProfileRequest:
+      type: object
+      properties:
+        userName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        firstName:
+          type: string
+          maxLength: 100
+        lastName:
+          type: string
+          maxLength: 100
+        address:
+          type: string
+          maxLength: 255
+        gender:
+          type: string
+          maxLength: 20
+        picture:
+          type: string
+          maxLength: 500
+        contacts:
+          type: array
+          items:
+            type: string
+
     AuthResponseVTO:
       type: object
       properties:

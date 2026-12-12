@@ -154,6 +154,22 @@ public interface EmployerController {
             @Parameter(name = "employerId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("employerId") Long employerId);
 
     /**
+     * GET /api/v1/employers/me : Get authenticated employer own profile
+     *
+     * @return OK (status code 200) or Bad Request (status code 400)
+     */
+    @Operation(operationId = "getMyEmployerProfile", summary = "Get authenticated employer own profile", tags = {
+            "Employer" }, responses = { @ApiResponse(responseCode = "200", description = "OK", content = {
+                    @Content(mediaType = "application/json", schema = @Schema(implementation = EmployerVTO.class)) }),
+                    @ApiResponse(responseCode = "400", description = "Bad Request", content = {
+                            @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorVTO.class)) }) })
+    @RequestMapping(method = RequestMethod.GET, value = "/api/v1/employers/me", produces = { "application/json" })
+
+    ResponseEntity<EmployerVTO> _getMyEmployerProfile(
+
+    );
+
+    /**
      * POST /api/v1/companies/me/employers : Provision a new Employer account under the authenticated Company Admin
      *
      * @param provisionEmployerRequest

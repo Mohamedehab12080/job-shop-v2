@@ -21,6 +21,7 @@ export const jobSeekerApi = {
     unwrap(apiClient.delete(`/api/v1/job-seekers/me/qualifications/${qualificationId}`)),
 
   uploadMyCv: (payload) => unwrap(apiClient.post("/api/v1/job-seekers/me/cvs", payload)),
+  analyzeMyCv: (cvId) => unwrap(apiClient.post(`/api/v1/job-seekers/me/cvs/${cvId}/analyze`)),
   getJobSeekerCvs: (jobSeekerId) =>
     unwrap(apiClient.get(`/api/v1/job-seekers/${jobSeekerId}/cvs`)),
   deleteMyCv: (cvId) => unwrap(apiClient.delete(`/api/v1/job-seekers/me/cvs/${cvId}`)),

@@ -52,9 +52,9 @@ export default function AdminCatalogPage() {
   const loadReferenceLookups = useCallback(async () => {
     try {
       const [sk, ql, fl] = await Promise.all([
-        catalogApi.getSkills({ size: 200 }),
-        catalogApi.getQualifications({ size: 200 }),
-        catalogApi.getFields({ size: 200 }),
+        catalogApi.getSkills({ size: 100 }),
+        catalogApi.getQualifications({ size: 100 }),
+        catalogApi.getFields({ size: 100 }),
       ]);
       setAllSkills(Array.isArray(sk) ? sk : []);
       setAllQuals(Array.isArray(ql) ? ql : []);

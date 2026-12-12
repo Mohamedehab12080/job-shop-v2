@@ -23,6 +23,27 @@ paths:
         '400':
           $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
 
+    put:
+      tags:
+        - User
+      summary: Update authenticated caller account profile without overwriting omitted fields
+      operationId: updateCurrentUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './user-common.yaml#/components/schemas/UpdateUserProfileRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: './user-common.yaml#/components/schemas/UserProfileVTO'
+        '400':
+          $ref: '../../../lib/common/_swagger/common.yaml#/components/responses/BadRequest'
+
   /api/v1/users/{userId}:
     get:
       tags:

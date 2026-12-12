@@ -69,3 +69,45 @@ class HealthResponse(BaseModel):
     livePostsCount: int
     lastTrainedAt: Optional[str] = None
     accuracy: Optional[float] = None
+
+
+class CvAnalyzeRequest(BaseModel):
+    fileName: str = Field(..., min_length=1)
+    contentType: Optional[str] = None
+    contentBase64: str = Field(..., min_length=1)
+
+
+class CvAtsBreakdown(BaseModel):
+    contactScore: int
+    contactMax: int = 20
+    sectionsScore: int
+    sectionsMax: int = 25
+    impactScore: int
+    impactMax: int = 20
+    skillsScore: int
+    skillsMax: int = 20
+    formattingScore: int
+    formattingMax: int = 15
+
+
+class CvExtractedData(BaseModel):
+    fullName: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    links: List[str] = Field(default_factory=list)
+    detectedSections: List[str] = Field(default_factory=list)
+    extractedSkills: List[str] = Field(default_factory=list)
+    yearsOfExperience: Optional[float] = None
+    educationSummary: Optional[str] = None
+    experienceSummary: Optional[str] = None
+    wordCount: int = 0
+
+
+class CvAnalysisResponse(BaseModel):
+    atsScore: int
+    atsGrade: Literal["EXCELLENT", "GOOD", "FAIR", "NEEDS_WORK"]
+    source: str = "AI_SERVICE"
+    extractedData: CvExtractedData
+    breakdown: CvAtsBreakdown
+    warnings: List[str] = Field(default_factory=list)
+    suggestions: List[str] = Field(default_factory=list)

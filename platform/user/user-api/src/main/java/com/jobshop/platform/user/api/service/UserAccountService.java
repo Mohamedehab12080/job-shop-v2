@@ -27,6 +27,17 @@ public interface UserAccountService {
             List<String> contacts
     );
 
+    User updateUserAccount(
+            Long userId,
+            String userName,
+            String firstName,
+            String lastName,
+            String address,
+            String gender,
+            String picture,
+            List<String> contacts
+    );
+
     User getUserValidated(Long userId);
 
     void softDeleteUser(Long userId);

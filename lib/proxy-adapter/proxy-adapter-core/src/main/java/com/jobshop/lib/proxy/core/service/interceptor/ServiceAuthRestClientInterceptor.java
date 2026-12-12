@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-import static com.jobshop.lib.common.model.enums.AppHeaders.X_ALGOORA_SERVICE_AUTH;
+import static com.jobshop.lib.common.model.enums.AppHeaders.X_JOBSHOP_SERVICE_AUTH;
 import static com.jobshop.lib.session.model.enums.CommonRequestContextKeys.BEARER_USER_TOKEN;
 
 @Component
@@ -30,7 +30,7 @@ public class ServiceAuthRestClientInterceptor implements ClientHttpRequestInterc
         if (internalService == null || internalService.getUsername() == null || internalService.getPassword() == null)
             throw new IllegalStateException("internal-service.username/password is not configured in this service's proxy configuration");
 
-        request.getHeaders().set(X_ALGOORA_SERVICE_AUTH.restHeader, "Basic " + internalService.getInternalRESTBasicToken());
+        request.getHeaders().set(X_JOBSHOP_SERVICE_AUTH.restHeader, "Basic " + internalService.getInternalRESTBasicToken());
 
         // Relay the current user's token, so the called service runs the request as the same user
         String bearerUserToken = requestContext.get(BEARER_USER_TOKEN);

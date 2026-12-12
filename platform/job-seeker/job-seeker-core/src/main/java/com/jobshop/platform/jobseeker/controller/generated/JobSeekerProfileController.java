@@ -36,6 +36,28 @@ import org.springframework.web.bind.annotation.*;
 public interface JobSeekerProfileController {
 
     /**
+     * POST /api/v1/job-seekers/me/cvs/{cvId}/analyze : Extract structured resume data and compute ATS validation score
+     * for an owned CV
+     *
+     * @param cvId
+     *            (required)
+     *
+     * @return OK (status code 200) or Bad Request (status code 403) or Bad Request (status code 404)
+     */
+    @Operation(operationId = "analyzeMyCv", summary = "Extract structured resume data and compute ATS validation score for an owned CV", tags = {
+            "JobSeekerProfile" }, responses = { @ApiResponse(responseCode = "200", description = "OK", content = {
+                    @Content(mediaType = "application/json", schema = @Schema(implementation = JobSeekerCvVTO.class)) }),
+                    @ApiResponse(responseCode = "403", description = "Bad Request", content = {
+                            @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorVTO.class)) }),
+                    @ApiResponse(responseCode = "404", description = "Bad Request", content = {
+                            @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorVTO.class)) }) })
+    @RequestMapping(method = RequestMethod.POST, value = "/api/v1/job-seekers/me/cvs/{cvId}/analyze", produces = {
+            "application/json" })
+
+    ResponseEntity<JobSeekerCvVTO> _analyzeMyCv(
+            @Parameter(name = "cvId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("cvId") Long cvId);
+
+    /**
      * DELETE /api/v1/job-seekers/me/cvs/{cvId} : Delete an owned CV
      *
      * @param cvId

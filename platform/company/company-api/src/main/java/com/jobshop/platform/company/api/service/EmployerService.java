@@ -25,6 +25,8 @@ public interface EmployerService {
 
     EmployerVTO getEmployerProfile(Long employerId);
 
+    EmployerVTO getMyEmployerProfile();
+
     EmployerVTO updateMyEmployerProfile(UpdateEmployerProfileRequest request);
 
     Employer getEmployerValidated(Long employerId);

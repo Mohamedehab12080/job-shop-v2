@@ -39,6 +39,9 @@ public class JobSeekerSkill implements CreationAudited, ModificationAudited {
     @Column(name = "skill_id", nullable = false)
     private Long skillId;
 
+    @Column(name = "skill_level")
+    private Integer skillLevel;
+
     @Column(name = "skill_degree", length = 50)
     private String skillDegree;
 

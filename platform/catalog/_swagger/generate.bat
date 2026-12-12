@@ -1,16 +1,7 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-
-CALL algoora swagger generate -Mservice-catalog --debug
+set "ROOT_DIR=%~dp0..\..\.."
+call "%ROOT_DIR%\scripts\generate-swagger.bat" service-catalog %*
 set "code=%errorlevel%"
-
-echo.
-if "%code%"=="0" (
-    echo Generation completed successfully.
-) else (
-    echo Generation FAILED ^(exit code %code%^) - see the errors above.
-)
-echo.
-pause
+if not defined CI pause
 exit /b %code%

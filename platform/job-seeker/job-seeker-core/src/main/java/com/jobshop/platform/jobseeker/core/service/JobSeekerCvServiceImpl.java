@@ -14,23 +14,26 @@ import com.jobshop.platform.jobseeker.core.mapper.JobSeekerMapper;
 import com.jobshop.platform.jobseeker.model.entity.JobSeeker;
 import com.jobshop.platform.jobseeker.model.entity.JobSeekerCv;
 import com.jobshop.platform.jobseeker.model.enums.JobSeekerErrors;
+import com.jobshop.platform.jobseeker.model.generated.CvAnalysisVTO;
 import com.jobshop.platform.jobseeker.model.generated.JobSeekerCvVTO;
 import com.jobshop.platform.jobseeker.model.generated.JobSeekerStatusVTO;
 import com.jobshop.platform.jobseeker.model.generated.UploadCvRequest;
-import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @LogClass
-@RequiredArgsConstructor
 public class JobSeekerCvServiceImpl implements JobSeekerCvService {
 
     private static final int JOB_SEEKER_CV_DOMAIN_ID = 2403;
@@ -39,6 +42,31 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
     private final JobSeekerCvRepository cvRepository;
     private final ObjectProvider<FileMgtProxyService> fileProxyProvider;
     private final JobSeekerMapper mapper;
+    private final JobSeekerCvAnalyzer cvAnalyzer;
+
+    public JobSeekerCvServiceImpl(
+            JobSeekerProfileService profileService,
+            JobSeekerCvRepository cvRepository,
+            ObjectProvider<FileMgtProxyService> fileProxyProvider,
+            JobSeekerMapper mapper
+    ) {
+        this(profileService, cvRepository, fileProxyProvider, mapper, null);
+    }
+
+    @Autowired
+    public JobSeekerCvServiceImpl(
+            JobSeekerProfileService profileService,
+            JobSeekerCvRepository cvRepository,
+            ObjectProvider<FileMgtProxyService> fileProxyProvider,
+            JobSeekerMapper mapper,
+            JobSeekerCvAnalyzer cvAnalyzer
+    ) {
+        this.profileService = profileService;
+        this.cvRepository = cvRepository;
+        this.fileProxyProvider = fileProxyProvider;
+        this.mapper = mapper;
+        this.cvAnalyzer = cvAnalyzer;
+    }
 
     @Override
     @Transactional
@@ -53,13 +81,21 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
         String contentType = request.getContentType().trim();
         String resolvedFid;
         long resolvedSize;
+        byte[] rawBytes = null;
 
         if (request.getFid() != null && !request.getFid().isBlank()) {
             resolvedFid = normalizeBaseFid(request.getFid().trim());
             FileVTO meta = fileProxy.getFileByFID(request.getFid().trim());
             resolvedSize = meta != null && meta.getSize() != null ? meta.getSize() : 0L;
+            try {
+                FileInfo downloaded = fileProxy.downloadFile(resolvedFid, AppLanguages.EN);
+                rawBytes = downloaded != null ? downloaded.getContent() : null;
+            } catch (Exception ex) {
+                log.debug("Deferred CV byte download on pre-uploaded fid {}: {}", resolvedFid, ex.getMessage());
+            }
         } else {
             byte[] decoded = decodeBase64Payload(request.getContentBase64());
+            rawBytes = decoded;
             resolvedSize = decoded.length;
             FileInfo fileInfo = FileInfo.builder()
                     .originalFilename(sanitizedFileName)
@@ -81,7 +117,47 @@ public class JobSeekerCvServiceImpl implements JobSeekerCvService {
                 .build());
 
         fileProxy.updateFileUsage(JOB_SEEKER_CV_DOMAIN_ID, "JOB_SEEKER_CV_" + saved.getId(), List.of(resolvedFid));
+        if (cvAnalyzer != null && rawBytes != null && rawBytes.length > 0) {
+            saved = applyAtsAnalysis(saved, rawBytes);
+        }
         return mapper.toCvVTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public JobSeekerCvVTO analyzeMyCv(Long cvId) {
+        JobSeeker current = profileService.getOrCreateCurrentJobSeeker();
+        JobSeekerCv cv = cvRepository.selectById(cvId)
+                .filter(existing -> existing.getSoftDeletion() == null
+                        || !Boolean.TRUE.equals(existing.getSoftDeletion().getIsDeleted()))
+                .orElseThrow(() -> new BusinessException(JobSeekerErrors.CV_NOT_FOUND, cvId));
+        if (!cv.getJobSeeker().getId().equals(current.getId())) {
+            throw new BusinessException(JobSeekerErrors.SEEKER_OWNERSHIP_DENIED);
+        }
+        FileMgtProxyService fileProxy = fileProxyProvider.getIfAvailable();
+        byte[] rawBytes = null;
+        if (fileProxy != null && cv.getFileFid() != null) {
+            FileInfo info = fileProxy.downloadFile(normalizeBaseFid(cv.getFileFid()), AppLanguages.EN);
+            rawBytes = info != null ? info.getContent() : null;
+        }
+        if (cvAnalyzer != null) {
+            cv = applyAtsAnalysis(cv, rawBytes);
+        }
+        return mapper.toCvVTO(cv);
+    }
+
+    private JobSeekerCv applyAtsAnalysis(JobSeekerCv cv, byte[] rawBytes) {
+        try {
+            CvAnalysisVTO result = cvAnalyzer.analyze(cv.getId(), cv.getFileName(), cv.getContentType(), rawBytes);
+            cv.setAtsScore(result.getAtsScore());
+            cv.setAtsGrade(result.getAtsGrade());
+            cv.setAnalysisJson(cvAnalyzer.serialize(result));
+            cv.setAnalyzedOn(LocalDateTime.now());
+            return cvRepository.update(cv);
+        } catch (Exception ex) {
+            log.warn("Best-effort ATS analysis skipped for CV {}: {}", cv.getId(), ex.getMessage());
+            return cv;
+        }
     }
 
     @Override

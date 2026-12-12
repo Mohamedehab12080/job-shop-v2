@@ -60,7 +60,7 @@ public class MatchingServiceImpl implements MatchingService {
     private final MatchingMapper mapper;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public MatchingFeedPageVTO getMatchedFeed(Integer page, Integer size) {
         int safePage = page != null && page >= 0 ? page : 0;
         int safeSize = size != null && size > 0 ? Math.min(size, 100) : 20;
@@ -147,15 +147,16 @@ public class MatchingServiceImpl implements MatchingService {
         for (AiMatchItemDTO item : safeList(aiResponse.getRecommendedPosts())) {
             Long parsedId = parseNumericId(item.getPostId());
             PostVTO hydrated = parsedId != null ? hydratedPosts.get(parsedId) : null;
-            String source = item.getMatchSource() != null ? item.getMatchSource() : "HYBRID";
             if (hydrated != null) {
+                String source = item.getMatchSource() != null ? item.getMatchSource() : "HYBRID";
                 recommendedPosts.add(mapper.toMatchedPostVTO(
                         evaluateMatch(syntheticInventory, hydrated, DEFAULT_FEED_MIN_RATIO),
                         source
                 ));
-            } else {
-                recommendedPosts.add(mapper.toMatchedPostFromAiItem(item, parsedId));
             }
+        }
+        if (recommendedPosts.isEmpty()) {
+            recommendedPosts = buildDeterministicFallback(syntheticInventory, threshold, topK);
         }
 
         List<CareerRecommendationVTO> careers = safeList(aiResponse.getRecommendedCareers()).stream()

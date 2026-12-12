@@ -8,6 +8,10 @@ import com.jobshop.lib.user.adapter.model.generated.LightUserVTO;
 import com.jobshop.lib.user.adapter.model.generated.ModificationVTO;
 import com.jobshop.platform.catalog.model.entity.Qualification;
 import com.jobshop.platform.catalog.model.entity.Skill;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.jobshop.platform.jobseeker.model.generated.CvAnalysisVTO;
+import com.jobshop.platform.jobseeker.core.service.SkillLevelHelper;
 import com.jobshop.platform.jobseeker.model.entity.JobSeeker;
 import com.jobshop.platform.jobseeker.model.entity.JobSeekerCv;
 import com.jobshop.platform.jobseeker.model.entity.JobSeekerProfile;
@@ -67,8 +71,30 @@ public abstract class JobSeekerMapper {
     @Mapping(target = "skillId", source = "entry.skillId")
     @Mapping(target = "skillTitleEn", source = "skill.title.titleEn")
     @Mapping(target = "skillTitleAr", source = "skill.title.titleAr")
-    @Mapping(target = "skillDegree", source = "entry.skillDegree")
+    @Mapping(target = "skillLevel", expression = "java(resolveSkillLevel(entry))")
+    @Mapping(target = "skillCategory", expression = "java(resolveSkillCategory(entry))")
+    @Mapping(target = "skillDegree", expression = "java(formatSkillDegree(entry))")
     public abstract JobSeekerSkillVTO toSkillVTO(JobSeekerSkill entry, Skill skill);
+
+    protected Integer resolveSkillLevel(JobSeekerSkill entry) {
+        if (entry == null) {
+            return null;
+        }
+        return entry.getSkillLevel() != null
+                ? entry.getSkillLevel()
+                : SkillLevelHelper.resolveLevel(null, entry.getSkillDegree());
+    }
+
+    protected String resolveSkillCategory(JobSeekerSkill entry) {
+        return SkillLevelHelper.categorize(resolveSkillLevel(entry));
+    }
+
+    protected String formatSkillDegree(JobSeekerSkill entry) {
+        if (entry == null) {
+            return null;
+        }
+        return SkillLevelHelper.formatDisplayDegree(resolveSkillLevel(entry), entry.getSkillDegree());
+    }
 
     @Mapping(target = "id", source = "entry.id")
     @Mapping(target = "qualificationId", source = "entry.qualificationId")
@@ -77,9 +103,31 @@ public abstract class JobSeekerMapper {
     @Mapping(target = "qualificationDegree", source = "entry.qualificationDegree")
     public abstract JobSeekerQualificationVTO toQualificationVTO(JobSeekerQualification entry, Qualification qualification);
 
+    private static final ObjectMapper CV_ANALYSIS_MAPPER = new ObjectMapper().registerModule(new JavaTimeModule());
+
     @Mapping(target = "jobSeekerId", source = "jobSeeker.id")
     @Mapping(target = "isActive", source = "activation.isActive")
+    @Mapping(target = "atsScore", source = "atsScore")
+    @Mapping(target = "atsGrade", source = "atsGrade")
+    @Mapping(target = "analyzedOn", source = "analyzedOn")
+    @Mapping(target = "analysis", expression = "java(parseCvAnalysis(cv))")
     public abstract JobSeekerCvVTO toCvVTO(JobSeekerCv cv);
+
+    protected CvAnalysisVTO parseCvAnalysis(JobSeekerCv cv) {
+        if (cv == null || cv.getAnalysisJson() == null || cv.getAnalysisJson().isBlank()) {
+            return null;
+        }
+        try {
+            CvAnalysisVTO parsed = CV_ANALYSIS_MAPPER.readValue(cv.getAnalysisJson(), CvAnalysisVTO.class);
+            parsed.setCvId(cv.getId());
+            if (parsed.getAnalyzedOn() == null && cv.getAnalyzedOn() != null) {
+                parsed.setAnalyzedOn(cv.getAnalyzedOn());
+            }
+            return parsed;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
 
     protected String formatUserFullName(SyncedUser user) {
         if (user == null) {

@@ -8,9 +8,12 @@ from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
+from ml.cv_analyzer import analyze_cv_bytes
 from ml.matcher import RecommendationEngine
 from ml.schemas import (
     CorpusPostUpsertRequest,
+    CvAnalysisResponse,
+    CvAnalyzeRequest,
     HealthResponse,
     MatchItem,
     MatchSkillsRequest,
@@ -97,6 +100,22 @@ def recommend_v1(req: MatchSkillsRequest) -> RecommendationResponse:
         row_type=req.rowType or "ALL",
     )
     return structured
+
+
+@app.post("/v1/cv/analyze", response_model=CvAnalysisResponse, tags=["CV Analysis"])
+def analyze_cv(req: CvAnalyzeRequest) -> CvAnalysisResponse:
+    corpus_skills = []
+    if engine.corpus_df is not None and "skills" in engine.corpus_df.columns:
+        corpus_skills = engine.corpus_df["skills"].dropna().astype(str).tolist()
+    try:
+        return analyze_cv_bytes(
+            file_name=req.fileName,
+            content_type=req.contentType,
+            content_base64=req.contentBase64,
+            corpus_skills=corpus_skills,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/corpus/posts", status_code=status.HTTP_200_OK, tags=["Corpus Sync"])

@@ -30,6 +30,7 @@ export const companyApi = {
   getEmployerById: (employerId) => unwrap(apiClient.get(`/api/v1/employers/${employerId}`)),
   getEmployerProfile: (employerId) =>
     unwrap(apiClient.get(`/api/v1/employers/${employerId}/profile`)),
+  getMyEmployerProfile: () => unwrap(apiClient.get("/api/v1/employers/me")),
   updateMyEmployerProfile: (payload) =>
     unwrap(apiClient.put("/api/v1/employers/me", payload)),
 };

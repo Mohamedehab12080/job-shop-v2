@@ -15,7 +15,7 @@ import com.jobshop.lib.security.core.error.SecurityErrorResponses;
 
 import java.io.IOException;
 
-import static com.jobshop.lib.common.model.enums.AppHeaders.X_ALGOORA_SERVICE_AUTH;
+import static com.jobshop.lib.common.model.enums.AppHeaders.X_JOBSHOP_SERVICE_AUTH;
 
 @Component
 @AllArgsConstructor
@@ -27,7 +27,7 @@ public class AuthenticationRESTFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        String authorizationServiceHeader = request.getHeader(X_ALGOORA_SERVICE_AUTH.restHeader);
+        String authorizationServiceHeader = request.getHeader(X_JOBSHOP_SERVICE_AUTH.restHeader);
 
         try {
             if (authorizationServiceHeader != null && !authorizationServiceHeader.isBlank())

@@ -6,6 +6,7 @@ import com.jobshop.platform.user.controller.config.SecurityAPIScopes;
 import com.jobshop.platform.user.controller.generated.UserController;
 import com.jobshop.platform.user.model.generated.FollowToggleVTO;
 import com.jobshop.platform.user.model.generated.UpdateContactsRequest;
+import com.jobshop.platform.user.model.generated.UpdateUserProfileRequest;
 import com.jobshop.platform.user.model.generated.UserProfileVTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,12 @@ public class UserControllerImpl implements UserController {
     @Secured({SecurityAPIScopes.SC_READ_SELF})
     public ResponseEntity<UserProfileVTO> _getCurrentUser() {
         return ResponseEntity.ok(userProfileService.getCurrentUserProfile());
+    }
+
+    @Override
+    @Secured({SecurityAPIScopes.SC_UPDATE_CONTACTS})
+    public ResponseEntity<UserProfileVTO> _updateCurrentUser(UpdateUserProfileRequest request) {
+        return ResponseEntity.ok(userProfileService.updateCurrentUserProfile(request));
     }
 
     @Override

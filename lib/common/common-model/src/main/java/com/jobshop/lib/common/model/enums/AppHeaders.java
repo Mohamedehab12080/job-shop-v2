@@ -21,7 +21,7 @@ public enum AppHeaders {
     PUBLISHED_ON("Published-On", "PublishedOn"),
     ACCEPT_LANGUAGE("Accept-Language", "AcceptLanguage"),
 
-    X_ALGOORA_SERVICE_AUTH("X-Algoora-Service-Auth", "xAlgooraServiceAuth")
+    X_JOBSHOP_SERVICE_AUTH("X-JobShop-Service-Auth", "xJobshopServiceAuth")
     ;
     public static final String EVENT_NAME_MQ_HEADER = "#{T(com.jobshop.lib.common.model.enums.AppHeaders).EVENT_NAME.mqHeader()}";
     public static final String AUTHORIZATION_MQ_HEADER = "#{T(com.jobshop.lib.common.model.enums.AppHeaders).AUTHORIZATION.mqHeader()}";

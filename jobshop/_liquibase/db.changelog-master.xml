@@ -29,4 +29,5 @@
     <include file="platform/file/_liquibase/changes/cs-2026-12-03-2.xml"/>
     <include file="platform/job-seeker/_liquibase/changes/cs-2026-12-03-3.xml"/>
     <include file="platform/application/_liquibase/changes/cs-2026-12-03-3.xml"/>
+    <include file="platform/job-seeker/_liquibase/changes/cs-2026-12-04-1.xml"/>
 </databaseChangeLog>
