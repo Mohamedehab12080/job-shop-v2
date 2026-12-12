@@ -1,6 +1,6 @@
 # Phase 6 — Unified `jobshop-app` Cutover & Legacy Retirement
 
-After decomposing a 10+ package coupled Spring Boot monolith into **9 self-contained PIMS-aligned platform modules**, **13 shared `lib/` modules**, and a **standalone Python FastAPI AI sidecar**, Phase 6 brings the entire system together into one clean executable composition root — [`jobshop/jobshop-app`](../../jobshop/jobshop-app/pom.xml) — and permanently retires the legacy monolith.
+After decomposing a 10+ package coupled Spring Boot monolith into **9 self-contained platform modules**, **13 shared `lib/` modules**, and a **standalone Python FastAPI AI sidecar**, Phase 6 brings the entire system together into one clean executable composition root — [`jobshop/jobshop-app`](../../jobshop/jobshop-app/pom.xml) — and permanently retires the legacy monolith.
 
 ---
 

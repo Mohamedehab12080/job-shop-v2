@@ -1,6 +1,6 @@
 # Phase 0 — Reactor, Shared `lib/` Infrastructure & Cross-Cutting Flows
 
-Phase 0 establishes the PIMS-aligned modular monolith baseline on **Java 17 + Spring Boot 3.4.5 + Jackson 2 + Liquibase**, embedding `lib/` directly inside the Job Shop repository under BOM management (`lib/lib-bom`, `platform/platform-bom`).
+Phase 0 establishes the modular monolith baseline on **Java 17 + Spring Boot 3.4.5 + Jackson 2 + Liquibase**, embedding `lib/` directly inside the Job Shop repository under BOM management (`lib/lib-bom`, `platform/platform-bom`).
 
 ## 1. Layered Module & `lib/` Dependency Architecture
 

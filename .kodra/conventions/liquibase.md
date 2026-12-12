@@ -1,6 +1,6 @@
 # Liquibase conventions
 
-Standard Liquibase schema governance replacing `spring.jpa.hibernate.ddl-auto=update`.
+Versioned database migration and changeset ordering conventions for Job Shop (enforcing `spring.jpa.hibernate.ddl-auto=validate` instead of `update`).
 
 ## 1. Layout
 

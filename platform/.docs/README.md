@@ -1,14 +1,14 @@
 # Job Shop Platform & Library Modules — Documentation Index
 
-Every business module under `platform/` documents its current legacy implementation, target PIMS-aligned structure, `lib/` infrastructure dependencies, API contracts, database/entity model, domains/events/errors, workflows, and code-review concerns in `<module>/.docs/`, following [`.kodra/conventions/module-docs.md`](../../.kodra/conventions/module-docs.md).
+Every business module under `platform/` documents its modular architecture, `lib/` infrastructure dependencies, OpenAPI contracts, database/entity model, domains/events/errors, workflows, and resolved code-review concerns in `<module>/.docs/`, following [`.kodra/conventions/module-docs.md`](../../.kodra/conventions/module-docs.md).
 
 ## Shared In-Repo Infrastructure (`lib/`, Prefixes `10`–`20`)
 
-- **[`lib/.docs/README.md`](../../lib/.docs/README.md)** — In-repo shared library suite adapted from `D:\Projects\common lib` (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, and `_test` mocks).
+- **[`lib/.docs/README.md`](../../lib/.docs/README.md)** — In-repo shared library suite (`lib-bom`, `common`, `logger`, `json`, `session`, `rest`, `security`, `sql-db-adapter`, `user-adapter`, `service-context`, `mq`, `proxy-adapter`, `ai-adapter`, `swagger`, `unit-test`, and `_test` mocks).
 
 ## Business Modules (`platform/`, Prefixes `21`–`29`)
 
-All 37 legacy concerns across the refactored modules have been resolved and the legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/` monolith has been retired in Phase 6 (tracked in [`.kodra/plans/01-pims-architecture-refactor.md`](../../.kodra/plans/01-pims-architecture-refactor.md)).
+All 37 legacy concerns across the refactored modules have been resolved and the legacy `src/main/java/com/example/JOBSHOP/JOBSHOP/` monolith has been retired in Phase 6 (tracked in [`.kodra/plans/01-modular-architecture-refactor.md`](../../.kodra/plans/01-modular-architecture-refactor.md)).
 
 | Prefix | Module | Legacy Sources (Retired) | Docs | Review | High | Medium | Low |
 |---|---|---|---|---|---|---|---|

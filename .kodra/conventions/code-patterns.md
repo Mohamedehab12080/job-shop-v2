@@ -1,6 +1,6 @@
 # Code patterns
 
-How Java code in every Job Shop business module is structured, combining PIMS `code-patterns.md` with the in-repo `lib/` abstractions (`common`, `logger`, `sql-db-adapter`, `user-adapter`, `security`, `rest`).
+How Java code in every Job Shop business module is structured, combining layered Clean Architecture boundaries with the in-repo `lib/` abstractions (`common`, `logger`, `sql-db-adapter`, `user-adapter`, `security`, `rest`).
 
 ## 1. Where each class goes
 

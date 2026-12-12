@@ -1,6 +1,6 @@
-# Swagger (OpenAPI 3.0) conventions
+# Swagger (OpenAPI 3.0) Conventions
 
-Driven directly by root `pom.xml` (`service-swagger-models`, `service-swagger-controllers` profiles).
+Contract-first OpenAPI 3.0 specification and code-generation conventions for Job Shop (`service-swagger-models` and `service-swagger-controllers` Maven profiles).
 
 ## 1. Where Specs Live
 
@@ -12,7 +12,7 @@ Driven directly by root `pom.xml` (`service-swagger-models`, `service-swagger-co
 
 ## 2. Shared `lib/` Schema `<importMappings>`
 
-Module specs `$ref` shared `lib/` schemas instead of redefining them, and `openapi-generator-maven-plugin` maps them via `<importMappings>` (matching `common lib/pom.xml`):
+Module specs `$ref` shared `lib/` schemas instead of redefining them, and `openapi-generator-maven-plugin` maps them via `<importMappings>`:
 - `TitleTO` -> `com.jobshop.lib.common.model.generated.TitleTO`
 - `DescriptionTO` -> `com.jobshop.lib.common.model.generated.DescriptionTO`
 - `LookupDTO` / `LookupVTO` / `LightLookupVTO` / `LookupResultSet` / `NewRecordVTO` -> `com.jobshop.lib.common.model.generated.*`
@@ -24,12 +24,12 @@ Module specs `$ref` shared `lib/` schemas instead of redefining them, and `opena
 
 - Base path: `/api/v1/<plural-resource>` (and `/api/v1/auth/*` for public auth).
 - Never edit generated files (`**/model/generated/**`, `**/controller/generated/**`); `_merged_spec.yaml` is git-ignored.
-- Run `platform/<module>/_swagger/generate.bat` (or `scripts/generate-swagger.bat service-<module>` / `scripts/generate-swagger.bat --all`) configured via [`scripts/swagger-modules.json`](../../scripts/swagger-modules.json) and Maven profiles `service-swagger-models` / `service-swagger-controllers` to regenerate models (`<module>-model`) and controller interfaces (`<module>-core`).
-- Interactive Swagger UI (`/swagger-ui.html`) is served by `jobshop-app` via `springdoc-openapi`.
-- Update [`job_shop/.docs/api-migration-map.md`](../../job_shop/.docs/api-migration-map.md) on every contract change.
+- Run `platform/<module>/_swagger/generate.bat` (executing Maven profiles `service-swagger-models` / `service-swagger-controllers`) to regenerate models (`<module>-model`) and controller interfaces (`<module>-core`).
+- Interactive Swagger UI (`/swagger-ui.html`) and `/v3/api-docs` are served by `jobshop-app` via `springdoc-openapi`.
+- Keep [`job_shop/.docs/api-migration-map.md`](../../job_shop/.docs/api-migration-map.md) and `job_shop/.kodra/` synchronized on every contract change.
 
 ## Recipe
 
-1. Author `<module>-common.yaml` and `<module>-<tag>.yaml` referencing `lib/common` & `lib/user-adapter` schemas, register the module in `scripts/swagger-modules.json`, and add `_swagger/generate.{bat,sh}`.
-2. Regenerate models/interfaces via `scripts/generate-swagger.bat <module-key>` (or `_swagger/generate.bat`).
+1. Author `<module>-common.yaml` and `<module>-<tag>.yaml` referencing `lib/common` & `lib/user-adapter` schemas, plus `generate.bat`.
+2. Regenerate models/interfaces via `platform/<module>/_swagger/generate.bat`.
 3. Implement `<Tag>ControllerImpl implements <Tag>Controller` (`_operationId` methods, `@Secured` scopes, delegating to `<Tag>Service`) and verify `/v3/api-docs`.

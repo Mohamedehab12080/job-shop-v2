@@ -1,6 +1,6 @@
 # Database conventions
 
-Aligned with the project Liquibase and persistence standards for MySQL 8 and H2 validation.
+Database naming, schema ownership, constraint naming, and column conventions for the Job Shop modular backend.
 
 ## 1. Schema
 

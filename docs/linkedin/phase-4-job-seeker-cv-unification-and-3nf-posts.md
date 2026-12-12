@@ -8,7 +8,7 @@
 > - **An inverted security bug (`!user.getUserType().equals(Role.jobSeeker)`)** that routed Employers instead of Job Seekers into skill-matching—while allowing any Company to delete another Company's job posts!
 > - **Controller handler methods marked `private`**, denormalized comma-style `post_field.skills` lists, and `LocalDateTime.parse` crashing at runtime on `"yyyy-MM-dd"` search filters.
 >
-> In **Phase 4**, we rebuilt both domains into crisp PIMS-standard modules (`platform/job-seeker` `24` & `platform/post` `25`):
+> In **Phase 4**, we rebuilt both domains into clean modular units (`platform/job-seeker` `24` & `platform/post` `25`):
 >
 > 1. **Single-Responsibility Decomposition & Unified CVs:** Split candidate concerns into `JobSeekerProfileService`, `JobSeekerInventoryService`, and `JobSeekerCvService`, unifying duplicate CV tables into `js_job_seeker_cv` with strict JWT ownership (`403 JOB_SEEKER_SKILL-0002`).
 > 2. **Third Normal Form (`3NF`) Job Posts:** Normalized post requirements into `pst_post`, `pst_post_field`, `pst_post_skill`, and `pst_post_qualification` (inheriting skills & qualifications from `JobTemplate` when provided) and eliminated `FetchType.EAGER` and `@Formula` N+1 subqueries.

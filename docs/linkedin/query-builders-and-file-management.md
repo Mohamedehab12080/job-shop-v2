@@ -1,6 +1,6 @@
-# Architecture Upgrade: PIMS Query Builders Across All Repositories & Domain File Management Replacing DB BLOBs
+# Architecture Upgrade: Metamodel Query Builders Across All Repositories & Domain File Management Replacing DB BLOBs
 
-Two foundational infrastructure upgrades aligning Job Shop 1:1 with the PIMS reference architecture while eliminating relational database `BLOB` storage for uploaded user documents.
+Two foundational infrastructure upgrades standardizing repository queries across all 9 Job Shop modules while eliminating relational database `BLOB` storage for uploaded user documents.
 
 ---
 
@@ -32,7 +32,7 @@ flowchart TD
 
 ## LinkedIn Post Draft
 
-Why we replaced every raw database `BLOB` and ad-hoc repository query in **Job Shop** with PIMS **`AbstractQueryBuilderV2`** and a dedicated **`platform/file`** microservice-ready storage module:
+Why we replaced every raw database `BLOB` and ad-hoc repository query in **Job Shop** with type-safe **`AbstractQueryBuilderV2`** queries and a dedicated **`platform/file`** storage module:
 
 1. **Universal `SearchFilter` + `QueryBuilder` Layer (All 9 Modules, 31 Repositories)**
    Instead of leaking bespoke Spring Data query methods or manual JPQL strings across repositories, every entity across `user`, `catalog`, `company`, `job-seeker`, `post`, `matching`, `application`, `notification`, and `file` now pairs a typed `*SearchFilter` in `*-model` with an `AbstractQueryBuilderV2` implementation in `*-repository/query` supporting unified pagination, localization-aware sorting, and creation/activation/soft-deletion filters.

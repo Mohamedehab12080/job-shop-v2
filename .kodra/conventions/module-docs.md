@@ -1,6 +1,6 @@
 # Module documentation (`.docs`)
 
-Every business module in `platform/<module>/` documents what it does today (and its architecture mapping / open concerns) inside `platform/<module>/.docs/`.
+Every business module in `platform/<module>/` documents its design, API contracts, database schema, domain events/errors, workflows, and review resolutions inside `platform/<module>/.docs/`.
 
 ## 1. Structure
 
